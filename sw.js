@@ -1,8 +1,8 @@
 /* =====================================================================
  * PWA Service Worker for D-Day 일정관리 (PWA Icon & Maskable Support)
  * ===================================================================== */
-const APP_VERSION = '1.4.1';
-const CACHE_NAME = 'todo-pwa-v1.4.1';
+const APP_VERSION = '1.5.0';
+const CACHE_NAME = 'todo-pwa-v1.5.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -14,6 +14,14 @@ const ASSETS_TO_CACHE = [
   './icon-512.png',
   './icon-maskable-192x192.png',
   './icon-maskable-512x512.png',
+  './lib/fonts/code-fonts.css',
+  `./lib/fonts/code-fonts.css?v=${APP_VERSION}`,
+  './lib/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2',
+  './lib/fonts/jetbrains-mono/JetBrainsMono-Medium.woff2',
+  './lib/fonts/jetbrains-mono/JetBrainsMono-SemiBold.woff2',
+  './lib/fonts/jetbrains-mono/JetBrainsMono-Bold.woff2',
+  './lib/fonts/d2coding/D2Coding-Regular.woff2',
+  './lib/fonts/d2coding/D2Coding-Bold.woff2',
   './lib/little-note-editor.css',
   `./lib/little-note-editor.css?v=${APP_VERSION}`,
   './lib/little-note-editor.js',
@@ -22,6 +30,8 @@ const ASSETS_TO_CACHE = [
   './lib/quill/quill.js',
   './lib/highlight/atom-one-dark.min.css',
   './lib/highlight/highlight.min.js',
+  './lib/highlight/highlight-extra-langs.min.js',
+  `./lib/highlight/highlight-extra-langs.min.js?v=${APP_VERSION}`,
   './lib/fontawesome/css/all.min.css',
   './lib/fontawesome/webfonts/fa-brands-400.ttf',
   './lib/fontawesome/webfonts/fa-brands-400.woff2',
