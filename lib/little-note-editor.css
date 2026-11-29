@@ -1195,6 +1195,7 @@
     padding: 8px 10px;
     border-bottom: 1px solid #eef2f6;
     background: #f8fafc;
+    flex-shrink: 0;
 }
 
 [data-theme="dark"] .zen-clp-search-wrap {
@@ -1233,16 +1234,21 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 6px;
 }
 
 .zen-clp-list::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
 }
 
 .zen-clp-list::-webkit-scrollbar-thumb {
     background: rgba(100, 116, 139, 0.35);
     border-radius: 999px;
+}
+
+.zen-clp-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.58);
 }
 
 .zen-clp-category {
