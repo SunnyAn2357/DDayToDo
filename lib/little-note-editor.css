@@ -96,6 +96,7 @@
    Toolbar (Verbatim MY 노트 .ql-toolbar.ql-snow + Zen Styling)
    ============================================================================ */
 .little-note-scope .ql-toolbar.ql-snow {
+    position: relative;
     border: none !important;
     padding: 6px 8px !important;
     margin: 0 !important;
@@ -115,6 +116,10 @@
     caret-color: transparent !important;
 }
 
+.little-note-scope .ql-toolbar.ql-snow .ql-mobile-row-break {
+    display: none;
+}
+
 .little-note-scope .ql-toolbar.ql-snow .ql-formats {
     position: relative;
     display: flex;
@@ -125,15 +130,15 @@
     flex-shrink: 0;
 }
 
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(1)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(2)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(3)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(4)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(5)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(6)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(7)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(8)::after,
-.little-note-scope .ql-toolbar.ql-snow .ql-formats:nth-child(9)::after {
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(1)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(2)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(3)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(4)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(5)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(6)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(7)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(8)::after,
+.little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(9)::after {
     content: "";
     position: absolute;
     right: -3.5px;
@@ -1346,6 +1351,7 @@
 }
 
 .zen-table-toolbar-menu {
+    position: absolute !important;
     min-width: 214px;
     border-radius: 12px;
     padding: 6px;
@@ -2130,21 +2136,34 @@ dialog#videoInsertModal::backdrop {
     filter: brightness(0.94);
 }
 
-/* [V1.5.3] 모바일 툴바 2줄 압축 & 목록 통합 버튼 전환 */
+/* [V1.5.4] 모바일 툴바 2줄 균등 분할(11+12) · 좌우 맞춤 & 팔레트 화면 안쪽 펼침 */
 @media (max-width: 768px) {
     .little-note-scope .ql-toolbar.ql-snow {
-        padding: 4px 4px !important;
+        padding: 5px 6px !important;
         min-height: auto !important;
         gap: 0px !important;
-        row-gap: 3px !important;
+        row-gap: 5px !important;
+        justify-content: space-between !important;
+    }
+    .little-note-scope .ql-toolbar.ql-snow .ql-mobile-row-break {
+        display: block !important;
+        flex-basis: 100% !important;
+        width: 100% !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-formats {
-        gap: 0px !important;
-        margin: 0 2.5px 0 0 !important;
+        gap: 1px !important;
+        margin: 0 !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-formats::after {
-        right: -1.5px;
+        right: -3px;
         height: 12px;
+        opacity: 0.65;
+    }
+    .little-note-scope .ql-toolbar.ql-snow span.ql-formats:nth-of-type(3)::after {
+        display: none !important;
     }
     .little-note-scope .ql-toolbar.ql-snow button.ql-list {
         display: none !important;
@@ -2153,34 +2172,39 @@ dialog#videoInsertModal::backdrop {
         display: inline-flex !important;
     }
     .little-note-scope .ql-toolbar.ql-snow button {
-        width: 21px !important;
-        height: 21px !important;
+        width: 22px !important;
+        height: 22px !important;
         padding: 0 !important;
     }
     .little-note-scope .ql-toolbar.ql-snow button svg {
-        width: 13.5px !important;
-        height: 13.5px !important;
+        width: 14px !important;
+        height: 14px !important;
     }
     .little-note-scope .ql-toolbar.ql-snow button i {
-        font-size: 12.5px !important;
+        font-size: 13px !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-color-picker {
-        width: 21px !important;
-        height: 21px !important;
+        width: 22px !important;
+        height: 22px !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-color-picker .ql-picker-label {
         padding: 0 !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-color-picker .ql-picker-label svg {
-        width: 14px !important;
-        height: 14px !important;
-        min-width: 14px;
-        min-height: 14px;
+        width: 14.5px !important;
+        height: 14.5px !important;
+        min-width: 14.5px;
+        min-height: 14.5px;
+    }
+    .little-note-scope .ql-snow .ql-color-picker .ql-picker-options,
+    .little-note-scope .ql-snow .ql-background .ql-picker-options {
+        left: auto !important;
+        right: 0 !important;
     }
     .little-note-scope .ql-snow .ql-picker.ql-header {
-        width: 46px !important;
-        height: 21px !important;
-        line-height: 21px !important;
+        width: 50px !important;
+        height: 22px !important;
+        line-height: 22px !important;
         font-size: 11.5px !important;
     }
     .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-label {
