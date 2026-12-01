@@ -25,11 +25,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.2">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.3">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.2">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.3">
 
   <style>
     /* DESIGN TOKENS & RESET */
@@ -5566,9 +5566,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.5.2"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.5.3"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=1.5.2"></script>
+  <script src="./lib/little-note-editor.js?v=1.5.3"></script>
 
   <script>
     (function () {
@@ -5577,7 +5577,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v1.5.2';
+      window.APP_VERSION = 'v1.5.3';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = '오프라인 로컬 전용';
       console.log(
@@ -8174,11 +8174,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       function isWeekday(s) { const n = parseDate(s).getDay(); return n !== 0 && n !== 6; }
       function isWork(t) { return !t.isHoliday || t.holidayHasTask; }
 
-      function makeTask(date) { return { id: uid(), recurringId: null, recurrenceType: null, title: '', memo: '', time: '', location: '', startDate: date, dueDate: date, ddayMode: 'workday', dueTime: '', priority: 'normal', tags: [], completed: false, completedAt: null, completedDate: '', recurrence: 'none', isLunar: false, reminders: [0], sameDayAlert: false, hourReminders: [120, 60], isHoliday: false, holidayHasTask: false, createdAt: iso(), updatedAt: iso() }; }
+      function makeTask(date) { return { id: uid(), recurringId: null, recurrenceType: null, title: '', memo: '', time: '', location: '', startDate: date, dueDate: date, ddayMode: 'workday', dueTime: '', priority: 'normal', tags: [], completed: false, completedAt: null, completedDate: '', recurrence: 'none', isLunar: false, reminders: [0], sameDayAlert: false, hourReminders: [], isHoliday: false, holidayHasTask: false, createdAt: iso(), updatedAt: iso() }; }
       function blank() { return { version: 2, tasks: [], recurrings: [], notifications: [], settings: { holidays: [], firedReminders: [], importMode: 'merge', desktopNotifications: false }, updatedAt: iso() }; }
       function completionDate(t) { if (validDate(t.completedDate)) return t.completedDate; if (validDate(t.completedAt)) return t.completedAt; if (t.completedAt && typeof t.completedAt === 'string') { const d = new Date(t.completedAt); if (!isNaN(d)) return dateStr(d); } return ''; }
 
-      function splitMixedReminders(rawRem, rawHourRem, defaultHours = [120, 60]) {
+      function splitMixedReminders(rawRem, rawHourRem, defaultHours = []) {
         const arr = rawRem === undefined ? [0, 3] : (Array.isArray(rawRem) ? rawRem : []);
         const dayRems = [];
         const extractedHours = [];
@@ -8211,7 +8211,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         } else if (extractedHours.length > 0) {
           hourReminders = [...new Set(extractedHours)].filter(n => !isNaN(n) && n > 0).sort((a, b) => b - a);
         } else {
-          hourReminders = Array.isArray(defaultHours) ? [...defaultHours] : [120, 60];
+          hourReminders = Array.isArray(defaultHours) ? [...defaultHours] : [];
         }
         return { reminders, hourReminders };
       }
@@ -8482,7 +8482,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 isLunar: !!rule.isLunar,
                 reminders: [...(rule.reminders || [0])],
                 sameDayAlert: !!rule.sameDayAlert,
-                hourReminders: Array.isArray(rule.hourReminders) ? [...rule.hourReminders] : [120, 60],
+                hourReminders: Array.isArray(rule.hourReminders) ? [...rule.hourReminders] : [],
                 isHoliday: !!rule.isHoliday,
                 holidayHasTask: !!rule.holidayHasTask,
                 createdAt: iso(),
@@ -9855,9 +9855,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 <head>
   <meta charset="utf-8">
   <title>${esc(t.title || '일정 보고서')}</title>
-  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.5.2">
+  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.5.3">
   <link rel="stylesheet" href="${esc(libBase)}lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.5.2">
+  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.5.3">
   <style>
     @page { size: A4; margin: 20mm; }
     body {
@@ -10020,7 +10020,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const isCustomRec = !['none', 'weekly', 'monthly', 'yearly', ''].includes(String(curRec)) && !isNaN(Number(curRec)) && Number(curRec) > 0;
         const customRecVal = isCustomRec ? String(curRec) : '';
         const customRemVal = (editTarget.reminders || []).filter(x => ![0, 3, 5].includes(x)).join(', ');
-        const curHourRems = editTarget.hourReminders !== undefined ? editTarget.hourReminders : [120, 60];
+        const curHourRems = Array.isArray(editTarget.hourReminders) ? editTarget.hourReminders : [];
         const has2h = curHourRems.includes(120);
         const has1h = curHourRems.includes(60);
         const customHourRemVal = curHourRems.filter(x => ![120, 60].includes(x)).map(m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}분`).join(', ');
@@ -10048,8 +10048,8 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               <div class="field" style="margin-bottom:2px;">
                 <label>일정 정보 <span class="req">*</span></label>
                 <div style="display:flex; gap:6px; align-items:center; width:100%; box-sizing:border-box; flex-wrap:wrap;">
-                  <input type="text" id="modalTime" class="control" autofocus value="${esc(editTarget.time || '')}" placeholder="시간" maxlength="5" autocomplete="off" style="width:66px; min-width:66px; max-width:66px; height:33px; text-align:center; font-feature-settings:'tnum'; box-sizing:border-box; margin:0; padding:0 4px; font-size:12.5px;">
-                  <input id="modalTitle" class="control" value="${esc(editTarget.title)}" placeholder="일정 제목" autocomplete="off" style="flex:1; min-width:140px; height:33px; box-sizing:border-box; margin:0; font-size:13px; font-weight:600; color:${editTarget.titleColor || '#0f172a'};">
+                  <input type="text" id="modalTime" class="control" value="${esc(editTarget.time || '')}" placeholder="시간" maxlength="5" autocomplete="off" style="width:66px; min-width:66px; max-width:66px; height:33px; text-align:center; font-feature-settings:'tnum'; box-sizing:border-box; margin:0; padding:0 4px; font-size:12.5px;">
+                  <input id="modalTitle" class="control" autofocus value="${esc(editTarget.title)}" placeholder="일정 제목" autocomplete="off" style="flex:1; min-width:140px; height:33px; box-sizing:border-box; margin:0; font-size:13px; font-weight:600; color:${editTarget.titleColor || '#0f172a'};">
                   <div class="memo-color-wrapper" style="position:relative; flex-shrink:0;">
                     <button type="button" class="memo-tool-btn color-btn" id="modalTitleColorBtn" title="제목 글자색 변경" tabindex="-1" style="width:33px; height:33px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">
                       <span id="modalTitleColorIndicator" style="font-weight:800; font-size:14px; border-bottom:3px solid ${editTarget.titleColor || '#0f172a'}; line-height:1.1; color:#0f172a;">A</span>
@@ -10785,13 +10785,13 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           });
         }
 
-        // [V1.5.3] 일정 추가/수정 창 오픈 시 제일 먼저 시간 입력란(#modalTime)으로 커서 이동
+        // [V1.5.3] 일정 추가/수정 창 오픈 시 일정 제목 입력란(#modalTitle)으로 커서 이동
         const focusFirstInput = () => {
-          const timeEl = $('modalTime');
-          if (timeEl && !timeEl.disabled) {
-            timeEl.focus();
+          const titleEl = $('modalTitle');
+          if (titleEl && !titleEl.disabled) {
+            titleEl.focus();
           } else {
-            $('modalTitle')?.focus();
+            $('modalTime')?.focus();
           }
         };
         focusFirstInput();
@@ -10808,7 +10808,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const isCustomRec = !['none', 'weekly', 'monthly', 'yearly', ''].includes(String(curRec)) && !isNaN(Number(curRec)) && Number(curRec) > 0;
         const customRecVal = isCustomRec ? String(curRec) : '';
         const customRemVal = (editingRule.reminders || []).filter(x => ![0, 3, 5].includes(x)).join(', ');
-        const curRecHourRems = editingRule.hourReminders !== undefined ? editingRule.hourReminders : [120, 60];
+        const curRecHourRems = Array.isArray(editingRule.hourReminders) ? editingRule.hourReminders : [];
         const recHas2h = curRecHourRems.includes(120);
         const recHas1h = curRecHourRems.includes(60);
         const customRecHourRemVal = curRecHourRems.filter(x => ![120, 60].includes(x)).map(m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}분`).join(', ');
@@ -11513,7 +11513,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div style="display:flex; flex-direction:column; gap:1px;">
                   <div style="display:flex; align-items:center; gap:5px;">
                     <span style="font-size:12.5px; font-weight:700; color:#1e293b;">MY 일정관리</span>
-                    <span style="font-size:11px; font-weight:500; color:#64748b;">v1.5.2</span>
+                    <span style="font-size:11px; font-weight:500; color:#64748b;">v1.5.3</span>
                   </div>
                   <div style="font-size:10.5px; color:#64748b; line-height:1.3;">
                     스마트 일정 관리 및 D-Day 업무 도구
@@ -15988,7 +15988,7 @@ function getRandomAppQuote() {
                 startDate: todayStr,
                 dueDate: todayStr,
                 priority: r.priority || 'normal',
-                hourReminders: Array.isArray(r.hourReminders) ? r.hourReminders : [120, 60],
+                hourReminders: Array.isArray(r.hourReminders) ? r.hourReminders : [],
                 isHoliday: !!r.isHoliday,
                 holidayHasTask: !!r.holidayHasTask,
                 isRecurring: true
@@ -16456,9 +16456,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.2">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.3">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.2">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.3">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -17202,7 +17202,6 @@ function getRandomAppQuote() {
        * - 기준: 일정의 D-Day 기준(근무일/달력일)과 동일, 당일(0일)은 사용자가 '당일'을 체크한 경우에만
        * ===================================================================== */
       const reminderAlertQueue = [];
-      let noticeStartupDoneInSession = false;
 
       function noticeKeyOf(task) {
         return task && task.isRecurring ? `${task.id}_${task.dueDate}` : String(task && task.id);
@@ -17483,16 +17482,14 @@ function getRandomAppQuote() {
           }
         }
 
-        // [2] [V1.0.7] D-Day 3일 예고 + 일정별 며칠 전 알림 팝업: 앱 기동 시 / 오전 9시 / 오후 1시
-        // (오전 9시: 09~11시대 당일 1회, 오후 1시: 13~14시대 당일 1회, 직전 20분 내 표출했으면 중복 표출 생략)
-        const isStartupNotice = !noticeStartupDoneInSession;
-        const is9amNotice = (currentHours >= 9 && currentHours < 12 && localStorage.getItem('dday9amAlertDone_' + todayStr) !== 'true');
-        const is1pmNotice = (currentHours >= 13 && currentHours < 15 && localStorage.getItem('dday1pmAlertDone_' + todayStr) !== 'true');
+        // [2] [V1.5.3] D-Day 3일 예고 + 일정별 며칠 전 알림 팝업: 오직 오전 10시 / 오후 2시(14시)에만 표출
+        // (오전 10시: 10~11시대 당일 1회, 오후 2시: 14~15시대 당일 1회, 직전 20분 내 표출했으면 중복 표출 생략)
+        const is10amNotice = (currentHours >= 10 && currentHours < 12 && localStorage.getItem('dday10amAlertDone_' + todayStr) !== 'true');
+        const is2pmNotice = (currentHours >= 14 && currentHours < 16 && localStorage.getItem('dday2pmAlertDone_' + todayStr) !== 'true');
 
-        if (isStartupNotice || is9amNotice || is1pmNotice) {
-          noticeStartupDoneInSession = true;
-          if (is9amNotice) localStorage.setItem('dday9amAlertDone_' + todayStr, 'true');
-          if (is1pmNotice) localStorage.setItem('dday1pmAlertDone_' + todayStr, 'true');
+        if (is10amNotice || is2pmNotice) {
+          if (is10amNotice) localStorage.setItem('dday10amAlertDone_' + todayStr, 'true');
+          if (is2pmNotice) localStorage.setItem('dday2pmAlertDone_' + todayStr, 'true');
 
           const lastBatchAt = parseInt(localStorage.getItem('noticeBatchLastAt') || '0', 10);
           const recentlyShown = (Date.now() - lastBatchAt) < 20 * 60 * 1000;
@@ -17533,7 +17530,7 @@ function getRandomAppQuote() {
 
           // 사용자가 등록/수정 시 체크하거나 기록한 알림 시간(분 단위 배열)만 엄격 적용
           // (체크를 모두 해제하여 빈 배열인 경우 임박 알림 0건)
-          const hourRems = Array.isArray(t.hourReminders) ? t.hourReminders : (t.hourReminders === undefined ? [120, 60] : []);
+          const hourRems = Array.isArray(t.hourReminders) ? t.hourReminders : [];
           if (!hourRems || hourRems.length === 0) return;
 
           hourRems.forEach(m => {
@@ -17622,7 +17619,7 @@ function getRandomAppQuote() {
         } catch (e) {}
         return {
           backupType: 'my_todo_full_v1',
-          version: window.APP_VERSION || 'v1.5.2',
+          version: window.APP_VERSION || 'v1.5.3',
           exportedAt: latestUpdatedAt,
           activeStoreId,
           storeList,
@@ -17824,7 +17821,7 @@ function getRandomAppQuote() {
           const newTask = Object.assign(makeTask(incoming.dueDate), incoming);
           const priKey = typeof incoming.priority === 'string' ? incoming.priority.trim().toLowerCase() : '';
           newTask.priority = Object.hasOwn(PRIORITY, priKey) ? priKey : 'normal';
-          const parsedRems = splitMixedReminders(incoming.reminders, incoming.hourReminders, [120, 60]);
+          const parsedRems = splitMixedReminders(incoming.reminders, incoming.hourReminders, []);
           newTask.reminders = parsedRems.reminders;
           newTask.hourReminders = parsedRems.hourReminders;
           newTask.id = uid();
@@ -19107,7 +19104,7 @@ function getRandomAppQuote() {
         };
 
         document.addEventListener('mousedown', e => {
-          if (e.target && e.target.closest && e.target.closest('.little-note-scope, #zen-image-resizer, #zen-image-lightbox, #table-context-menu, #image-context-menu, #markdownHelpModal, #zen-code-lang-popover, #zen-table-toolbar-menu, #videoInsertModal')) return;
+          if (e.target && e.target.closest && e.target.closest('.little-note-scope, #zen-image-resizer, #zen-image-lightbox, #table-context-menu, #image-context-menu, #markdownHelpModal, #zen-code-lang-popover, #zen-table-toolbar-menu, #zen-align-toolbar-menu, #zen-list-toolbar-menu, #videoInsertModal')) return;
           const isEditable = e.target.closest('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]');
           if (!isEditable) {
             if (document.activeElement && document.activeElement !== document.body && !e.target.closest('button, select, [data-action]')) {

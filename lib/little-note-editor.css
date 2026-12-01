@@ -13,6 +13,8 @@
 #table-context-menu,
 #image-context-menu,
 #zen-table-toolbar-menu,
+#zen-align-toolbar-menu,
+#zen-list-toolbar-menu,
 #markdownHelpModal,
 #videoInsertModal {
     --font-family: var(--font-sans, "Pretendard Variable", "Pretendard", "Malgun Gothic", "맑은 고딕", "Nanum Gothic", -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
@@ -40,6 +42,8 @@
 [data-theme="dark"] #table-context-menu,
 [data-theme="dark"] #image-context-menu,
 [data-theme="dark"] #zen-table-toolbar-menu,
+[data-theme="dark"] #zen-align-toolbar-menu,
+[data-theme="dark"] #zen-list-toolbar-menu,
 [data-theme="dark"] dialog#markdownHelpModal,
 [data-theme="dark"] dialog#videoInsertModal {
     --bg: #1e222b;
@@ -159,6 +163,10 @@
 
 .little-note-scope .ql-toolbar.ql-snow button:hover {
     background-color: var(--surface-hover) !important;
+}
+
+.little-note-scope .ql-toolbar.ql-snow button.ql-list-menu {
+    display: none !important;
 }
 
 .little-note-scope .ql-toolbar.ql-snow button svg {
@@ -1350,6 +1358,21 @@
     gap: 14px;
 }
 
+.zen-table-toolbar-menu .table-menu-item.is-active {
+    background: var(--surface-hover);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.zen-table-toolbar-menu .table-menu-item.is-active i {
+    color: var(--accent);
+}
+
+#zen-align-toolbar-menu,
+#zen-list-toolbar-menu {
+    min-width: 170px;
+}
+
 .zen-tm-label {
     display: inline-flex;
     align-items: center;
@@ -2107,55 +2130,62 @@ dialog#videoInsertModal::backdrop {
     filter: brightness(0.94);
 }
 
-/* [V1.4.0 / MY 노트 V1.9.4] 모바일 툴바 터치 치수 최적화 */
+/* [V1.5.3] 모바일 툴바 2줄 압축 & 목록 통합 버튼 전환 */
 @media (max-width: 768px) {
     .little-note-scope .ql-toolbar.ql-snow {
-        padding: 6px 10px !important;
-        min-height: 42px !important;
-        gap: 7px !important;
+        padding: 4px 4px !important;
+        min-height: auto !important;
+        gap: 0px !important;
+        row-gap: 3px !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-formats {
-        gap: 2px !important;
-        margin: 0 6px 0 0 !important;
+        gap: 0px !important;
+        margin: 0 2.5px 0 0 !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-formats::after {
-        right: -4px;
+        right: -1.5px;
+        height: 12px;
+    }
+    .little-note-scope .ql-toolbar.ql-snow button.ql-list {
+        display: none !important;
+    }
+    .little-note-scope .ql-toolbar.ql-snow button.ql-list-menu {
+        display: inline-flex !important;
     }
     .little-note-scope .ql-toolbar.ql-snow button {
-        width: 27px !important;
-        height: 27px !important;
-        padding: 4px !important;
+        width: 21px !important;
+        height: 21px !important;
+        padding: 0 !important;
     }
     .little-note-scope .ql-toolbar.ql-snow button svg {
-        width: 17.5px !important;
-        height: 17.5px !important;
+        width: 13.5px !important;
+        height: 13.5px !important;
     }
     .little-note-scope .ql-toolbar.ql-snow button i {
-        font-size: 15px !important;
+        font-size: 12.5px !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-color-picker {
-        width: 28px !important;
-        height: 28px !important;
+        width: 21px !important;
+        height: 21px !important;
+    }
+    .little-note-scope .ql-toolbar.ql-snow .ql-color-picker .ql-picker-label {
+        padding: 0 !important;
     }
     .little-note-scope .ql-toolbar.ql-snow .ql-color-picker .ql-picker-label svg {
-        width: 18.5px !important;
-        height: 18.5px !important;
-        min-width: 18.5px;
-        min-height: 18.5px;
-    }
-    .little-note-scope .ql-toolbar.ql-snow .ql-picker.ql-align {
-        width: 27px !important;
-        height: 27px !important;
-    }
-    .little-note-scope .ql-toolbar.ql-snow .ql-picker.ql-align .ql-picker-label svg {
-        width: 17.5px !important;
-        height: 17.5px !important;
+        width: 14px !important;
+        height: 14px !important;
+        min-width: 14px;
+        min-height: 14px;
     }
     .little-note-scope .ql-snow .ql-picker.ql-header {
-        width: 68px !important;
-        height: 27px !important;
-        line-height: 27px !important;
-        font-size: 13px !important;
+        width: 46px !important;
+        height: 21px !important;
+        line-height: 21px !important;
+        font-size: 11.5px !important;
+    }
+    .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-label {
+        padding-left: 4px !important;
+        padding-right: 14px !important;
     }
     .ql-editor .ql-code-block {
         font-size: 13px !important;
