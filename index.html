@@ -25,11 +25,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.4">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.5">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.4">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.5">
 
   <style>
     /* DESIGN TOKENS & RESET */
@@ -2053,18 +2053,18 @@
       border-color: #384252;
     }
 
-    /* MODAL DIALOGS (ELEGANT FLOATING SQUIRCLE) */
+    /* MODAL DIALOGS (UNIFIED 16px ZEN SQUIRCLE) */
     dialog::backdrop {
-      background: rgba(15, 23, 42, 0.12);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
     }
 
     dialog {
       border: 1px solid rgba(226, 232, 240, 0.9);
-      border-radius: 14px;
+      border-radius: 16px !important;
       background: #ffffff;
-      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 10px 10px -5px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
       padding: 0;
       width: 480px;
       max-width: calc(100vw - 24px);
@@ -2146,7 +2146,7 @@
     dialog#settings {
       width: 540px;
       max-width: calc(100vw - 32px);
-      border-radius: 14px;
+      border-radius: 16px !important;
     }
 
     /* [V1.1.0] 상세 보고서 모달 확대 고정 (표/이미지/긴 요약 쾌적 열람) */
@@ -2167,7 +2167,7 @@
     .briefing-detail-btn { transition: all 0.15s ease; }
     .briefing-detail-btn:hover { background: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; }
 
-    /* [V1.6.0] 프로페셔널 독립 알림 팝업 3종 스타일 */
+    /* [V1.6.0] 프로페셔널 독립 알림 팝업 3종 스타일 (16px Zen 통일) */
     dialog#dailyBriefingModal,
     dialog#ddayAlertModal {
       width: 560px;
@@ -2177,9 +2177,9 @@
       box-sizing: border-box;
       overflow: hidden;
       border: 1px solid #cbd5e1;
-      border-radius: 12px;
+      border-radius: 16px !important;
       padding: 0;
-      box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
       background: #ffffff;
     }
 
@@ -2192,7 +2192,7 @@
       box-sizing: border-box;
       overflow: hidden;
       border: 1px solid #f59e0b;
-      border-radius: 14px;
+      border-radius: 16px !important;
       padding: 0;
       box-shadow: 0 25px 50px -10px rgba(245, 158, 11, 0.32);
     }
@@ -2205,7 +2205,7 @@
       box-sizing: border-box;
       overflow: hidden;
       border: 1px solid #818cf8;
-      border-radius: 14px;
+      border-radius: 16px !important;
       padding: 0;
       box-shadow: 0 25px 50px -10px rgba(79, 70, 229, 0.32);
     }
@@ -3973,7 +3973,7 @@
       max-width: calc(100vw - 24px);
       padding: 0;
       border: 1px solid var(--zm-border) !important;
-      border-radius: 18px !important;
+      border-radius: 16px !important;
       background: var(--zm-bg) !important;
       color: var(--zm-text) !important;
       box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24) !important;
@@ -4121,7 +4121,7 @@
       width: 356px;
       max-width: 92vw;
       padding: 0;
-      border-radius: 18px !important;
+      border-radius: 16px !important;
       border: 1px solid #e2e8f0 !important;
       background: #ffffff !important;
       color: #0f172a !important;
@@ -4218,7 +4218,7 @@
     }
 
     dialog#linkInputModal {
-      border-radius: 18px !important;
+      border-radius: 16px !important;
       overflow: hidden;
     }
     [data-theme="dark"] dialog#linkInputModal {
@@ -5220,13 +5220,13 @@
         padding: 8px 12px !important;
       }
 
-      /* [V1.0.3] 독립 팝업 모달 모바일 최적화 (너비 자동 맞춤, 패딩 최적화, 스크롤 보장) */
+      /* [V1.0.3 / V1.5.5] 독립 팝업 모달 모바일 최적화 (16px Zen 통일) */
       dialog#overtimeAlertModal {
         width: calc(100vw - 20px) !important;
         max-width: 440px !important;
         height: auto !important;
         max-height: 88vh !important;
-        border-radius: 12px !important;
+        border-radius: 16px !important;
       }
       dialog#overtimeAlertModal .overtime-title {
         font-size: 17.5px !important;
@@ -5241,7 +5241,7 @@
         width: calc(100vw - 20px) !important;
         max-width: 480px !important;
         height: 84vh !important;
-        border-radius: 12px !important;
+        border-radius: 16px !important;
       }
       dialog#urgentAlertModal,
     dialog#reminderAlertModal {
@@ -5249,22 +5249,379 @@
         max-width: 440px !important;
         height: auto !important;
         max-height: 85vh !important;
-        border-radius: 12px !important;
+        border-radius: 16px !important;
       }
       dialog#reportModal {
         width: calc(100vw - 20px) !important;
         max-width: 520px !important;
         height: 86vh !important;
-        border-radius: 12px !important;
+        border-radius: 16px !important;
       }
       dialog#editor {
         width: calc(100vw - 16px) !important;
         max-width: none !important;
-        border-radius: 12px !important;
+        border-radius: 16px !important;
       }
       dialog#editor .memo-editor {
         min-height: 130px !important;
       }
+      .zen-select-wrap[data-wrap-for="yearSelect"] {
+        margin-right: 2px !important;
+      }
+      .zen-select-wrap[data-wrap-for="monthSelect"] {
+        margin-right: 4px !important;
+      }
+      .zen-select-trigger.zen-trigger-yearSelect,
+      .zen-select-trigger.zen-trigger-monthSelect {
+        height: 28px !important;
+        min-height: 28px !important;
+        font-size: 15px !important;
+        font-weight: 800 !important;
+        padding: 0 1px !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .zen-select-trigger.zen-trigger-list {
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 7px !important;
+        font-size: 11.5px !important;
+      }
+    }
+
+    /* [V1.5.5] 커스텀 Zen 선택 모달(#zenSelectModal) & Zen 달력 모달(#zenDateModal) */
+    .zen-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      flex-shrink: 0;
+    }
+    .zen-select-wrap[data-wrap-for="yearSelect"] {
+      margin-right: 8px;
+    }
+    .zen-select-wrap[data-wrap-for="monthSelect"] {
+      margin-right: 14px;
+    }
+    .zen-select-wrap[data-wrap-for="modalPriority"],
+    .zen-select-wrap[data-wrap-for="recModalPriority"] {
+      width: 100%;
+    }
+    .zen-select-wrap > select.zen-native-select {
+      position: absolute !important;
+      inset: 0 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    .zen-select-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      caret-color: transparent;
+      font-family: inherit;
+      white-space: nowrap;
+      box-sizing: border-box;
+      margin: 0 !important;
+    }
+    .zen-select-trigger.zen-trigger-yearSelect {
+      padding: 0 4px !important;
+      background: transparent;
+      border-color: transparent;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .zen-select-trigger.zen-trigger-monthSelect {
+      padding: 0 6px !important;
+      background: transparent;
+      border-color: transparent;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .zen-select-trigger.zen-trigger-yearSelect:hover,
+    .zen-select-trigger.zen-trigger-monthSelect:hover {
+      background-color: var(--ghost-hover);
+    }
+    .zen-select-trigger.zen-trigger-list {
+      padding: 0 12px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+    }
+    .zen-select-trigger.zen-trigger-control {
+      width: 100%;
+      justify-content: space-between;
+      padding: 0 8px !important;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .zen-select-trigger:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .zen-select-chevron {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: var(--text-sub);
+      opacity: 0.75;
+    }
+    [data-theme="dark"] .zen-select-trigger.zen-trigger-list {
+      background: #262b35;
+      border-color: #333945;
+      color: #f1f5f9;
+    }
+    [data-theme="dark"] .zen-select-trigger.zen-trigger-yearSelect,
+    [data-theme="dark"] .zen-select-trigger.zen-trigger-monthSelect {
+      color: #f1f5f9;
+      background-color: transparent;
+    }
+    [data-theme="dark"] .zen-select-trigger.zen-trigger-yearSelect:hover,
+    [data-theme="dark"] .zen-select-trigger.zen-trigger-monthSelect:hover {
+      background-color: var(--ghost-hover);
+    }
+    .control.zen-date-input {
+      cursor: pointer;
+      user-select: none;
+      caret-color: transparent;
+      padding-right: 26px !important;
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 14px 14px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+    }
+    [data-theme="dark"] .control.zen-date-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+    }
+
+    dialog.zen-picker-dialog {
+      --zm-bg: #ffffff;
+      --zm-surface: #f8fafc;
+      --zm-surface-hover: #f1f5f9;
+      --zm-text: #0f172a;
+      --zm-muted: #475569;
+      --zm-border: #e2e8f0;
+      --zm-accent: #4f46e5;
+      --zm-accent-contrast: #ffffff;
+      width: min(320px, calc(100vw - 28px));
+      padding: 0;
+      border: 1px solid var(--zm-border) !important;
+      border-radius: 16px !important;
+      background: var(--zm-bg) !important;
+      color: var(--zm-text) !important;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24) !important;
+      overflow: hidden;
+      user-select: none;
+      caret-color: transparent;
+    }
+    dialog#zenDateModal {
+      width: min(336px, calc(100vw - 28px));
+    }
+    dialog.zen-picker-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    [data-theme="dark"] dialog.zen-picker-dialog {
+      --zm-bg: #1e222b;
+      --zm-surface: #252a35;
+      --zm-surface-hover: #2f3644;
+      --zm-text: #f1f5f9;
+      --zm-muted: #94a3b8;
+      --zm-border: #3a4254;
+      --zm-accent: #78a9ff;
+      --zm-accent-contrast: #0f172a;
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.56) !important;
+    }
+    .zen-picker-head {
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--zm-border);
+      background: var(--zm-bg);
+    }
+    .zen-picker-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--zm-text);
+    }
+    .zen-picker-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--zm-border);
+      background: var(--zm-surface);
+      color: var(--zm-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .zen-picker-close:hover {
+      background: var(--zm-surface-hover);
+      color: var(--zm-text);
+    }
+    .zen-select-list {
+      max-height: 54vh;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: var(--zm-bg);
+    }
+    .zen-select-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--zm-text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .zen-select-opt:hover {
+      background: var(--zm-surface-hover);
+    }
+    .zen-select-opt.is-selected {
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--zm-accent);
+      font-weight: 700;
+    }
+    [data-theme="dark"] .zen-select-opt.is-selected {
+      background: rgba(120, 169, 255, 0.16);
+    }
+    .zen-date-nav {
+      padding: 10px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: var(--zm-bg);
+    }
+    .zen-date-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--zm-border);
+      background: var(--zm-surface);
+      color: var(--zm-text);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .zen-date-nav-btn:hover {
+      background: var(--zm-surface-hover);
+      color: var(--zm-accent);
+    }
+    .zen-date-ym {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--zm-text);
+      font-feature-settings: "tnum";
+    }
+    .zen-date-weekdays {
+      padding: 4px 12px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--zm-muted);
+      background: var(--zm-bg);
+    }
+    .zen-date-weekdays span:first-child { color: #ef4444; }
+    .zen-date-weekdays span:last-child { color: #3b82f6; }
+    .zen-date-grid {
+      padding: 4px 12px 12px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      background: var(--zm-bg);
+    }
+    .zen-date-cell {
+      height: 36px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--zm-text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      font-feature-settings: "tnum";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .zen-date-cell.is-sun { color: #ef4444; }
+    .zen-date-cell.is-sat { color: #3b82f6; }
+    .zen-date-cell.is-outside { opacity: 0.36; }
+    .zen-date-cell:hover {
+      background: var(--zm-surface-hover);
+    }
+    .zen-date-cell.is-today {
+      border-color: var(--zm-accent);
+    }
+    .zen-date-cell.is-selected {
+      background: var(--zm-accent) !important;
+      color: var(--zm-accent-contrast) !important;
+      font-weight: 800;
+      opacity: 1 !important;
+    }
+    .zen-date-foot {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--zm-border);
+      background: var(--zm-surface);
+    }
+    .zen-date-foot-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--zm-border);
+      background: var(--zm-bg);
+      color: var(--zm-text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .zen-date-foot-btn:hover {
+      background: var(--zm-surface-hover);
+    }
+    .zen-date-foot-btn.primary {
+      background: var(--zm-accent);
+      border-color: var(--zm-accent);
+      color: var(--zm-accent-contrast);
+      font-weight: 700;
     }
   
   </style>
@@ -5530,7 +5887,7 @@
   <dialog id="settings"></dialog>
   <dialog id="reportModal" class="modal"><div id="reportModalContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="dailyBriefingModal" class="modal"><div id="dailyBriefingContainer" style="width:100%; height:100%;"></div></dialog>
-  <dialog id="linkInputModal" class="modal" style="width:390px; max-width:calc(100vw - 24px); padding:0; border-radius:18px; border:1px solid #cbd5e1; box-shadow:0 20px 25px -5px rgba(15,23,42,0.18);"></dialog>
+  <dialog id="linkInputModal" class="modal" style="width:390px; max-width:calc(100vw - 24px); padding:0; border-radius:16px; border:1px solid #cbd5e1; box-shadow:0 20px 25px -5px rgba(15,23,42,0.18);"></dialog>
   <dialog id="markdownHelpModal"></dialog>
   <dialog id="videoInsertModal"></dialog>
   <dialog id="urgentAlertModal" class="modal"><div id="urgentAlertContainer" style="width:100%; height:100%;"></div></dialog>
@@ -5538,6 +5895,8 @@
   <dialog id="ddayAlertModal" class="modal"><div id="ddayAlertContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="reminderAlertModal" class="modal"><div id="reminderAlertContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="storeModal"></dialog>
+  <dialog id="zenSelectModal" class="zen-picker-dialog"></dialog>
+  <dialog id="zenDateModal" class="zen-picker-dialog"></dialog>
 
   
   <!-- 특수문자 팔레트 팝업 모달 [V1.4.0: 18px Zen 카드, 화이트/다크 통합 대응] -->
@@ -5566,9 +5925,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.5.4"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.5.5"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=1.5.4"></script>
+  <script src="./lib/little-note-editor.js?v=1.5.5"></script>
 
   <script>
     (function () {
@@ -5577,7 +5936,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v1.5.4';
+      window.APP_VERSION = 'v1.5.5';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = '오프라인 로컬 전용';
       console.log(
@@ -7416,7 +7775,8 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (!firstTab) return;
 
         if (yearSel && yearSel.offsetWidth > 0) {
-          const yRect = yearSel.getBoundingClientRect();
+          const yTrigger = yearSel.closest('.zen-select-wrap')?.querySelector('.zen-select-trigger') || yearSel;
+          const yRect = yTrigger.getBoundingClientRect();
           if (yRect.left > 0) {
             window._savedYearSelectLeft = yRect.left;
           }
@@ -8695,6 +9055,249 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       window.appConfirm = appConfirm;
       window.appAlert = appAlert;
 
+      /* [V1.5.5] 커스텀 Zen 선택 모달(#zenSelectModal) & Zen 달력 모달(#zenDateModal) */
+      const ZEN_SELECT_TITLES = {
+        yearSelect: '연도 선택',
+        monthSelect: '월 선택',
+        priorityFilter: '중요도 필터',
+        listYearFilter: '연도 필터',
+        listMonthFilter: '월 필터',
+        modalPriority: '중요도 선택',
+        recModalPriority: '중요도 선택'
+      };
+
+      function syncZenSelectTrigger(selectEl) {
+        if (!selectEl) return;
+        const wrap = selectEl.closest('.zen-select-wrap');
+        if (!wrap) return;
+        const trigger = wrap.querySelector('.zen-select-trigger');
+        if (!trigger) return;
+        const selectedOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+        const label = selectedOpt ? selectedOpt.textContent.trim() : '';
+        const textSpan = trigger.querySelector('.zen-select-text');
+        if (textSpan) textSpan.textContent = label;
+        trigger.disabled = !!selectEl.disabled;
+        trigger.title = selectEl.title || '';
+      }
+
+      function upgradeZenSelect(selectEl) {
+        if (!selectEl) return;
+        if (selectEl.closest('.zen-select-wrap')) {
+          syncZenSelectTrigger(selectEl);
+          return;
+        }
+        const id = selectEl.id || '';
+        let triggerClass = 'zen-select-trigger control zen-trigger-control';
+        let showChevron = true;
+        if (id === 'yearSelect') {
+          triggerClass = 'zen-select-trigger select-small zen-trigger-yearSelect';
+          showChevron = false;
+        } else if (id === 'monthSelect') {
+          triggerClass = 'zen-select-trigger select-small zen-trigger-monthSelect';
+          showChevron = false;
+        } else if (id === 'priorityFilter' || id === 'listYearFilter' || id === 'listMonthFilter') {
+          triggerClass = 'zen-select-trigger select-small zen-trigger-list';
+          showChevron = false;
+        }
+
+        const wrap = document.createElement('span');
+        wrap.className = 'zen-select-wrap';
+        if (id) wrap.setAttribute('data-wrap-for', id);
+
+        const parent = selectEl.parentNode;
+        if (parent) parent.insertBefore(wrap, selectEl);
+        wrap.appendChild(selectEl);
+
+        selectEl.classList.add('zen-native-select');
+        selectEl.setAttribute('tabindex', '-1');
+        selectEl.setAttribute('aria-hidden', 'true');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = triggerClass;
+        if (id) trigger.setAttribute('data-zen-for', id);
+        if (selectEl.getAttribute('aria-label')) trigger.setAttribute('aria-label', selectEl.getAttribute('aria-label'));
+        trigger.innerHTML = `<span class="zen-select-text"></span>${showChevron ? '<svg class="zen-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' : ''}`;
+        wrap.appendChild(trigger);
+
+        trigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (selectEl.disabled) return;
+          openZenSelectModal(selectEl);
+        });
+        selectEl.addEventListener('change', () => syncZenSelectTrigger(selectEl));
+        syncZenSelectTrigger(selectEl);
+      }
+
+      function upgradeAllZenSelects(root = document) {
+        if (!root) return;
+        ['yearSelect', 'monthSelect', 'priorityFilter', 'listYearFilter', 'listMonthFilter', 'modalPriority', 'recModalPriority'].forEach(id => {
+          const el = root.getElementById ? root.getElementById(id) : root.querySelector(`#${id}`);
+          if (el) upgradeZenSelect(el);
+        });
+      }
+
+      function openZenSelectModal(selectEl) {
+        const modal = $('zenSelectModal');
+        if (!modal || !selectEl) return;
+        const title = ZEN_SELECT_TITLES[selectEl.id] || selectEl.getAttribute('aria-label') || selectEl.title || '항목 선택';
+        const curVal = selectEl.value;
+        const optsHtml = Array.from(selectEl.options).map(opt => {
+          const isSel = opt.value === curVal;
+          return `<button type="button" class="zen-select-opt${isSel ? ' is-selected' : ''}" data-zen-opt-value="${esc(opt.value)}">
+            <span>${esc(opt.textContent)}</span>
+            ${isSel ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </button>`;
+        }).join('');
+
+        modal.innerHTML = `
+          <div class="zen-picker-head">
+            <span class="zen-picker-title">${esc(title)}</span>
+            <button type="button" class="zen-picker-close" id="zenSelectCloseBtn" title="닫기 (Esc)" aria-label="닫기">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="zen-select-list" id="zenSelectList">${optsHtml}</div>`;
+
+        const closeSelectModal = (fromPopstate = false) => {
+          if (modal.open) modal.close();
+          if (!fromPopstate) safeHistoryBack('zenSelectModal');
+        };
+        modal._closeHandler = closeSelectModal;
+        $('zenSelectCloseBtn').onclick = () => closeSelectModal(false);
+        modal.onclick = (e) => { if (e.target === modal) closeSelectModal(false); };
+        modal.oncancel = (e) => { e.preventDefault(); e.stopPropagation(); closeSelectModal(false); };
+
+        modal.querySelectorAll('.zen-select-opt').forEach(btn => {
+          btn.onclick = () => {
+            const nextVal = btn.getAttribute('data-zen-opt-value');
+            if (selectEl.value !== nextVal) {
+              selectEl.value = nextVal;
+              syncZenSelectTrigger(selectEl);
+              selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+              syncZenSelectTrigger(selectEl);
+            }
+            closeSelectModal(false);
+          };
+        });
+
+        modal.showModal();
+        safePushModalState('zenSelectModal');
+        setTimeout(() => {
+          const activeItem = modal.querySelector('.zen-select-opt.is-selected');
+          if (activeItem && typeof activeItem.scrollIntoView === 'function') {
+            activeItem.scrollIntoView({ block: 'center' });
+          }
+        }, 0);
+      }
+
+      function openZenDateModal(inputEl) {
+        const modal = $('zenDateModal');
+        if (!modal || !inputEl || inputEl.disabled) return;
+        const title = inputEl.getAttribute('data-date-label') || '날짜 선택';
+        const todayStr = today();
+        const curVal = validDate(inputEl.value) ? inputEl.value : '';
+        const initDate = parseDate(curVal || todayStr);
+        let viewYear = initDate.getFullYear();
+        let viewMonth = initDate.getMonth();
+        const allowClear = !inputEl.required;
+
+        const closeDateModal = (fromPopstate = false) => {
+          if (modal.open) modal.close();
+          if (!fromPopstate) safeHistoryBack('zenDateModal');
+        };
+        modal._closeHandler = closeDateModal;
+
+        const commitDateValue = (valStr) => {
+          inputEl.value = valStr;
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+          closeDateModal(false);
+        };
+
+        const renderDateModal = () => {
+          const firstDay = new Date(viewYear, viewMonth, 1, 12);
+          const startDow = firstDay.getDay();
+          const gridStart = new Date(viewYear, viewMonth, 1 - startDow, 12);
+          let cellsHtml = '';
+          for (let i = 0; i < 42; i++) {
+            const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i, 12);
+            const dStr = dateStr(d);
+            const isOutside = d.getMonth() !== viewMonth;
+            const isToday = dStr === todayStr;
+            const isSel = curVal && dStr === curVal;
+            const dow = d.getDay();
+            const cls = [
+              'zen-date-cell',
+              dow === 0 ? 'is-sun' : (dow === 6 ? 'is-sat' : ''),
+              isOutside ? 'is-outside' : '',
+              isToday ? 'is-today' : '',
+              isSel ? 'is-selected' : ''
+            ].filter(Boolean).join(' ');
+            cellsHtml += `<button type="button" class="${cls}" data-zen-date-val="${dStr}">${d.getDate()}</button>`;
+          }
+
+          modal.innerHTML = `
+            <div class="zen-picker-head">
+              <span class="zen-picker-title">${esc(title)}</span>
+              <button type="button" class="zen-picker-close" id="zenDateCloseBtn" title="닫기 (Esc)" aria-label="닫기">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="zen-date-nav">
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="zen-date-nav-btn" id="zenDatePrevYear" title="이전 해">&laquo;</button>
+                <button type="button" class="zen-date-nav-btn" id="zenDatePrevMonth" title="이전 달">&lsaquo;</button>
+              </div>
+              <span class="zen-date-ym">${viewYear}년 ${viewMonth + 1}월</span>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="zen-date-nav-btn" id="zenDateNextMonth" title="다음 달">&rsaquo;</button>
+                <button type="button" class="zen-date-nav-btn" id="zenDateNextYear" title="다음 해">&raquo;</button>
+              </div>
+            </div>
+            <div class="zen-date-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div class="zen-date-grid">${cellsHtml}</div>
+            <div class="zen-date-foot">
+              <div>${allowClear ? '<button type="button" class="zen-date-foot-btn" id="zenDateClearBtn">비우기</button>' : ''}</div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="zen-date-foot-btn" id="zenDateTodayBtn">오늘</button>
+                <button type="button" class="zen-date-foot-btn primary" id="zenDateCancelBtn">닫기</button>
+              </div>
+            </div>`;
+
+          $('zenDateCloseBtn').onclick = () => closeDateModal(false);
+          $('zenDateCancelBtn').onclick = () => closeDateModal(false);
+          $('zenDateTodayBtn').onclick = () => commitDateValue(todayStr);
+          const clearBtn = $('zenDateClearBtn');
+          if (clearBtn) clearBtn.onclick = () => commitDateValue('');
+
+          $('zenDatePrevYear').onclick = () => { viewYear = Math.max(1900, viewYear - 1); renderDateModal(); };
+          $('zenDateNextYear').onclick = () => { viewYear = Math.min(2099, viewYear + 1); renderDateModal(); };
+          $('zenDatePrevMonth').onclick = () => {
+            viewMonth--;
+            if (viewMonth < 0) { viewMonth = 11; viewYear = Math.max(1900, viewYear - 1); }
+            renderDateModal();
+          };
+          $('zenDateNextMonth').onclick = () => {
+            viewMonth++;
+            if (viewMonth > 11) { viewMonth = 0; viewYear = Math.min(2099, viewYear + 1); }
+            renderDateModal();
+          };
+
+          modal.querySelectorAll('.zen-date-cell').forEach(cell => {
+            cell.onclick = () => commitDateValue(cell.getAttribute('data-zen-date-val'));
+          });
+        };
+
+        renderDateModal();
+        modal.onclick = (e) => { if (e.target === modal) closeDateModal(false); };
+        modal.oncancel = (e) => { e.preventDefault(); e.stopPropagation(); closeDateModal(false); };
+        modal.showModal();
+        safePushModalState('zenDateModal');
+      }
+
       function toast(message) {
         const host = $('toasts');
         if (!host) return;
@@ -9076,6 +9679,8 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         for (let y = ui.year - 5; y <= ui.year + 5; y++) years.add(y);
         $('yearSelect').innerHTML = [...years].sort((a, b) => a - b).map(y => `<option value="${y}" ${y === ui.year ? 'selected' : ''}>${y}년</option>`).join('');
         $('monthSelect').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i}" ${i === ui.month ? 'selected' : ''}>${i + 1}월</option>`).join('');
+        syncZenSelectTrigger($('yearSelect'));
+        syncZenSelectTrigger($('monthSelect'));
 
         const first = new Date(ui.year, ui.month, 1, 12);
         first.setDate(1 - first.getDay());
@@ -9541,6 +10146,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         $('listYearFilter').value = ui.filterYear;
         $('listMonthFilter').value = ui.filterMonth;
         $('priorityFilter').value = ui.priority;
+        syncZenSelectTrigger($('listYearFilter'));
+        syncZenSelectTrigger($('listMonthFilter'));
+        syncZenSelectTrigger($('priorityFilter'));
 
         const ddayCounts = { ddaythree: 0, ddayfive: 0, ddayten: 0, rest: 0 };
         (data.tasks || []).forEach(t => {
@@ -9676,7 +10284,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       }
 
       function attachDate4Digits(el) {
-        if (!el) return;
+        if (!el || el.hasAttribute('data-zen-date')) return;
         el.setAttribute('min', '1900-01-01');
         el.setAttribute('max', '2099-12-31');
         el.addEventListener('input', () => {
@@ -9855,9 +10463,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 <head>
   <meta charset="utf-8">
   <title>${esc(t.title || '일정 보고서')}</title>
-  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.5.4">
+  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.5.5">
   <link rel="stylesheet" href="${esc(libBase)}lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.5.4">
+  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.5.5">
   <style>
     @page { size: A4; margin: 20mm; }
     body {
@@ -10093,9 +10701,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                     <button type="button" class="label-addon-btn primary" id="modalResetPeriodBtn">기간리셋</button>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px;">
-                    <input type="date" id="modalStartDate" class="control" min="1900-01-01" max="2099-12-31" value="${editTarget.startDate || editTarget.dueDate || today()}" required style="flex:1; min-width:0; height:33px;">
+                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="시작일" id="modalStartDate" class="control zen-date-input" value="${editTarget.startDate || editTarget.dueDate || today()}" required style="flex:1; min-width:0; height:33px;">
                     <span style="color:var(--text-sub); font-weight:700;">~</span>
-                    <input type="date" id="modalDueDate" class="control" min="1900-01-01" max="2099-12-31" value="${editTarget.dueDate || editTarget.startDate || today()}" required style="flex:1; min-width:0; height:33px;">
+                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="마감일" id="modalDueDate" class="control zen-date-input" value="${editTarget.dueDate || editTarget.startDate || today()}" required style="flex:1; min-width:0; height:33px;">
                   </div>
                 </div>
 
@@ -10170,7 +10778,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               ${editing ? `
               <div class="completion-box" id="fieldCompletion" style="margin-bottom:2px;">
                 <label class="options-chip"><input type="checkbox" id="modalCompleted" ${editTarget.completed ? 'checked' : ''}> 완료 처리</label>
-                <input type="date" id="modalCompletedDate" class="control" min="1900-01-01" max="2099-12-31" style="width:130px; margin-left:auto;" value="${editTarget.completedDate || today()}">
+                <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="완료일" id="modalCompletedDate" class="control zen-date-input" style="width:130px; margin-left:auto;" value="${editTarget.completedDate || today()}">
               </div>` : ''}
             </div>
             <div class="modal-foot" style="padding:12px 24px; box-sizing:border-box;">
@@ -10209,6 +10817,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const el = $(id);
             if (el) el.disabled = isPureHoliday;
           });
+          syncZenSelectTrigger($('modalPriority'));
           if (window.LittleNoteEditor) window.LittleNoteEditor.setEnabled(!isPureHoliday);
           document.querySelectorAll('#editor input[name="modalDdayMode"]').forEach(el => el.disabled = isPureHoliday);
           document.querySelectorAll('#editor .rem-check, #editor .rem-today-check, #editor .rem-hour-check').forEach(el => el.disabled = isPureHoliday);
@@ -10372,6 +10981,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         });
 
         ['modalStartDate', 'modalDueDate', 'modalCompletedDate'].forEach(id => attachDate4Digits($(id)));
+        upgradeZenSelect($('modalPriority'));
 
         syncHolidayUI();
         syncPeriodRecurrenceUI();
@@ -10903,9 +11513,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                   <button type="button" class="label-addon-btn primary" id="recModalResetPeriodBtn">기간리셋</button>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <input type="date" id="recModalStartDate" class="control" min="1900-01-01" max="2099-12-31" value="${editingRule.startDate || editingRule.dueDate}" required style="flex:1;">
+                  <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="시작일" id="recModalStartDate" class="control zen-date-input" value="${editingRule.startDate || editingRule.dueDate}" required style="flex:1;">
                   <span style="color:var(--text-sub); font-weight:700;">~</span>
-                  <input type="date" id="recModalEndDate" class="control" min="1900-01-01" max="2099-12-31" value="${editingRule.endDate || ''}" placeholder="종료일(선택)" style="flex:1;">
+                  <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="종료일" id="recModalEndDate" class="control zen-date-input" value="${editingRule.endDate || ''}" placeholder="종료일(선택)" style="flex:1;">
                 </div>
               </div>
 
@@ -11039,6 +11649,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         updateRecModalLunarDisplay();
 
         ['recModalStartDate', 'recModalEndDate'].forEach(id => attachDate4Digits($(id)));
+        upgradeZenSelect($('recModalPriority'));
 
         $('recurringForm').onsubmit = async e => {
           e.preventDefault();
@@ -11438,9 +12049,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                     <button type="button" class="btn" data-action="exportAllBackup" style="height:26px; font-size:11.5px; padding:0 11px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:6px; flex-shrink:0; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.04); transition:all 0.15s ease;" onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1';">전체 백업</button>
                   </div>
                   <div style="display:grid; grid-template-columns:1fr auto 1fr auto; gap:5px; align-items:center; width:100%; box-sizing:border-box;">
-                    <input type="date" id="exportRangeStart" class="control" value="${startOfMonth}" style="height:28px; font-size:11.5px; padding:0 6px; border-radius:6px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
+                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="내보내기 시작일" id="exportRangeStart" class="control zen-date-input" value="${startOfMonth}" style="height:28px; font-size:11.5px; padding:0 24px 0 6px; border-radius:6px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
                     <span style="color:#64748b; font-weight:700; font-size:11px;">~</span>
-                    <input type="date" id="exportRangeEnd" class="control" value="${endOfRange}" style="height:28px; font-size:11.5px; padding:0 6px; border-radius:6px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
+                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="내보내기 종료일" id="exportRangeEnd" class="control zen-date-input" value="${endOfRange}" style="height:28px; font-size:11.5px; padding:0 24px 0 6px; border-radius:6px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
                     <button type="button" class="btn" data-action="exportRangeBackup" style="height:28px; font-size:11.5px; padding:0 11px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:6px; white-space:nowrap; flex-shrink:0; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.04); transition:all 0.15s ease;" onmouseover="this.style.background='#f1f5f9'; this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1';">일정 내보내기</button>
                   </div>
                   <div class="settings-desc" style="margin-top:4px; font-size:11px; color:#64748b; line-height:1.3;">지정한 기간의 일정 파일(.dday) 내보내기 및 전체 백업을 지원합니다.</div>
@@ -11513,7 +12124,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div style="display:flex; flex-direction:column; gap:1px;">
                   <div style="display:flex; align-items:center; gap:5px;">
                     <span style="font-size:12.5px; font-weight:700; color:#1e293b;">MY 일정관리</span>
-                    <span style="font-size:11px; font-weight:500; color:#64748b;">v1.5.4</span>
+                    <span style="font-size:11px; font-weight:500; color:#64748b;">v1.5.5</span>
                   </div>
                   <div style="font-size:10.5px; color:#64748b; line-height:1.3;">
                     스마트 일정 관리 및 D-Day 업무 도구
@@ -16456,9 +17067,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.4">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.5">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.4">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.5">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -17619,7 +18230,7 @@ function getRandomAppQuote() {
         } catch (e) {}
         return {
           backupType: 'my_todo_full_v1',
-          version: window.APP_VERSION || 'v1.5.4',
+          version: window.APP_VERSION || 'v1.5.5',
           exportedAt: latestUpdatedAt,
           activeStoreId,
           storeList,
@@ -19272,6 +19883,16 @@ function getRandomAppQuote() {
             }
             return;
           }
+          if ($('zenSelectModal') && $('zenSelectModal').open) {
+            if (typeof $('zenSelectModal')._closeHandler === 'function') $('zenSelectModal')._closeHandler(true);
+            else $('zenSelectModal').close();
+            return;
+          }
+          if ($('zenDateModal') && $('zenDateModal').open) {
+            if (typeof $('zenDateModal')._closeHandler === 'function') $('zenDateModal')._closeHandler(true);
+            else $('zenDateModal').close();
+            return;
+          }
           if ($('videoInsertModal') && $('videoInsertModal').open) {
             if (window.LittleNoteEditor) window.LittleNoteEditor.handleEscape();
             else $('videoInsertModal').close();
@@ -19357,6 +19978,18 @@ function getRandomAppQuote() {
         });
 
         $('editor')?.addEventListener('cancel', e => {
+          if ($('zenSelectModal') && $('zenSelectModal').open) {
+            e.preventDefault();
+            if (typeof $('zenSelectModal')._closeHandler === 'function') $('zenSelectModal')._closeHandler(false);
+            else $('zenSelectModal').close();
+            return;
+          }
+          if ($('zenDateModal') && $('zenDateModal').open) {
+            e.preventDefault();
+            if (typeof $('zenDateModal')._closeHandler === 'function') $('zenDateModal')._closeHandler(false);
+            else $('zenDateModal').close();
+            return;
+          }
           if ($('appConfirmModal') && $('appConfirmModal').open) {
             e.preventDefault();
             if (typeof $('appConfirmModal')._closeHandler === 'function') {
@@ -19415,6 +20048,20 @@ function getRandomAppQuote() {
         /* [V1.3.3] 키보드 단축키 지원 및 계층형 ESC 방어 */
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape') {
+            if ($('zenSelectModal') && $('zenSelectModal').open) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (typeof $('zenSelectModal')._closeHandler === 'function') $('zenSelectModal')._closeHandler(false);
+              else $('zenSelectModal').close();
+              return;
+            }
+            if ($('zenDateModal') && $('zenDateModal').open) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (typeof $('zenDateModal')._closeHandler === 'function') $('zenDateModal')._closeHandler(false);
+              else $('zenDateModal').close();
+              return;
+            }
             if ($('appConfirmModal') && $('appConfirmModal').open) {
               e.preventDefault();
               e.stopPropagation();
@@ -19694,6 +20341,23 @@ function getRandomAppQuote() {
         $('listYearFilter').addEventListener('change', e => { ui.filterYear = e.target.value; renderList(); });
         $('listMonthFilter').addEventListener('change', e => { ui.filterMonth = e.target.value; renderList(); });
 
+        document.addEventListener('click', e => {
+          const dateInp = e.target && e.target.closest ? e.target.closest('input[data-zen-date="1"]') : null;
+          if (dateInp && !dateInp.disabled) {
+            e.preventDefault();
+            openZenDateModal(dateInp);
+          }
+        });
+        document.addEventListener('keydown', e => {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('input[data-zen-date="1"]')) {
+            if (!e.target.disabled) {
+              e.preventDefault();
+              openZenDateModal(e.target);
+            }
+          }
+        });
+
+        upgradeAllZenSelects(document);
         setInterval(updateClock, 1000);
         updateClock();
         scanNotifications();

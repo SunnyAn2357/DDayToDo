@@ -1873,7 +1873,7 @@ dialog#markdownHelpModal {
     max-height: 92vh;
     padding: 0;
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--bg);
     color: var(--text-main);
     box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
@@ -2003,7 +2003,7 @@ dialog#videoInsertModal {
     max-width: calc(100vw - 24px);
     padding: 0;
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--bg);
     color: var(--text-main);
     box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
