@@ -25,11 +25,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.6.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.6.1">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.6.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.6.1">
 
   <style>
     /* DESIGN TOKENS & RESET */
@@ -6306,9 +6306,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.6.0"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.6.1"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=1.6.0"></script>
+  <script src="./lib/little-note-editor.js?v=1.6.1"></script>
 
   <script>
     (function () {
@@ -6317,7 +6317,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v1.6.0';
+      window.APP_VERSION = 'v1.6.1';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = '오프라인 로컬 전용';
       console.log(
@@ -8923,6 +8923,26 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       function validDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && +s.slice(0, 4) >= 1900 && dateStr(parseDate(s)) === s; }
       function today() { return dateStr(new Date()); }
       function iso() { return new Date().toISOString(); }
+      // [V1.6.1] 시간별 당일 알림 '기타' 입력 공용 파서/포맷터 (복합 "1시간 30분" → 90분 1건, 쉼표 = 별개 알림)
+      function parseHourRemItem(raw) {
+        const s = String(raw == null ? '' : raw).trim().replace(/\s*전$/, '').trim();
+        if (!s) return null;
+        let m = s.match(/^(\d+(?:\.\d+)?)\s*(?:시간|시|h)\s*(\d+(?:\.\d+)?)\s*(?:분|m)?$/i);
+        if (m) return Math.round(parseFloat(m[1]) * 60 + parseFloat(m[2]));
+        m = s.match(/^(\d+(?:\.\d+)?)\s*(?:시간|시|h)$/i);
+        if (m) return Math.round(parseFloat(m[1]) * 60);
+        m = s.match(/^(\d+(?:\.\d+)?)\s*(?:분|m)?$/i);
+        if (m) return Math.round(parseFloat(m[1]));
+        return null;
+      }
+      function parseHourRemList(text) {
+        return String(text || '').split(',').map(parseHourRemItem).filter(n => n !== null && n > 0);
+      }
+      function formatHourRemMinutes(m) {
+        m = Math.round(+m);
+        if (m >= 60) return m % 60 === 0 ? `${m / 60}시간` : `${Math.floor(m / 60)}시간 ${m % 60}분`;
+        return `${m}분`;
+      }
       function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
       /* 'YYYY-MM-DD' 두 날짜 사이의 일수 (a -> b). 모든 날짜 연산은 parseDate(정오 기준)를 통해 DST/UTC 오차를 피한다 */
       function daysBetween(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
@@ -10866,9 +10886,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 <head>
   <meta charset="utf-8">
   <title>${esc(t.title || '일정 보고서')}</title>
-  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.6.0">
+  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.6.1">
   <link rel="stylesheet" href="${esc(libBase)}lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.6.0">
+  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.6.1">
   <style>
     @page { size: A4; margin: 20mm; }
     body {
@@ -11034,7 +11054,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const curHourRems = Array.isArray(editTarget.hourReminders) ? editTarget.hourReminders : [];
         const has2h = curHourRems.includes(120);
         const has1h = curHourRems.includes(60);
-        const customHourRemVal = curHourRems.filter(x => ![120, 60].includes(x)).map(m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}분`).join(', ');
+        const customHourRemVal = curHourRems.filter(x => ![120, 60].includes(x)).map(formatHourRemMinutes).join(', ');
 
         $('editor').innerHTML = `
           <form id="taskForm" class="modal-frame" style="width:100%; box-sizing:border-box;">
@@ -11147,7 +11167,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                       <label class="options-chip" style="white-space:nowrap;"><input type="checkbox" class="rem-hour-check" value="120" ${has2h ? 'checked' : ''}> 2시간 전</label>
                       <label class="options-chip" style="white-space:nowrap;"><input type="checkbox" class="rem-hour-check" value="60" ${has1h ? 'checked' : ''}> 1시간 전</label>
                       <label class="options-chip" style="white-space:nowrap;"><input type="checkbox" id="modalCustomHourRemCheck" ${customHourRemVal ? 'checked' : ''}> 기타</label>
-                      <input type="text" id="modalCustomHourRem" class="control inline-input" placeholder="시간(예: 30분, 3시간)" value="${esc(customHourRemVal)}">
+                      <input type="text" id="modalCustomHourRem" class="control inline-input" placeholder="시간(예: 1시간 30분 / 복수: 1시간, 30분)" value="${esc(customHourRemVal)}">
                     </div>
                   </div>
                 </div>
@@ -11476,16 +11496,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             editTarget.reminders = [...new Set([0, ...rems, ...c])].filter(n => !isNaN(n) && n >= 0).sort((a, b) => a - b);
             editTarget.sameDayAlert = !!(document.querySelector('#editor .rem-today-check') && document.querySelector('#editor .rem-today-check').checked);
 
-            // [V1.6.0] 시간별 당일 알림 주기 수집
+            // [V1.6.0 / V1.6.1] 시간별 당일 알림 주기 수집 (공용 파서)
             let hourRems = [...document.querySelectorAll('#editor .rem-hour-check:checked')].map(x => +x.value);
-            let ch = (customHourRemCheck && customHourRemCheck.checked && customHourRem)
-              ? customHourRem.value.split(',').map(x => x.trim()).filter(Boolean).map(val => {
-                  if (val.endsWith('시간')) return parseFloat(val) * 60;
-                  if (val.endsWith('분')) return parseFloat(val);
-                  const num = Number(val);
-                  return !isNaN(num) ? num : null;
-                }).filter(n => n !== null && n > 0)
-              : [];
+            let ch = (customHourRemCheck && customHourRemCheck.checked && customHourRem) ? parseHourRemList(customHourRem.value) : [];
             editTarget.hourReminders = [...new Set([...hourRems, ...ch])].sort((a, b) => b - a);
 
             if (editing) {
@@ -11824,7 +11837,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const curRecHourRems = Array.isArray(editingRule.hourReminders) ? editingRule.hourReminders : [];
         const recHas2h = curRecHourRems.includes(120);
         const recHas1h = curRecHourRems.includes(60);
-        const customRecHourRemVal = curRecHourRems.filter(x => ![120, 60].includes(x)).map(m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}분`).join(', ');
+        const customRecHourRemVal = curRecHourRems.filter(x => ![120, 60].includes(x)).map(formatHourRemMinutes).join(', ');
 
         $('editor').innerHTML = `
           <form id="recurringForm" class="modal-frame">
@@ -11904,7 +11917,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                     <label class="options-chip"><input type="checkbox" class="rec-rem-hour-check" value="120" ${recHas2h ? 'checked' : ''}> 2시간 전</label>
                     <label class="options-chip"><input type="checkbox" class="rec-rem-hour-check" value="60" ${recHas1h ? 'checked' : ''}> 1시간 전</label>
                     <label class="options-chip"><input type="checkbox" id="recModalCustomHourRemCheck" ${customRecHourRemVal ? 'checked' : ''}> 기타</label>
-                    <input type="text" id="recModalCustomHourRem" class="control inline-input" placeholder="시간 입력(예: 30분, 3시간)" value="${esc(customRecHourRemVal)}">
+                    <input type="text" id="recModalCustomHourRem" class="control inline-input" placeholder="시간(예: 1시간 30분 / 복수: 1시간, 30분)" value="${esc(customRecHourRemVal)}">
                   </div>
                 </div>
               </div>
@@ -12130,14 +12143,8 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             r.reminders = [...new Set([0, ...rems, ...c])].filter(n => !isNaN(n) && n >= 0).sort((a, b) => a - b);
             r.sameDayAlert = !!(document.querySelector('#editor .rem-today-check') && document.querySelector('#editor .rem-today-check').checked);
             let recHourRems = [...document.querySelectorAll('#editor .rec-rem-hour-check:checked')].map(x => +x.value);
-            let recCh = (recCustomHourRemCheck && recCustomHourRemCheck.checked && recCustomHourRem)
-              ? recCustomHourRem.value.split(',').map(x => x.trim()).filter(Boolean).map(val => {
-                  if (val.endsWith('시간')) return parseFloat(val) * 60;
-                  if (val.endsWith('분')) return parseFloat(val);
-                  const num = Number(val);
-                  return !isNaN(num) ? num : null;
-                }).filter(n => n !== null && n > 0)
-              : [];
+            // [V1.6.1] 공용 파서 사용
+            let recCh = (recCustomHourRemCheck && recCustomHourRemCheck.checked && recCustomHourRem) ? parseHourRemList(recCustomHourRem.value) : [];
             r.hourReminders = [...new Set([...recHourRems, ...recCh])].sort((a, b) => b - a);
             r.updatedAt = iso();
           }
@@ -12543,7 +12550,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             <div class="zen-ed-foot">
               <div style="display:flex; align-items:center; gap:8px;">
                 <span style="font-size:12.5px; font-weight:700; color:#1e293b;">MY 일정관리</span>
-                <span style="font-size:11px; font-weight:600; color:#4f46e5; background:#eef2ff; border:1px solid #c7d2fe; padding:1px 7px; border-radius:999px;">v1.6.0</span>
+                <span style="font-size:11px; font-weight:600; color:#4f46e5; background:#eef2ff; border:1px solid #c7d2fe; padding:1px 7px; border-radius:999px;">v1.6.1</span>
               </div>
               <button type="button" class="zen-ed-btn-primary" data-action="closeSettings">닫기</button>
             </div>
@@ -17629,9 +17636,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.6.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.6.1">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.6.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.6.1">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -18895,7 +18902,7 @@ function getRandomAppQuote() {
         } catch (e) {}
         return {
           backupType: 'my_todo_full_v1',
-          version: window.APP_VERSION || 'v1.6.0',
+          version: window.APP_VERSION || 'v1.6.1',
           exportedAt: latestUpdatedAt,
           activeStoreId,
           storeList,
