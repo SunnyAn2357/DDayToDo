@@ -25,11 +25,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.5">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.6.0">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.5">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.6.0">
 
   <style>
     /* DESIGN TOKENS & RESET */
@@ -1019,13 +1019,14 @@
     .backup-dot {
       width: 7px;
       height: 7px;
-      background: #8b5cf6; /* 은은하고 세련된 보라색 (초록점과 동일한 직경 7px) */
+      background: #ef4444; /* [V1.6.0] 자동 백업 꺼짐/오류 상태 경고 빨간 점 */
       border-radius: 50%;
       display: inline-block;
       margin-right: 4px;
       margin-left: 0;
       vertical-align: middle;
       flex: none;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
       transition: all 0.2s ease;
     }
 
@@ -2053,25 +2054,393 @@
       border-color: #384252;
     }
 
-    /* MODAL DIALOGS (UNIFIED 16px ZEN SQUIRCLE) */
+    /* MODAL DIALOGS (V1.6.0 UNIFIED 18px GDWEB EDITORIAL ZEN SQUIRCLE) */
     dialog::backdrop {
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
     }
 
     dialog {
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      border-radius: 16px !important;
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-radius: 18px !important;
       background: #ffffff;
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       padding: 0;
       width: 480px;
       max-width: calc(100vw - 24px);
       max-height: 92vh;
       overflow: hidden;
       box-sizing: border-box;
-      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    dialog .control:focus,
+    dialog input:not([type="checkbox"]):not([type="radio"]):focus,
+    dialog textarea:focus {
+      border-color: #6366f1 !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.13) !important;
+      outline: none;
+    }
+
+    /* [V1.6.0] 공용 에디토리얼 모달 컴포넌트 시스템 (MY 일정관리 쿨 슬레이트·인디고 전용) */
+    .zen-switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .zen-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .zen-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background-color: #cbd5e1;
+      transition: background-color 0.22s ease;
+      border-radius: 999px;
+    }
+    .zen-slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.24);
+    }
+    .zen-switch input:checked + .zen-slider {
+      background-color: #4f46e5;
+    }
+    .zen-switch.is-danger input:checked + .zen-slider {
+      background-color: #e11d48;
+    }
+    .zen-switch input:checked + .zen-slider:before {
+      transform: translateX(16px);
+    }
+
+    .zen-ed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 22px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .zen-ed-title-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .zen-ed-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #4f46e5;
+      flex-shrink: 0;
+    }
+    .zen-ed-badge.is-amber {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #b45309;
+    }
+    .zen-ed-badge.is-blue {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+    .zen-ed-badge.is-danger {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #e11d48;
+    }
+    .zen-ed-title-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .zen-ed-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #0f172a;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .zen-ed-subtitle {
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .zen-ed-close {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .zen-ed-close:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .zen-ed-segmented-wrap {
+      padding: 11px 22px 10px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+      flex-shrink: 0;
+    }
+    .zen-ed-segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .zen-ed-seg-btn {
+      height: 30px;
+      border: none;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: #64748b;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+    .zen-ed-seg-btn.is-active {
+      background: #ffffff;
+      color: #4f46e5;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .zen-ed-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4f46e5;
+      letter-spacing: 0.02em;
+      padding: 4px 6px 2px;
+    }
+    .zen-ed-hairline {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.03) 0%, rgba(79, 70, 229, 0.18) 50%, rgba(79, 70, 229, 0.03) 100%);
+      margin: 4px 0;
+      flex-shrink: 0;
+    }
+    .zen-ed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+    }
+    .zen-ed-row:hover {
+      background: #f8fafc;
+    }
+    .zen-ed-row-block {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .zen-ed-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+    .zen-ed-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .zen-ed-row-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+    .zen-ed-row-desc {
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.42;
+      margin-top: 2px;
+      word-break: keep-all;
+    }
+    .zen-ed-subbox {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .zen-ed-pill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .zen-ed-pill-chip:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .zen-ed-pill-chip:has(input:checked),
+    .zen-ed-pill-chip.is-active {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+      color: #4338ca;
+      font-weight: 700;
+    }
+    .zen-ed-foot {
+      padding: 13px 22px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .zen-ed-btn-primary {
+      height: 33px;
+      padding: 0 18px;
+      border-radius: 9px;
+      border: 1px solid #4338ca;
+      background: #4f46e5;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.22);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .zen-ed-btn-primary:hover {
+      background: #4338ca;
+    }
+    .zen-ed-btn-secondary {
+      height: 33px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .zen-ed-btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .zen-ed-btn-danger {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid #fecdd3;
+      background: #fff1f2;
+      color: #e11d48;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .zen-ed-btn-danger:hover {
+      background: #ffe4e6;
+    }
+    .zen-ed-noti-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .zen-ed-noti-item:hover {
+      border-color: #a5b4fc;
+      background: #f8fafc;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.08);
+    }
+    .zen-ed-noti-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .zen-ed-noti-pill.is-fired {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .zen-ed-noti-pill.is-snoozed {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }
+    .zen-ed-noti-pill.is-upcoming {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
     }
 
     dialog#editor {
@@ -2146,7 +2515,7 @@
     dialog#settings {
       width: 540px;
       max-width: calc(100vw - 32px);
-      border-radius: 16px !important;
+      border-radius: 18px !important;
     }
 
     /* [V1.1.0] 상세 보고서 모달 확대 고정 (표/이미지/긴 요약 쾌적 열람) */
@@ -2167,7 +2536,7 @@
     .briefing-detail-btn { transition: all 0.15s ease; }
     .briefing-detail-btn:hover { background: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; }
 
-    /* [V1.6.0] 프로페셔널 독립 알림 팝업 3종 스타일 (16px Zen 통일) */
+    /* [V1.6.0] 프로페셔널 독립 알림 팝업 스타일 (18px 에디토리얼 Zen 통일) */
     dialog#dailyBriefingModal,
     dialog#ddayAlertModal {
       width: 560px;
@@ -2176,25 +2545,25 @@
       max-height: 88vh;
       box-sizing: border-box;
       overflow: hidden;
-      border: 1px solid #cbd5e1;
-      border-radius: 16px !important;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 18px !important;
       padding: 0;
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.2), 0 4px 12px rgba(15, 23, 42, 0.06);
       background: #ffffff;
     }
 
     dialog#urgentAlertModal,
     dialog#reminderAlertModal {
-      width: 480px;
+      width: 492px;
       max-width: calc(100vw - 24px);
-      height: 440px;
-      max-height: 80vh;
+      height: 448px;
+      max-height: 82vh;
       box-sizing: border-box;
       overflow: hidden;
-      border: 1px solid #f59e0b;
-      border-radius: 16px !important;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 18px !important;
       padding: 0;
-      box-shadow: 0 25px 50px -10px rgba(245, 158, 11, 0.32);
+      box-shadow: 0 26px 56px -10px rgba(180, 83, 9, 0.24), 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
     dialog#overtimeAlertModal {
@@ -2205,12 +2574,12 @@
       box-sizing: border-box;
       overflow: hidden;
       border: 1px solid #818cf8;
-      border-radius: 16px !important;
+      border-radius: 18px !important;
       padding: 0;
       box-shadow: 0 25px 50px -10px rgba(79, 70, 229, 0.32);
     }
 
-    dialog#reminderAlertModal { border-color: #60a5fa; box-shadow: 0 25px 50px -10px rgba(37, 99, 235, 0.28); }
+    dialog#reminderAlertModal { border-color: rgba(99, 102, 241, 0.48); box-shadow: 0 26px 56px -10px rgba(79, 70, 229, 0.22), 0 4px 14px rgba(15, 23, 42, 0.08); }
 
     /* [V1.0.4] 목록 탭 우측 일정 상세 미리보기 및 보고서 텍스트 자유 복사/블록 설정 허용 */
     #listDetailContent,
@@ -2283,9 +2652,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 15px 24px;
-      border-bottom: 1px solid var(--border-subtle);
-      background: #ffffff;
+      padding: 16px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
       flex: none;
     }
 
@@ -2298,14 +2667,14 @@
     }
 
     .modal-head .btn.icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       border: 1px solid transparent;
       background: transparent;
       color: #64748b;
       box-shadow: none;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2313,14 +2682,14 @@
     }
 
     .modal-head .btn.icon:hover {
-      background: #f1f5f9;
+      background: #e2e8f0;
       color: #0f172a;
-      border-color: #e2e8f0;
+      border-color: #cbd5e1;
       transform: none;
     }
 
     .modal-body {
-      padding: 18px 24px;
+      padding: 18px 22px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -2335,15 +2704,15 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
-      padding: 13px 24px;
-      border-top: 1px solid var(--border-subtle);
+      padding: 13px 22px;
+      border-top: 1px solid #e2e8f0;
       background: #f8fafc;
       flex: none;
     }
 
     .modal-foot .btn,
     .modal-foot .actions .btn {
-      height: 32px;
+      height: 34px;
       padding: 0 16px;
       font-size: 12.5px;
       font-weight: 600;
@@ -3969,24 +4338,31 @@
       --zm-border: #e2e8f0;
       --zm-accent: #4f46e5;
       --zm-accent-contrast: #ffffff;
-      width: 392px;
+      width: 396px;
       max-width: calc(100vw - 24px);
       padding: 0;
-      border: 1px solid var(--zm-border) !important;
-      border-radius: 16px !important;
+      border: 1px solid rgba(203, 213, 225, 0.9) !important;
+      border-radius: 18px !important;
       background: var(--zm-bg) !important;
       color: var(--zm-text) !important;
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24) !important;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
       overflow: hidden;
       user-select: none;
       caret-color: transparent;
     }
     dialog#appConfirmModal::backdrop,
     dialog#specialCharModal::backdrop,
-    dialog#linkInputModal::backdrop {
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+    dialog#linkInputModal::backdrop,
+    dialog#markdownHelpModal::backdrop,
+    dialog#videoInsertModal::backdrop {
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    dialog#markdownHelpModal,
+    dialog#videoInsertModal {
+      border-radius: 18px !important;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
     }
     [data-theme="dark"] dialog#appConfirmModal {
       --zm-bg: #1e222b;
@@ -4121,11 +4497,11 @@
       width: 356px;
       max-width: 92vw;
       padding: 0;
-      border-radius: 16px !important;
+      border-radius: 18px !important;
       border: 1px solid #e2e8f0 !important;
       background: #ffffff !important;
       color: #0f172a !important;
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22) !important;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.22) !important;
       overflow: hidden;
     }
     dialog#specialCharModal .spec-head {
@@ -4218,7 +4594,7 @@
     }
 
     dialog#linkInputModal {
-      border-radius: 16px !important;
+      border-radius: 18px !important;
       overflow: hidden;
     }
     [data-theme="dark"] dialog#linkInputModal {
@@ -4618,20 +4994,25 @@
     .topbar .actions .btn svg { width: 16px; height: 16px; stroke-width: 1.8; color: #64748b; }
     .topbar .actions .btn:hover svg { color: #0f172a; }
 
-    /* 알림 카운트 배지: 0건일 때는 은은한 뮤트, 있을 때만 소프트 코랄 */
+    /* 알림 카운트 배지: 0건일 때는 은은한 뮤트, 시간 임박 일정이 있을 때만 인디고 강조 */
     .tiny-count {
-      min-width: 16px;
-      height: 16px;
-      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      font-size: 10.5px;
       font-weight: 700;
-      border-radius: 8px;
-      padding: 0 4px;
+      border-radius: 999px;
+      padding: 0 5px;
       margin-left: 4px;
-      background: #cbd5e1;
-      color: #475569;
+      background: #e2e8f0;
+      color: #64748b;
+      font-feature-settings: "tnum";
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .tiny-count:not(:empty):not([textContent="0"]) {
-      background: #f43f5e;
+    .tiny-count.has-urgent {
+      background: #4f46e5;
       color: #ffffff;
     }
 
@@ -5220,13 +5601,13 @@
         padding: 8px 12px !important;
       }
 
-      /* [V1.0.3 / V1.5.5] 독립 팝업 모달 모바일 최적화 (16px Zen 통일) */
+      /* [V1.0.3 / V1.6.0] 독립 팝업 모달 모바일 최적화 (18px 에디토리얼 Zen 통일) */
       dialog#overtimeAlertModal {
         width: calc(100vw - 20px) !important;
         max-width: 440px !important;
         height: auto !important;
         max-height: 88vh !important;
-        border-radius: 16px !important;
+        border-radius: 18px !important;
       }
       dialog#overtimeAlertModal .overtime-title {
         font-size: 17.5px !important;
@@ -5241,7 +5622,7 @@
         width: calc(100vw - 20px) !important;
         max-width: 480px !important;
         height: 84vh !important;
-        border-radius: 16px !important;
+        border-radius: 18px !important;
       }
       dialog#urgentAlertModal,
     dialog#reminderAlertModal {
@@ -5249,18 +5630,18 @@
         max-width: 440px !important;
         height: auto !important;
         max-height: 85vh !important;
-        border-radius: 16px !important;
+        border-radius: 18px !important;
       }
       dialog#reportModal {
         width: calc(100vw - 20px) !important;
         max-width: 520px !important;
         height: 86vh !important;
-        border-radius: 16px !important;
+        border-radius: 18px !important;
       }
       dialog#editor {
         width: calc(100vw - 16px) !important;
         max-width: none !important;
-        border-radius: 16px !important;
+        border-radius: 18px !important;
       }
       dialog#editor .memo-editor {
         min-height: 130px !important;
@@ -5415,11 +5796,11 @@
       --zm-accent-contrast: #ffffff;
       width: min(320px, calc(100vw - 28px));
       padding: 0;
-      border: 1px solid var(--zm-border) !important;
-      border-radius: 16px !important;
+      border: 1px solid rgba(203, 213, 225, 0.9) !important;
+      border-radius: 18px !important;
       background: var(--zm-bg) !important;
       color: var(--zm-text) !important;
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24) !important;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
       overflow: hidden;
       user-select: none;
       caret-color: transparent;
@@ -5428,9 +5809,9 @@
       width: min(336px, calc(100vw - 28px));
     }
     dialog.zen-picker-dialog::backdrop {
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
     }
     [data-theme="dark"] dialog.zen-picker-dialog {
       --zm-bg: #1e222b;
@@ -5887,7 +6268,7 @@
   <dialog id="settings"></dialog>
   <dialog id="reportModal" class="modal"><div id="reportModalContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="dailyBriefingModal" class="modal"><div id="dailyBriefingContainer" style="width:100%; height:100%;"></div></dialog>
-  <dialog id="linkInputModal" class="modal" style="width:390px; max-width:calc(100vw - 24px); padding:0; border-radius:16px; border:1px solid #cbd5e1; box-shadow:0 20px 25px -5px rgba(15,23,42,0.18);"></dialog>
+  <dialog id="linkInputModal" class="modal" style="width:398px; max-width:calc(100vw - 24px); padding:0; border-radius:18px; border:1px solid rgba(203,213,225,0.9); box-shadow:0 26px 60px rgba(15,23,42,0.2);"></dialog>
   <dialog id="markdownHelpModal"></dialog>
   <dialog id="videoInsertModal"></dialog>
   <dialog id="urgentAlertModal" class="modal"><div id="urgentAlertContainer" style="width:100%; height:100%;"></div></dialog>
@@ -5925,9 +6306,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.5.5"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.6.0"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=1.5.5"></script>
+  <script src="./lib/little-note-editor.js?v=1.6.0"></script>
 
   <script>
     (function () {
@@ -5936,7 +6317,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v1.5.5';
+      window.APP_VERSION = 'v1.6.0';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = '오프라인 로컬 전용';
       console.log(
@@ -7990,24 +8371,32 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const defaultName = isEdit ? target.name : `일정 ${list.length + 1}`;
         modal.innerHTML = `
           <form id="storeModalForm" class="modal-frame" style="width:100%; box-sizing:border-box;">
-            <div class="modal-head" style="padding:14px 22px;">
-              <h2 style="font-size:15px;">${isEdit ? '일정표 설정' : '새 일정표 추가'}</h2>
-              <button type="button" class="btn icon" id="closeStoreModalBtn" aria-label="닫기">${icon('close')}</button>
-            </div>
-            <div class="modal-body" style="padding:16px 22px; gap:10px;">
-              <div class="field">
-                <label>일정표 이름</label>
-                <input type="text" id="storeModalNameInput" class="control" value="${esc(defaultName)}" placeholder="예: 일정 3, 개인 일정" maxlength="20" autocomplete="off" style="height:34px; font-size:13px; font-weight:600;">
+            <div class="zen-ed-head" style="padding:14px 20px;">
+              <div class="zen-ed-title-group">
+                <span class="zen-ed-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
+                </span>
+                <div class="zen-ed-title-copy">
+                  <h2 class="zen-ed-title">${isEdit ? '일정표 설정' : '새 일정표 추가'}</h2>
+                  <span class="zen-ed-subtitle">일정표 탭 이름 및 구분 관리</span>
+                </div>
               </div>
-              ${isEdit ? '<div style="font-size:11.5px; color:#64748b;">※ 탭을 더블클릭하거나 우클릭하여 언제든 이름을 바꾸거나 삭제할 수 있습니다.</div>' : ''}
+              <button type="button" class="zen-ed-close" id="closeStoreModalBtn" aria-label="닫기" title="닫기 (Esc)">${icon('close')}</button>
             </div>
-            <div class="modal-foot" style="padding:12px 22px; display:flex; justify-content:space-between; align-items:center;">
+            <div class="modal-body" style="padding:18px 22px; gap:10px; background:#ffffff;">
+              <div class="field" style="margin:0;">
+                <label style="font-size:12px; font-weight:700; color:#475569;">일정표 이름</label>
+                <input type="text" id="storeModalNameInput" class="control" value="${esc(defaultName)}" placeholder="예: 일정 3, 개인 일정" maxlength="20" autocomplete="off" style="height:36px; font-size:13px; font-weight:600; border-radius:9px;">
+              </div>
+              ${isEdit ? '<div style="font-size:11.5px; color:#64748b; line-height:1.45;">탭을 더블클릭하거나 우클릭하여 언제든 이름을 바꾸거나 삭제할 수 있습니다.</div>' : ''}
+            </div>
+            <div class="zen-ed-foot" style="padding:12px 20px;">
               <div>
-                ${(isEdit && list.length > 1) ? '<button type="button" class="btn" id="deleteStoreModalBtn" style="height:32px; padding:0 14px; font-size:12px; color:#e11d48; border:1px solid #fecdd3; border-radius:10px; background:#ffffff; cursor:pointer;">일정표 삭제</button>' : ''}
+                ${(isEdit && list.length > 1) ? '<button type="button" class="zen-ed-btn-danger" id="deleteStoreModalBtn">일정표 삭제</button>' : ''}
               </div>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn" id="cancelStoreModalBtn" style="height:32px; padding:0 16px; font-size:12px; color:#475569; border:1px solid #cbd5e1; border-radius:10px; background:#ffffff; cursor:pointer;">취소</button>
-                <button type="submit" class="btn" style="height:32px; padding:0 20px; font-size:12.5px; background:#4f46e5; color:#ffffff; border:1px solid #4338ca; border-radius:10px; font-weight:700; box-shadow:0 2px 6px rgba(79,70,229,0.28); cursor:pointer;">${isEdit ? '저장' : '추가'}</button>
+                <button type="button" class="zen-ed-btn-secondary" id="cancelStoreModalBtn">취소</button>
+                <button type="submit" class="zen-ed-btn-primary">${isEdit ? '저장' : '추가'}</button>
               </div>
             </div>
           </form>
@@ -8399,42 +8788,50 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const needsText = !selText || isEdit;
         const isDesktopWebView = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
         modal.innerHTML = `
-          <form id="linkInputForm" class="modal-frame" style="width:100%; box-sizing:border-box; background:#ffffff; border-radius:12px; overflow:hidden;">
-            <div class="modal-head" style="padding:14px 22px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
-              <h2 style="font-size:14.5px; font-weight:800; color:#1e293b; margin:0;">${isEdit ? '하이퍼링크 수정' : '하이퍼링크 연결'}</h2>
-              <button type="button" class="btn icon" id="closeLinkInputBtn" style="width:26px; height:26px;" aria-label="닫기">${icon('close')}</button>
+          <form id="linkInputForm" class="modal-frame" style="width:100%; box-sizing:border-box; background:#ffffff; border-radius:18px; overflow:hidden;">
+            <div class="zen-ed-head" style="padding:14px 20px;">
+              <div class="zen-ed-title-group">
+                <span class="zen-ed-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                </span>
+                <div class="zen-ed-title-copy">
+                  <h2 class="zen-ed-title">${isEdit ? '하이퍼링크 수정' : '하이퍼링크 연결'}</h2>
+                  <span class="zen-ed-subtitle">웹 주소 또는 PC 로컬 파일·폴더 경로 연결</span>
+                </div>
+              </div>
+              <button type="button" class="zen-ed-close" id="closeLinkInputBtn" aria-label="닫기" title="닫기 (Esc)">${icon('close')}</button>
             </div>
-            <div class="modal-body" style="padding:16px 22px; display:flex; flex-direction:column; gap:10px; background:#ffffff;">
+            <div class="modal-body" style="padding:16px 20px; display:flex; flex-direction:column; gap:12px; background:#ffffff;">
               ${needsText ? `
               <div class="field" style="margin:0;">
                 <label style="font-size:12px; font-weight:700; color:#475569; margin-bottom:4px; display:block;">표시할 텍스트</label>
-                <input type="text" id="linkTextInput" class="control" value="${esc(isEdit ? (selText || '') : '')}" placeholder="미입력시 주소, 폴더명 또는 파일명 표시됨." autocomplete="off" style="height:34px; font-size:13px; width:100%; box-sizing:border-box;">
+                <input type="text" id="linkTextInput" class="control" value="${esc(isEdit ? (selText || '') : '')}" placeholder="미입력시 주소, 폴더명 또는 파일명 표시됨." autocomplete="off" style="height:35px; font-size:13px; width:100%; box-sizing:border-box; border-radius:9px;">
               </div>` : `
-              <div style="font-size:12px; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:6px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              <div style="font-size:12px; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:7px 11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 선택 텍스트: <strong style="color:#0f172a;">${esc(selText)}</strong>
               </div>`}
               <div class="field" style="margin:0;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;">
                   <label style="font-size:12px; font-weight:700; color:#475569; margin:0;">연결할 주소 또는 폴더/파일 경로</label>
                   ${isDesktopWebView ? `
                   <div style="display:inline-flex; gap:4px; flex-shrink:0;">
-                    <button type="button" class="btn" id="pickLinkFileBtn" style="height:24px; padding:0 9px; font-size:11.5px; font-weight:600; color:#334155; border:1px solid #cbd5e1; border-radius:7px; background:#ffffff; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="PC 파일 찾아보기"><i class="fa-regular fa-file"></i><span>파일</span></button>
-                    <button type="button" class="btn" id="pickLinkFolderBtn" style="height:24px; padding:0 9px; font-size:11.5px; font-weight:600; color:#334155; border:1px solid #cbd5e1; border-radius:7px; background:#ffffff; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="PC 폴더 찾아보기"><i class="fa-regular fa-folder"></i><span>폴더</span></button>
+                    <button type="button" class="btn" id="pickLinkFileBtn" style="height:25px; padding:0 9px; font-size:11.5px; font-weight:600; color:#334155; border:1px solid #cbd5e1; border-radius:7px; background:#ffffff; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="PC 파일 찾아보기"><i class="fa-regular fa-file"></i><span>파일</span></button>
+                    <button type="button" class="btn" id="pickLinkFolderBtn" style="height:25px; padding:0 9px; font-size:11.5px; font-weight:600; color:#334155; border:1px solid #cbd5e1; border-radius:7px; background:#ffffff; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="PC 폴더 찾아보기"><i class="fa-regular fa-folder"></i><span>폴더</span></button>
                   </div>` : ''}
                 </div>
-                <input type="text" id="linkUrlInput" class="control" value="${esc(existingUrl)}" placeholder="https://" autocomplete="off" style="height:34px; font-size:13px; width:100%; box-sizing:border-box;">
-                <div style="font-size:11px; color:#64748b; margin-top:4px; line-height:1.35;">
+                <input type="text" id="linkUrlInput" class="control" value="${esc(existingUrl)}" placeholder="https://" autocomplete="off" style="height:35px; font-size:13px; width:100%; box-sizing:border-box; border-radius:9px;">
+                <div style="font-size:11px; color:#64748b; margin-top:5px; line-height:1.35;">
                   웹 주소(https://...), 폴더 경로(C:\\...), 파일 경로(D:\\문서.hwp) 모두 지원
                 </div>
               </div>
             </div>
-            <div class="modal-foot" style="padding:12px 22px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <div class="zen-ed-foot" style="padding:12px 20px;">
               <div>
-                ${isQuill && isEdit ? `<button type="button" class="btn" id="unlinkLinkInputBtn" style="height:32px; padding:0 12px; font-size:12px; color:#e11d48; border:1px solid #fecdd3; border-radius:9px; background:#ffffff; cursor:pointer; font-weight:600;">링크 해제</button>` : ''}
+                ${isQuill && isEdit ? `<button type="button" class="zen-ed-btn-danger" id="unlinkLinkInputBtn">링크 해제</button>` : ''}
               </div>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn" id="cancelLinkInputBtn" style="height:32px; padding:0 15px; font-size:12px; color:#475569; border:1px solid #cbd5e1; border-radius:9px; background:#ffffff; cursor:pointer;">취소</button>
-                <button type="submit" class="btn primary" style="height:32px; padding:0 18px; font-size:12.5px; font-weight:700; background:#4f46e5; color:#ffffff; border:1px solid #4338ca; border-radius:9px; cursor:pointer;">확인</button>
+                <button type="button" class="zen-ed-btn-secondary" id="cancelLinkInputBtn">취소</button>
+                <button type="submit" class="zen-ed-btn-primary">확인</button>
               </div>
             </div>
           </form>
@@ -8976,14 +9373,71 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           a.title.localeCompare(b.title, 'ko');
       }
 
-      /* ----- 백업 넛지: 일정 5건 이상 & 마지막 JSON 백업 7일 경과 ----- */
+      /* ----- [V1.6.0] 자동 백업 상태 & 빨간 점(설정 아이콘 배지) 1:1 연동 ----- */
       const BACKUP_KEY = 'todoCalendar.lastBackupDate';
+      const AUTO_BACKUP_ENABLED_KEY = 'dday_auto_backup_enabled';
+      window._autoBackupLastError = false;
       function readLastBackup() { try { const v = storageGet(BACKUP_KEY); return validDate(v) ? v : ''; } catch (e) { return ''; } }
       function saveLastBackup() { try { storageSet(BACKUP_KEY, today()); } catch (e) { console.warn(e); } }
+      function getAutoBackupEnabled() {
+        try { return localStorage.getItem(AUTO_BACKUP_ENABLED_KEY) !== 'false'; } catch (e) { return true; }
+      }
+      function setAutoBackupEnabled(enabled) {
+        try { localStorage.setItem(AUTO_BACKUP_ENABLED_KEY, enabled ? 'true' : 'false'); } catch (e) {}
+        if (enabled) window._autoBackupLastError = false;
+        if (typeof startSilentAutoBackupScheduler === 'function') startSilentAutoBackupScheduler();
+        refreshBackupStatusDot();
+        return getAutoBackupEnabled();
+      }
+      async function refreshBackupStatusDot() {
+        const dot = $('backupDot');
+        const settingsBtn = $('settingsBtn');
+        if (!dot) return;
+        const setDotState = (show, titleText) => {
+          dot.style.display = show ? 'inline-block' : 'none';
+          if (settingsBtn) settingsBtn.setAttribute('title', titleText || '설정 및 데이터 관리');
+        };
+        const isDesktop = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
+        const isMobile = !isDesktop && (typeof isMobileBrowserEnv === 'function' ? isMobileBrowserEnv() : false);
+        if (isMobile) {
+          setDotState(false, '설정 및 데이터 관리');
+          return;
+        }
+        if (!getAutoBackupEnabled()) {
+          setDotState(true, '자동 전체 백업이 꺼져 있습니다. 설정에서 활성화해 주세요.');
+          return;
+        }
+        if (window._autoBackupLastError) {
+          setDotState(true, '자동 전체 백업 실행 중 오류가 발생했습니다. 설정에서 확인해 주세요.');
+          return;
+        }
+        if (isDesktop) {
+          setDotState(false, '설정 및 데이터 관리');
+          return;
+        }
+        // PC 웹 브라우저: 백업 폴더 핸들 및 쓰기 권한 확인
+        try {
+          if (typeof window.showDirectoryPicker !== 'function' || typeof getStoredBackupHandle !== 'function') {
+            setDotState(true, '이 브라우저는 자동 백업 폴더를 지원하지 않습니다. 수동 백업을 이용해 주세요.');
+            return;
+          }
+          const handle = await getStoredBackupHandle('auto_backup_dir');
+          if (!handle) {
+            setDotState(true, '자동 백업 폴더가 연결되지 않았습니다. 설정에서 백업 폴더를 선택해 주세요.');
+            return;
+          }
+          const perm = (typeof handle.queryPermission === 'function') ? await handle.queryPermission({ mode: 'readwrite' }) : 'granted';
+          if (perm !== 'granted') {
+            setDotState(true, '자동 백업 폴더 쓰기 권한이 필요합니다. 설정에서 확인해 주세요.');
+            return;
+          }
+          setDotState(false, '설정 및 데이터 관리');
+        } catch (e) {
+          setDotState(true, '자동 백업 상태 확인이 필요합니다. 설정에서 확인해 주세요.');
+        }
+      }
       function isBackupNudgeDue() {
-        if ((data.tasks || []).length < 5) return false;
-        const last = readLastBackup();
-        return !last || daysBetween(last, today()) >= 7;
+        return !getAutoBackupEnabled();
       }
 
       
@@ -9339,6 +9793,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (!silent && typeof markLocalCloudModified === 'function') {
           markLocalCloudModified();
         }
+        if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
         return true;
       }
 
@@ -9393,56 +9848,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       }
 
       function scanNotifications() {
-        if (storageBlocked) return;
-        const date = today();
-        const fired = new Set(data.settings.firedReminders || []);
-        const found = [];
-        const keys = [];
-
-        for (const t of data.tasks) {
-          if (!isWork(t) || t.completed) continue;
-          for (const n of t.reminders) {
-            if (reminderDate(t.dueDate, n) === date) {
-              const key = ['rem', t.id, t.dueDate, n, date].join('|');
-              if (!fired.has(key)) {
-                keys.push(key);
-                found.push({ task: t, desc: n === 0 ? '당일 마감' : `${n}일 전 알림` });
-              }
-            }
-          }
-          if (overdue(t)) {
-            const key = ['late', t.id, t.dueDate].join('|'); // 일정당 단 1회
-            if (!fired.has(key)) {
-              keys.push(key);
-              found.push({ task: t, desc: '기한 지남' });
-            }
-          }
-        }
-
-        if (!keys.length) return;
-
-        const next = clone(data);
-        next.settings.firedReminders = [...next.settings.firedReminders, ...keys].slice(-2000);
-
-        const count = found.length;
-        const title = `확인할 일정 ${count}건`;
-        const message = found.slice(0, 3).map(f => `${f.task.title} (${f.desc})`).join(', ') + (count > 3 ? ` 외 ${count - 3}건` : '');
-
-        next.notifications.push({
-          id: uid(),
-          title,
-          message,
-          taskIds: found.map(f => f.task.id),
-          createdAt: iso(),
-          read: false
-        });
-        next.notifications = next.notifications.slice(-100);
-
-        if (commit(next, true)) {
-          $('notificationCount').textContent = next.notifications.filter(n => !n.read).length;
-          toast(`알림: ${title}`);
-
-        }
+        if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
       }
 
       function renderTaskPrefixTags(t) {
@@ -10241,7 +10647,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         }
 
         $('listContent').innerHTML = list.length ? list.map(t => taskRow(t, today(), true)).join('') : `<div class="empty">조건에 맞는 일정이 없습니다</div>`;
-        $('notificationCount').textContent = data.notifications.filter(n => !n.read).length;
+        if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
         renderSide();
       }
 
@@ -10251,18 +10657,10 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         else renderList();
         renderSide();
         updateClock();
+        if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
 
-        // PM Detail 2: 로컬스토리지 백업 넛지 (5건 이상 등록 & 7일 이상 미백업 시 은은한 알림 닷 표시)
-        const dot = $('backupDot');
-        if (dot) {
-          const shouldNudge = isBackupNudgeDue();
-          dot.style.display = shouldNudge ? 'inline-block' : 'none';
-          if (shouldNudge) {
-            $('settingsBtn')?.setAttribute('title', '마지막 JSON 백업 후 일주일이 경과했습니다. 소중한 일정 데이터를 백업해 두세요!');
-          } else {
-            $('settingsBtn')?.removeAttribute('title');
-          }
-        }
+        // [V1.6.0] 자동 백업 상태 1:1 연동 빨간 점 갱신
+        if (typeof refreshBackupStatusDot === 'function') refreshBackupStatusDot();
       }
 
       function setView(view) {
@@ -10368,13 +10766,18 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const memoHtml = (t.memo && t.memo.trim()) ? parseMemoMarkdown(t.memo) : '<p style="color:#94a3b8; margin:0;">(내용 없음)</p>';
 
         container.innerHTML = `
-          <div class="modal-frame schedule-detail-view${t.completed ? ' is-completed' : ''}" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box; background:#ffffff; overflow:hidden; border-radius:14px;">
-            <div class="modal-head" style="display:flex; justify-content:space-between; align-items:center; padding:14px 24px; border-bottom:1px solid #e2e8f0; background:#f8fafc; flex-shrink:0;">
-              <div style="display:inline-flex; align-items:center; gap:6px;">
-                <span class="report-accent-bar" style="display:inline-block; width:3.5px; height:13px; border-radius:2px; background:#4f46e5;"></span>
-                <span style="font-size:13px; font-weight:700; color:#475569; letter-spacing:-0.01em;">일정 상세 내용</span>
+          <div class="modal-frame schedule-detail-view${t.completed ? ' is-completed' : ''}" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box; background:#ffffff; overflow:hidden; border-radius:18px;">
+            <div class="zen-ed-head" style="padding:14px 22px;">
+              <div class="zen-ed-title-group">
+                <span class="zen-ed-badge report-accent-bar" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                </span>
+                <div class="zen-ed-title-copy">
+                  <span class="zen-ed-title">일정 상세 내용</span>
+                  <span class="zen-ed-subtitle">육하원칙 요약 및 공문서 보고서 뷰</span>
+                </div>
               </div>
-              <button type="button" class="memo-tool-btn" data-action="printReport" data-id="${t.id}" style="width:28px; height:28px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; color:#475569; border:1px solid #cbd5e1; background:#f8fafc; flex-shrink:0; cursor:pointer;" title="내용 인쇄" aria-label="내용 인쇄">
+              <button type="button" class="memo-tool-btn" data-action="printReport" data-id="${t.id}" style="width:30px; height:30px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; color:#475569; border:1px solid #cbd5e1; background:#ffffff; flex-shrink:0; cursor:pointer;" title="내용 인쇄" aria-label="내용 인쇄">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="6 9 6 2 18 2 18 9"></polyline>
                   <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
@@ -10463,9 +10866,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 <head>
   <meta charset="utf-8">
   <title>${esc(t.title || '일정 보고서')}</title>
-  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.5.5">
+  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.6.0">
   <link rel="stylesheet" href="${esc(libBase)}lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.5.5">
+  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.6.0">
   <style>
     @page { size: A4; margin: 20mm; }
     body {
@@ -11919,6 +12322,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           : (localStorage.getItem('auto_startup') !== 'false');
 
         const alertPrefs = getAlertPreferences();
+        const isAutoBackupOn = getAutoBackupEnabled();
         const isDesktopEnv = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
         const isMobileEnv = !isDesktopEnv && isMobileBrowserEnv();
         const lastAutoBackupRaw = storageGet('todoCalendar.autoBackupLastAt') || '';
@@ -11932,210 +12336,220 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
         const modal = $('settings');
         modal.innerHTML = `
-          <div class="modal-frame" style="width:100%; max-width:100%; box-sizing:border-box; overflow:hidden;">
-            <div class="modal-head" style="padding:16px 24px 14px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-                <h2 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;">설정</h2>
+          <div class="modal-frame" style="width:100%; max-width:100%; box-sizing:border-box; overflow:hidden; background:#ffffff;">
+            <div class="zen-ed-head">
+              <div class="zen-ed-title-group">
+                <span class="zen-ed-badge" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                </span>
+                <div class="zen-ed-title-copy">
+                  <h2 class="zen-ed-title">설정</h2>
+                  <span class="zen-ed-subtitle">알림 동작 · 자동 백업 · 일정 데이터 관리</span>
+                </div>
               </div>
-              <button type="button" class="btn icon" data-action="closeSettings" aria-label="닫기" style="border:none; background:transparent; cursor:pointer; color:#64748b; padding:4px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">${icon('close')}</button>
+              <button type="button" class="zen-ed-close" data-action="closeSettings" aria-label="닫기" title="닫기 (Esc)">${icon('close')}</button>
             </div>
 
-            <!-- 상단 2개 세그먼트 탭 -->
-            <div style="padding:12px 24px 12px; background:#ffffff; border-bottom:1px solid #f1f5f9;">
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#f1f5f9; padding:3px; border-radius:9px;">
-                <button type="button" class="settings-tab-btn" data-settings-tab="general" style="height:30px; border:none; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer; background:#ffffff; color:#4f46e5; box-shadow:0 1px 3px rgba(0,0,0,0.08); transition:all 0.15s ease;">알림 · 일반</button>
-                <button type="button" class="settings-tab-btn" data-settings-tab="data" style="height:30px; border:none; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer; background:transparent; color:#64748b; transition:all 0.15s ease;">데이터 · 백업</button>
+            <div class="zen-ed-segmented-wrap">
+              <div class="zen-ed-segmented">
+                <button type="button" class="settings-tab-btn zen-ed-seg-btn is-active" data-settings-tab="general">알림 · 일반</button>
+                <button type="button" class="settings-tab-btn zen-ed-seg-btn" data-settings-tab="data">데이터 · 백업</button>
               </div>
             </div>
 
-            <div class="modal-body" style="padding:16px 24px 22px; gap:12px; box-sizing:border-box; overflow-y:auto; width:100%;">
+            <div class="modal-body" style="padding:14px 20px 18px; gap:4px; box-sizing:border-box; overflow-y:auto; width:100%; background:#ffffff;">
               
               <!-- [TAB 1] 알림 · 일반 -->
-              <div id="settingsPaneGeneral" style="display:flex; flex-direction:column; gap:11px; width:100%;">
+              <div id="settingsPaneGeneral" style="display:flex; flex-direction:column; gap:4px; width:100%;">
+                <div class="zen-ed-section-label">알림 설정</div>
 
                 <!-- 1-1. 전체 팝업 중지 -->
-                <div class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid ${alertPrefs.allDisabled ? '#fca5a5' : '#e2e8f0'}; border-radius:11px; background:${alertPrefs.allDisabled ? '#fff7f7' : '#ffffff'}; transition:all 0.15s ease;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span style="color:${alertPrefs.allDisabled ? '#e11d48' : '#4f46e5'}; font-size:10px; line-height:1;">●</span>
-                      <span style="font-size:12.5px; font-weight:700; color:#1e293b;">전체 팝업 중지</span>
+                <div id="allPopupsRow" class="zen-ed-row" style="${alertPrefs.allDisabled ? 'background:#fff1f2;' : ''}">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label" style="display:flex; align-items:center; gap:6px;">
+                      <span>전체 팝업 중지</span>
+                      <span id="allPopupsStatusText" style="font-size:11px; font-weight:700; color:${alertPrefs.allDisabled ? '#e11d48' : '#64748b'};">${alertPrefs.allDisabled ? '· 중지됨' : ''}</span>
                     </div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
-                      <input type="checkbox" id="allPopupsDisabledCheckbox" ${alertPrefs.allDisabled ? 'checked' : ''} style="width:16px; height:16px; cursor:pointer; accent-color:#e11d48;">
-                      <span id="allPopupsStatusText" style="font-size:11.5px; font-weight:700; color:${alertPrefs.allDisabled ? '#e11d48' : '#64748b'};">${alertPrefs.allDisabled ? '중지됨 (모든 알림 꺼짐)' : '사용 중'}</span>
-                    </label>
+                    <div class="zen-ed-row-desc">오늘 브리핑, 개별 사전 알림, 시간 임박, 초과근무 등 자동 팝업을 일괄 중지합니다. (수동 클릭 시에는 열림)</div>
                   </div>
-                  <p class="settings-desc" style="margin:4px 0 0; font-size:11px; color:#64748b; line-height:1.3;">일일 브리핑, D-Day, 일정 임박, 초과근무 등 모든 자동 알림 팝업을 일괄 중지합니다. (직접 버튼 클릭 시에는 열림)</p>
+                  <label class="zen-switch is-danger" title="전체 팝업 중지 켜기/끄기">
+                    <input type="checkbox" id="allPopupsDisabledCheckbox" ${alertPrefs.allDisabled ? 'checked' : ''}>
+                    <span class="zen-slider"></span>
+                  </label>
                 </div>
 
                 <!-- 1-2. 초과근무기록 팝업 & 시간 설정 -->
-                <div id="overtimeSettingsCard" class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid #e2e8f0; border-radius:11px; background:#ffffff; opacity:${alertPrefs.allDisabled ? '0.52' : '1'}; pointer-events:${alertPrefs.allDisabled ? 'none' : 'auto'}; transition:opacity 0.15s ease;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span style="color:#4f46e5; font-size:10px; line-height:1;">●</span>
-                      <span style="font-size:12.5px; font-weight:700; color:#1e293b;">초과근무기록 팝업</span>
+                <div id="overtimeSettingsCard" class="zen-ed-row zen-ed-row-block" style="opacity:${alertPrefs.allDisabled ? '0.45' : '1'}; pointer-events:${alertPrefs.allDisabled ? 'none' : 'auto'}; transition:opacity 0.16s ease;">
+                  <div class="zen-ed-row-head">
+                    <div class="zen-ed-row-info">
+                      <div class="zen-ed-row-label" style="display:flex; align-items:center; gap:6px;">
+                        <span>초과근무기록 팝업</span>
+                        <span id="overtimePopupStatusText" style="font-size:11px; font-weight:700; color:${alertPrefs.overtimeEnabled ? '#4f46e5' : '#64748b'};">· ${alertPrefs.overtimeEnabled ? '켜짐' : '꺼짐'}</span>
+                      </div>
+                      <div class="zen-ed-row-desc">평일 18~09시·휴일 종일 매 시 1회 표출 (두 분이 같으면 정시, 다르면 사이 랜덤 표출)</div>
                     </div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
-                      <input type="checkbox" id="overtimePopupEnabledCheckbox" ${alertPrefs.overtimeEnabled ? 'checked' : ''} style="width:16px; height:16px; cursor:pointer; accent-color:#4f46e5;">
-                      <span id="overtimePopupStatusText" style="font-size:11.5px; font-weight:700; color:${alertPrefs.overtimeEnabled ? '#4f46e5' : '#64748b'};">${alertPrefs.overtimeEnabled ? '켜짐' : '꺼짐'}</span>
+                    <label class="zen-switch" title="초과근무기록 팝업 켜기/끄기">
+                      <input type="checkbox" id="overtimePopupEnabledCheckbox" ${alertPrefs.overtimeEnabled ? 'checked' : ''}>
+                      <span class="zen-slider"></span>
                     </label>
                   </div>
-                  <div id="overtimeTimeRangeRow" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:7px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; opacity:${alertPrefs.overtimeEnabled ? '1' : '0.5'}; pointer-events:${alertPrefs.overtimeEnabled ? 'auto' : 'none'};">
-                    <span style="font-size:11.5px; font-weight:600; color:#334155; white-space:nowrap;">알림 시간 (매 시)</span>
+                  <div id="overtimeTimeRangeRow" class="zen-ed-subbox" style="opacity:${alertPrefs.overtimeEnabled ? '1' : '0.5'}; pointer-events:${alertPrefs.overtimeEnabled ? 'auto' : 'none'};">
+                    <span style="font-size:12px; font-weight:600; color:#334155; white-space:nowrap;">알림 시각 (매 시)</span>
                     <div style="display:flex; align-items:center; gap:5px;">
-                      <input type="number" id="overtimeMinStart" min="0" max="59" value="${alertPrefs.minStart}" class="control" style="width:52px; height:26px; font-size:12px; font-weight:700; text-align:center; padding:0 4px; border:1px solid #cbd5e1; border-radius:6px;">
+                      <input type="number" id="overtimeMinStart" min="0" max="59" value="${alertPrefs.minStart}" class="control" style="width:52px; height:27px; font-size:12px; font-weight:700; text-align:center; padding:0 4px; border:1px solid #cbd5e1; border-radius:7px; background:#ffffff;">
                       <span style="font-size:11.5px; color:#475569; font-weight:600;">분 ~</span>
-                      <input type="number" id="overtimeMinEnd" min="0" max="59" value="${alertPrefs.minEnd}" class="control" style="width:52px; height:26px; font-size:12px; font-weight:700; text-align:center; padding:0 4px; border:1px solid #cbd5e1; border-radius:6px;">
+                      <input type="number" id="overtimeMinEnd" min="0" max="59" value="${alertPrefs.minEnd}" class="control" style="width:52px; height:27px; font-size:12px; font-weight:700; text-align:center; padding:0 4px; border:1px solid #cbd5e1; border-radius:7px; background:#ffffff;">
                       <span style="font-size:11.5px; color:#475569; font-weight:600;">분 사이</span>
                     </div>
                   </div>
-                  <p class="settings-desc" style="margin:4px 0 0; font-size:11px; color:#64748b; line-height:1.3;">평일 18~09시·휴일 종일 매 시 1회 표출 (두 분이 같으면 정시, 다르면 사이 랜덤 표출)</p>
                 </div>
 
+                <div class="zen-ed-hairline" aria-hidden="true"></div>
+                <div class="zen-ed-section-label">시스템 · 빠른 연결</div>
+
                 <!-- 1-3. 윈도우 시작 시 자동 실행 -->
-                <div class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid #e2e8f0; border-radius:11px; background:#ffffff;">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span style="color:#4f46e5; font-size:10px; line-height:1;">●</span>
-                      <span style="font-size:12.5px; font-weight:700; color:#1e293b;">윈도우 시작 시 자동 실행</span>
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label" style="display:flex; align-items:center; gap:6px;">
+                      <span>윈도우 시작 시 자동 실행</span>
+                      <span id="autoStartupStatusText" style="font-size:11px; font-weight:700; color:${isAutoStartup ? '#4f46e5' : '#64748b'};">· ${isAutoStartup ? '켜짐' : '꺼짐'}</span>
                     </div>
-                    <label class="toggle-switch" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
-                      <input type="checkbox" id="autoStartupCheckbox" data-action="toggleAutoStartup" ${isAutoStartup ? 'checked' : ''} style="width:16px; height:16px; cursor:pointer; accent-color:#4f46e5;">
-                      <span id="autoStartupStatusText" style="font-size:11.5px; font-weight:600; color:${isAutoStartup ? '#2563eb' : '#64748b'};">${isAutoStartup ? '자동 실행 켜짐' : '자동 실행 꺼짐'}</span>
-                    </label>
+                    <div class="zen-ed-row-desc">PC 부팅 시 일정관리 위젯과 알림 스케줄러를 백그라운드로 자동 실행합니다.</div>
                   </div>
-                  <p class="settings-desc" style="margin:4px 0 0; font-size:11px; color:#64748b; line-height:1.3;">PC 부팅 시 일정관리 위젯 및 알림을 백그라운드로 자동 실행합니다.</p>
+                  <label class="zen-switch" title="윈도우 시작 시 자동 실행 켜기/끄기">
+                    <input type="checkbox" id="autoStartupCheckbox" data-action="toggleAutoStartup" ${isAutoStartup ? 'checked' : ''}>
+                    <span class="zen-slider"></span>
+                  </label>
                 </div>
 
                 <!-- 1-4. 빠른 연결 -->
-                <div class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid #e2e8f0; border-radius:11px; background:#ffffff;">
-                  <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                    <span style="color:#4f46e5; font-size:10px; line-height:1;">●</span>
-                    <span style="font-size:12.5px; font-weight:700; color:#1e293b;">빠른 연결</span>
+                <div class="zen-ed-row zen-ed-row-block">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">빠른 연결</div>
+                    <div class="zen-ed-row-desc">상단 로고(BI) 클릭 또는 단축키(H) 입력 시 지정된 웹사이트로 즉시 연결됩니다.</div>
                   </div>
-                  <div style="display:flex; flex-direction:column; gap:5px;">
-                    <div style="display:flex; gap:16px; align-items:center;">
-                      <label style="cursor:pointer; font-size:12px; font-weight:600; color:#334155; display:inline-flex; align-items:center; gap:5px;">
-                        <input type="radio" name="quickConnectType" value="miryang" ${(!quickType || quickType === 'miryang') ? 'checked' : ''} style="cursor:pointer; accent-color:#4f46e5; width:14px; height:14px;"> 밀양시 홈페이지
+                  <div style="display:flex; flex-direction:column; gap:7px;">
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                      <label class="zen-ed-pill-chip">
+                        <input type="radio" name="quickConnectType" value="miryang" ${(!quickType || quickType === 'miryang') ? 'checked' : ''} style="margin:0; accent-color:#4f46e5; width:13px; height:13px;">
+                        <span>밀양시 홈페이지</span>
                       </label>
-                      <label style="cursor:pointer; font-size:12px; font-weight:600; color:#334155; display:inline-flex; align-items:center; gap:5px;">
-                        <input type="radio" name="quickConnectType" value="custom" ${quickType === 'custom' ? 'checked' : ''} style="cursor:pointer; accent-color:#4f46e5; width:14px; height:14px;"> 기타
+                      <label class="zen-ed-pill-chip">
+                        <input type="radio" name="quickConnectType" value="custom" ${quickType === 'custom' ? 'checked' : ''} style="margin:0; accent-color:#4f46e5; width:13px; height:13px;">
+                        <span>기타 직접 입력</span>
                       </label>
                     </div>
-                    <div id="quickConnectCustomRow" style="display:${quickType === 'custom' ? 'flex' : 'none'}; align-items:center; gap:5px; width:100%;">
-                      <input type="url" id="quickConnectCustomUrl" class="control" placeholder="연결할 웹 주소 입력 (예: https://www.miryang.go.kr)" value="${esc(customUrl)}" style="flex:1; height:28px; font-size:11.5px; padding:0 8px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;">
+                    <div id="quickConnectCustomRow" style="display:${quickType === 'custom' ? 'flex' : 'none'}; align-items:center; gap:6px; width:100%;">
+                      <input type="url" id="quickConnectCustomUrl" class="control" placeholder="연결할 웹 주소 입력 (예: https://www.miryang.go.kr)" value="${esc(customUrl)}" style="flex:1; height:32px; font-size:12px; padding:0 10px; border-radius:8px; border:1px solid #cbd5e1; box-sizing:border-box;">
                     </div>
                   </div>
-                  <p class="settings-desc" style="margin:4px 0 0; font-size:11px; color:#64748b; line-height:1.3;">상단 로고(BI) 클릭 또는 단축키(H) 입력 시 지정된 웹사이트로 즉시 연결됩니다.</p>
                 </div>
 
               </div>
 
               <!-- [TAB 2] 데이터 · 백업 -->
-              <div id="settingsPaneData" style="display:none; flex-direction:column; gap:11px; width:100%;">
+              <div id="settingsPaneData" style="display:none; flex-direction:column; gap:4px; width:100%;">
+                <div class="zen-ed-section-label">자동 전체 백업</div>
 
-                <!-- 2-1. 일정 내보내기 -->
-                <div class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid #e2e8f0; border-radius:11px; background:#ffffff;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span style="color:#4f46e5; font-size:10px; line-height:1;">●</span>
-                      <span style="font-size:12.5px; font-weight:700; color:#1e293b;">일정 내보내기</span>
-                      <span style="font-size:11.5px; color:#2563eb; font-weight:600;">(${esc(activeStore.name)})</span>
+                <!-- 2-1. 1시간 자동 전체 백업 (ON/OFF 토글 + 헤더 빨간 점 1:1 연동) -->
+                <div class="zen-ed-row zen-ed-row-block">
+                  <div class="zen-ed-row-head">
+                    <div class="zen-ed-row-info">
+                      <div class="zen-ed-row-label" style="display:flex; align-items:center; gap:6px;">
+                        <span>자동 전체 백업 사용</span>
+                        <span id="autoBackupStatusBadgeText" style="font-size:11px; font-weight:700; color:${isAutoBackupOn ? '#4f46e5' : '#e11d48'};">· ${isAutoBackupOn ? '켜짐' : '꺼짐'}</span>
+                      </div>
+                      <div class="zen-ed-row-desc">변경사항이 있을 때 1시간 주기로 조용히 백업합니다 (30일 보관 · 최근: <span id="autoBackupLastTimeText">${esc(lastAutoBackupText)}</span>)</div>
                     </div>
-                    <button type="button" class="btn" data-action="exportAllBackup" style="height:26px; font-size:11.5px; padding:0 11px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:6px; flex-shrink:0; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.04); transition:all 0.15s ease;" onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1';">전체 백업</button>
+                    ${!isMobileEnv ? `
+                    <label class="zen-switch" title="자동 전체 백업 켜기/끄기">
+                      <input type="checkbox" id="autoBackupEnabledCheckbox" ${isAutoBackupOn ? 'checked' : ''}>
+                      <span class="zen-slider"></span>
+                    </label>` : ''}
                   </div>
-                  <div style="display:grid; grid-template-columns:1fr auto 1fr auto; gap:5px; align-items:center; width:100%; box-sizing:border-box;">
-                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="내보내기 시작일" id="exportRangeStart" class="control zen-date-input" value="${startOfMonth}" style="height:28px; font-size:11.5px; padding:0 24px 0 6px; border-radius:6px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
+                  <div id="autoBackupSubBox" class="zen-ed-subbox" style="opacity:${isAutoBackupOn ? '1' : '0.55'}; transition:opacity 0.16s ease;">
+                    ${isDesktopEnv ? `
+                    <code style="font-family:Consolas, 'Cascadia Mono', 'Courier New', monospace; font-size:11px; background:#ffffff; border:1px solid #e2e8f0; border-radius:7px; padding:5px 9px; color:#334155; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">D:\\MY_Apps\\Backups\\mytodo\\</code>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                      <button type="button" class="zen-ed-btn-secondary" id="autoBackupOpenDirBtn" style="height:28px; font-size:11.5px; padding:0 10px;">폴더 열기</button>
+                      <button type="button" class="zen-ed-btn-secondary" id="autoBackupRunNowBtn" style="height:28px; font-size:11.5px; padding:0 10px; color:#4f46e5; border-color:#c7d2fe; background:#eef2ff;">지금 백업</button>
+                    </div>
+                    ` : isMobileEnv ? `
+                    <span style="font-size:11.5px; color:#64748b; line-height:1.4;">모바일 기기에서는 로컬 폴더 자동 백업을 건너뛰며, 클라우드 동기화 또는 아래 전체 백업을 사용합니다.</span>
+                    ` : `
+                    <span id="autoBackupFolderStatus" style="font-size:11.5px; color:#475569; background:#ffffff; border:1px solid #e2e8f0; border-radius:7px; padding:5px 9px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">확인 중...</span>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                      ${typeof window.showDirectoryPicker === 'function' ? `<button type="button" class="zen-ed-btn-secondary" id="autoBackupPickDirBtn" style="height:28px; font-size:11.5px; padding:0 10px;">백업 폴더 선택</button>` : ''}
+                      <button type="button" class="zen-ed-btn-secondary" id="autoBackupRunNowBtn" style="height:28px; font-size:11.5px; padding:0 10px; color:#4f46e5; border-color:#c7d2fe; background:#eef2ff;">지금 백업</button>
+                    </div>
+                    `}
+                  </div>
+                </div>
+
+                <div class="zen-ed-hairline" aria-hidden="true"></div>
+                <div class="zen-ed-section-label">수동 내보내기 · 가져오기</div>
+
+                <!-- 2-2. 일정 내보내기 -->
+                <div class="zen-ed-row zen-ed-row-block">
+                  <div class="zen-ed-row-head">
+                    <div class="zen-ed-row-info">
+                      <div class="zen-ed-row-label">일정 내보내기 <span style="font-size:11.5px; color:#4f46e5; font-weight:600;">(${esc(activeStore.name)})</span></div>
+                      <div class="zen-ed-row-desc">지정한 기간의 일정 파일(.dday) 내보내기 또는 전체 일정표 일괄 백업</div>
+                    </div>
+                    <button type="button" class="zen-ed-btn-secondary" data-action="exportAllBackup" style="height:28px; font-size:11.5px; padding:0 11px; flex-shrink:0;">전체 백업</button>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr auto 1fr auto; gap:6px; align-items:center; width:100%; box-sizing:border-box;">
+                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="내보내기 시작일" id="exportRangeStart" class="control zen-date-input" value="${startOfMonth}" style="height:30px; font-size:11.5px; padding:0 24px 0 8px; border-radius:8px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
                     <span style="color:#64748b; font-weight:700; font-size:11px;">~</span>
-                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="내보내기 종료일" id="exportRangeEnd" class="control zen-date-input" value="${endOfRange}" style="height:28px; font-size:11.5px; padding:0 24px 0 6px; border-radius:6px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
-                    <button type="button" class="btn" data-action="exportRangeBackup" style="height:28px; font-size:11.5px; padding:0 11px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:6px; white-space:nowrap; flex-shrink:0; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.04); transition:all 0.15s ease;" onmouseover="this.style.background='#f1f5f9'; this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1';">일정 내보내기</button>
+                    <input type="text" readonly inputmode="none" data-zen-date="1" data-date-label="내보내기 종료일" id="exportRangeEnd" class="control zen-date-input" value="${endOfRange}" style="height:30px; font-size:11.5px; padding:0 24px 0 8px; border-radius:8px; border:1px solid #cbd5e1; width:100%; min-width:0; box-sizing:border-box;">
+                    <button type="button" class="zen-ed-btn-secondary" data-action="exportRangeBackup" style="height:30px; font-size:11.5px; padding:0 11px; white-space:nowrap;">기간 내보내기</button>
                   </div>
-                  <div class="settings-desc" style="margin-top:4px; font-size:11px; color:#64748b; line-height:1.3;">지정한 기간의 일정 파일(.dday) 내보내기 및 전체 백업을 지원합니다.</div>
                 </div>
 
-                <!-- 2-1B. 1시간 자동 전체 백업 -->
-                <div class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid #e2e8f0; border-radius:11px; background:#ffffff;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span style="color:#4f46e5; font-size:10px; line-height:1;">●</span>
-                      <span style="font-size:12.5px; font-weight:700; color:#1e293b;">자동 전체 백업</span>
-                      <span style="font-size:11px; color:#64748b; font-weight:500;">(30일 보관)</span>
-                    </div>
-                    <span id="autoBackupLastTimeText" style="font-size:11px; color:#64748b;">최근: ${esc(lastAutoBackupText)}</span>
+                <!-- 2-3. 일정 가져오기 -->
+                <div class="zen-ed-row zen-ed-row-block">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">일정 가져오기</div>
+                    <div class="zen-ed-row-desc">선택한 파일(.dday)의 일정을 현재 일정표에 안전하게 추가(병합)합니다.</div>
                   </div>
-                  ${isDesktopEnv ? `
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-                    <code style="font-family:Consolas, 'Cascadia Mono', 'Courier New', monospace; font-size:11px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:4px 8px; color:#334155; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">D:\\MY_Apps\\Backups\\mytodo\\</code>
-                    <div style="display:flex; gap:5px; flex-shrink:0;">
-                      <button type="button" class="btn" id="autoBackupOpenDirBtn" style="height:26px; font-size:11.5px; padding:0 10px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:6px; cursor:pointer;">폴더 열기</button>
-                      <button type="button" class="btn" id="autoBackupRunNowBtn" style="height:26px; font-size:11.5px; padding:0 10px; background:#f8fafc; border:1px solid #cbd5e1; color:#1e293b; font-weight:600; border-radius:6px; cursor:pointer;">지금 백업</button>
-                    </div>
-                  </div>
-                  <p class="settings-desc" style="margin:5px 0 0; font-size:11px; color:#64748b; line-height:1.3;">변경사항이 있을 때만 매 1시간마다 조용히 전체 일정표 백업을 생성하며 30일 경과 파일은 자동 정리됩니다.</p>
-                  ` : isMobileEnv ? `
-                  <p class="settings-desc" style="margin:2px 0 0; font-size:11px; color:#64748b; line-height:1.35;">모바일 기기에서는 로컬 폴더 자동 백업을 건너뛰며, 클라우드 동기화 또는 상단 전체 백업을 사용합니다.</p>
-                  ` : `
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-                    <span id="autoBackupFolderStatus" style="font-size:11.5px; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:4px 8px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">확인 중...</span>
-                    <div style="display:flex; gap:5px; flex-shrink:0;">
-                      ${typeof window.showDirectoryPicker === 'function' ? `<button type="button" class="btn" id="autoBackupPickDirBtn" style="height:26px; font-size:11.5px; padding:0 10px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:6px; cursor:pointer;">백업 폴더 선택</button>` : ''}
-                      <button type="button" class="btn" id="autoBackupRunNowBtn" style="height:26px; font-size:11.5px; padding:0 10px; background:#f8fafc; border:1px solid #cbd5e1; color:#1e293b; font-weight:600; border-radius:6px; cursor:pointer;">지금 백업</button>
-                    </div>
-                  </div>
-                  <p class="settings-desc" style="margin:5px 0 0; font-size:11px; color:#64748b; line-height:1.3;">PC 브라우저에서 폴더(<span style="font-family:Consolas, 'Cascadia Mono', 'Courier New', monospace;">D:\\MY_Apps\\Backups\\mytodo</span> 등)를 지정해 두면 변경 시 1시간 주기로 조용히 자동 백업됩니다.</p>
-                  `}
-                </div>
-
-                <!-- 2-2. 일정 가져오기 -->
-                <div class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid #e2e8f0; border-radius:11px; background:#ffffff;">
-                  <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                    <span style="color:#4f46e5; font-size:10px; line-height:1;">●</span>
-                    <span style="font-size:12.5px; font-weight:700; color:#1e293b;">일정 가져오기</span>
-                  </div>
-                  <div style="display:grid; grid-template-columns:auto 1fr auto; gap:5px; align-items:center; width:100%; box-sizing:border-box;">
+                  <div style="display:grid; grid-template-columns:auto 1fr auto; gap:6px; align-items:center; width:100%; box-sizing:border-box;">
                     <input type="file" id="importFile" accept=".dday,.json" style="display:none;">
-                    <button type="button" class="btn" id="customFilePickBtn" style="height:28px; font-size:11.5px; padding:0 10px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:6px; white-space:nowrap; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.04); transition:all 0.15s ease;" onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1';">파일 선택</button>
-                    <span id="importFileNameDisplay" style="font-size:11.5px; color:#64748b; min-width:0; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:0 8px; height:28px; line-height:26px; box-sizing:border-box; display:block;">선택된 파일 없음 (.dday)</span>
-                    <button type="button" class="btn" data-action="importMerge" style="height:28px; font-size:11.5px; padding:0 12px; background:#4f46e5; border:1px solid #4338ca; color:#ffffff; font-weight:700; border-radius:6px; box-shadow:0 2px 5px rgba(79,70,229,0.22); white-space:nowrap; cursor:pointer; transition:all 0.15s ease;" onmouseover="this.style.background='#4338ca';" onmouseout="this.style.background='#4f46e5';">일정 추가</button>
-                  </div>
-                  <p class="settings-desc" style="margin:4px 0 0; font-size:11px; color:#64748b; line-height:1.3;">선택한 파일(.dday)의 일정을 현재 일정표에 안전하게 추가(병합)합니다.</p>
-                </div>
-
-                <!-- 2-3. 데이터 관리 -->
-                <div class="settings-card" style="box-sizing:border-box; width:100%; padding:13px 16px; border:1px solid #fecdd3; border-radius:11px; background:#ffffff;">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span style="color:#e11d48; font-size:10px; line-height:1;">●</span>
-                      <span style="font-size:12.5px; font-weight:700; color:#334155;">데이터 초기화</span>
-                    </div>
-                    <button type="button" class="btn" data-action="resetData" style="height:26px; font-size:11px; padding:0 10px; background:#fff1f2; border:1px solid #fecdd3; color:#e11d48; font-weight:600; border-radius:6px; flex-shrink:0; cursor:pointer; transition:all 0.15s ease;" onmouseover="this.style.background='#ffe4e6';" onmouseout="this.style.background='#fff1f2';">현재 일정표 삭제</button>
-                  </div>
-                  <p class="settings-desc" style="margin:4px 0 0; font-size:11px; color:#64748b; line-height:1.3;">현재 열려 있는 일정표(${esc(activeStore.name)})의 모든 일정을 초기화합니다.</p>
-                </div>
-
-              </div>
-
-              <!-- 공통 하단: 앱 정보 및 [닫기] 버튼 -->
-              <div style="padding:11px 16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; box-sizing:border-box; width:100%;">
-                <div style="display:flex; flex-direction:column; gap:1px;">
-                  <div style="display:flex; align-items:center; gap:5px;">
-                    <span style="font-size:12.5px; font-weight:700; color:#1e293b;">MY 일정관리</span>
-                    <span style="font-size:11px; font-weight:500; color:#64748b;">v1.5.5</span>
-                  </div>
-                  <div style="font-size:10.5px; color:#64748b; line-height:1.3;">
-                    스마트 일정 관리 및 D-Day 업무 도구
+                    <button type="button" class="zen-ed-btn-secondary" id="customFilePickBtn" style="height:30px; font-size:11.5px; padding:0 11px; white-space:nowrap;">파일 선택</button>
+                    <span id="importFileNameDisplay" style="font-size:11.5px; color:#64748b; min-width:0; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0 9px; height:30px; line-height:28px; box-sizing:border-box; display:block;">선택된 파일 없음 (.dday)</span>
+                    <button type="button" class="zen-ed-btn-primary" data-action="importMerge" style="height:30px; font-size:11.5px; padding:0 12px; white-space:nowrap;">일정 추가</button>
                   </div>
                 </div>
-                <button type="button" class="btn primary" data-action="closeSettings" style="height:30px; padding:0 18px; font-size:12px; font-weight:700; background:#4f46e5 !important; border:1px solid #4338ca !important; color:#ffffff !important; border-radius:7px !important; box-shadow:0 2px 5px rgba(79,70,229,0.25) !important; cursor:pointer; flex-shrink:0; transition:all 0.15s ease;" onmouseover="this.style.background='#4338ca !important';" onmouseout="this.style.background='#4f46e5 !important';">닫기</button>
+
+                <div class="zen-ed-hairline" aria-hidden="true"></div>
+                <div class="zen-ed-section-label" style="color:#e11d48;">데이터 초기화</div>
+
+                <!-- 2-4. 데이터 관리 -->
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">현재 일정표 비우기</div>
+                    <div class="zen-ed-row-desc">현재 열려 있는 일정표(${esc(activeStore.name)})의 모든 일정을 초기화합니다.</div>
+                  </div>
+                  <button type="button" class="zen-ed-btn-danger" data-action="resetData" style="flex-shrink:0;">현재 일정표 삭제</button>
+                </div>
+
               </div>
 
             </div>
+
+            <!-- 공통 하단: 앱 정보 및 [닫기] 버튼 -->
+            <div class="zen-ed-foot">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:12.5px; font-weight:700; color:#1e293b;">MY 일정관리</span>
+                <span style="font-size:11px; font-weight:600; color:#4f46e5; background:#eef2ff; border:1px solid #c7d2fe; padding:1px 7px; border-radius:999px;">v1.6.0</span>
+              </div>
+              <button type="button" class="zen-ed-btn-primary" data-action="closeSettings">닫기</button>
+            </div>
           </div>`;
 
+        // 탭 전환 핸들러
         const tabBtns = modal.querySelectorAll('.settings-tab-btn');
         const paneGeneral = $('settingsPaneGeneral');
         const paneData = $('settingsPaneData');
@@ -12144,17 +12558,16 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const target = btn.getAttribute('data-settings-tab');
             tabBtns.forEach(b => {
               const active = b.getAttribute('data-settings-tab') === target;
-              b.style.background = active ? '#ffffff' : 'transparent';
-              b.style.color = active ? '#4f46e5' : '#64748b';
-              b.style.fontWeight = active ? '700' : '600';
-              b.style.boxShadow = active ? '0 1px 3px rgba(0,0,0,0.08)' : 'none';
+              b.classList.toggle('is-active', active);
             });
             if (paneGeneral) paneGeneral.style.display = target === 'general' ? 'flex' : 'none';
             if (paneData) paneData.style.display = target === 'data' ? 'flex' : 'none';
           });
         });
 
+        // 알림 설정 핸들러
         const allCb = $('allPopupsDisabledCheckbox');
+        const allRow = $('allPopupsRow');
         const allTxt = $('allPopupsStatusText');
         const otCard = $('overtimeSettingsCard');
         const otCb = $('overtimePopupEnabledCheckbox');
@@ -12164,16 +12577,17 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const otMinEnd = $('overtimeMinEnd');
 
         const syncAlertSettingsUI = (p) => {
+          if (allRow) allRow.style.background = p.allDisabled ? '#fff1f2' : '';
           if (allTxt) {
-            allTxt.textContent = p.allDisabled ? '중지됨 (모든 알림 꺼짐)' : '사용 중';
+            allTxt.textContent = p.allDisabled ? '· 중지됨' : '';
             allTxt.style.color = p.allDisabled ? '#e11d48' : '#64748b';
           }
           if (otCard) {
-            otCard.style.opacity = p.allDisabled ? '0.52' : '1';
+            otCard.style.opacity = p.allDisabled ? '0.45' : '1';
             otCard.style.pointerEvents = p.allDisabled ? 'none' : 'auto';
           }
           if (otTxt) {
-            otTxt.textContent = p.overtimeEnabled ? '켜짐' : '꺼짐';
+            otTxt.textContent = p.overtimeEnabled ? '· 켜짐' : '· 꺼짐';
             otTxt.style.color = p.overtimeEnabled ? '#4f46e5' : '#64748b';
           }
           if (otRow) {
@@ -12183,6 +12597,21 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           if (otMinStart && document.activeElement !== otMinStart) otMinStart.value = p.minStart;
           if (otMinEnd && document.activeElement !== otMinEnd) otMinEnd.value = p.minEnd;
         };
+
+        const abEnableCb = $('autoBackupEnabledCheckbox');
+        const abBadgeTxt = $('autoBackupStatusBadgeText');
+        const abSubBox = $('autoBackupSubBox');
+        if (abEnableCb) {
+          abEnableCb.addEventListener('change', () => {
+            const enabled = setAutoBackupEnabled(abEnableCb.checked);
+            if (abBadgeTxt) {
+              abBadgeTxt.textContent = enabled ? '· 켜짐' : '· 꺼짐';
+              abBadgeTxt.style.color = enabled ? '#4f46e5' : '#e11d48';
+            }
+            if (abSubBox) abSubBox.style.opacity = enabled ? '1' : '0.55';
+            toast(enabled ? '자동 전체 백업이 켜졌습니다.' : '자동 전체 백업이 꺼졌습니다. (설정 버튼에 빨간 점 표시)');
+          });
+        }
 
         if (allCb) {
           allCb.addEventListener('change', () => {
@@ -12269,8 +12698,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           }
           const lastTextEl = $('autoBackupLastTimeText');
           if (lastTextEl) {
-            lastTextEl.textContent = '최근: ' + fmtBackupStamp(storageGet('todoCalendar.autoBackupLastAt') || '');
+            lastTextEl.textContent = fmtBackupStamp(storageGet('todoCalendar.autoBackupLastAt') || '');
           }
+          refreshBackupStatusDot();
         };
         if (!isDesktopEnv && !isMobileEnv) {
           refreshBrowserAutoBackupStatus();
@@ -12343,54 +12773,186 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       }
 
 
-      // [V1.6.3] 브라우저 Web Notification API 및 주소창 권한 알림창 완전 제거 (독립 데스크톱 알림 팝업 3종으로 일원화)
+      // [V1.6.0] 시간 임박 알림 전용 집계 & 헤더 숫자 뱃지 동기화 & 에디토리얼 알림 센터
+      function formatHourReminderOffsetLabel(minutesBefore) {
+        const m = Number(minutesBefore);
+        if (isNaN(m) || m <= 0) return '정시';
+        if (m >= 60 && m % 60 === 0) return `${m / 60}시간 전`;
+        if (m > 60) return `${Math.floor(m / 60)}시간 ${m % 60}분 전`;
+        return `${m}분 전`;
+      }
+
+      function formatScheduledAlertClock(targetMinutes, offsetMinutes) {
+        const alertMin = targetMinutes - offsetMinutes;
+        if (alertMin < 0) return '00:00 (자정 직후)';
+        const h = Math.floor(alertMin / 60);
+        const m = alertMin % 60;
+        return `${pad(h)}:${pad(m)}`;
+      }
+
+      function collectTodayUrgentNotificationItems() {
+        const todayStr = today();
+        const now = new Date();
+        const currentTimeMinutes = now.getHours() * 60 + now.getMinutes();
+        const firedMap = typeof loadUrgentFiredMap === 'function' ? loadUrgentFiredMap() : {};
+        const firedList = [];
+        const upcomingList = [];
+        const activeTaskIds = new Set();
+
+        const todayItems = (typeof getTodayScheduleItems === 'function')
+          ? getTodayScheduleItems()
+          : ((data && data.tasks) || []).filter(t => !t.completed && (t.startDate || t.dueDate) <= todayStr && (t.dueDate || t.startDate) >= todayStr);
+
+        todayItems.filter(t => isWork(t) && !t.completed && !!t.time && Array.isArray(t.hourReminders) && t.hourReminders.length > 0).forEach(t => {
+          const parts = String(t.time).split(':');
+          if (parts.length < 2) return;
+          const tH = parseInt(parts[0], 10);
+          const tM = parseInt(parts[1], 10);
+          if (isNaN(tH) || isNaN(tM)) return;
+          const targetTimeMinutes = tH * 60 + tM;
+          const diffMin = targetTimeMinutes - currentTimeMinutes;
+
+          const sortedRems = [...new Set(t.hourReminders.map(Number).filter(n => !isNaN(n) && n > 0))].sort((a, b) => b - a);
+          sortedRems.forEach(m => {
+            const key = `urgent_${t.id}_${m}_${todayStr}`;
+            const firedInfo = firedMap[key];
+            const snoozeUntil = (typeof snoozedAlerts !== 'undefined' && snoozedAlerts[key]) ? snoozedAlerts[key] : 0;
+            const isSnoozing = snoozeUntil > Date.now();
+            const offsetLabel = formatHourReminderOffsetLabel(m);
+            const scheduledClock = formatScheduledAlertClock(targetTimeMinutes, m);
+
+            if (firedInfo || isSnoozing) {
+              activeTaskIds.add(String(t.id));
+              firedList.push({
+                key,
+                task: t,
+                minutesBefore: m,
+                offsetLabel,
+                scheduledClock,
+                firedTimeStr: (firedInfo && firedInfo.firedTimeStr) ? firedInfo.firedTimeStr : '',
+                isSnoozing,
+                snoozeRemainMin: isSnoozing ? Math.max(1, Math.ceil((snoozeUntil - Date.now()) / 60000)) : 0,
+                diffMin
+              });
+            } else if (diffMin >= -20) {
+              activeTaskIds.add(String(t.id));
+              upcomingList.push({
+                key,
+                task: t,
+                minutesBefore: m,
+                offsetLabel,
+                scheduledClock,
+                diffMin
+              });
+            }
+          });
+        });
+
+        firedList.sort((a, b) => String(b.firedTimeStr || b.task.time).localeCompare(String(a.firedTimeStr || a.task.time)));
+        upcomingList.sort((a, b) => a.scheduledClock.localeCompare(b.scheduledClock) || a.task.time.localeCompare(b.task.time));
+
+        return {
+          firedList,
+          upcomingList,
+          totalTaskCount: activeTaskIds.size
+        };
+      }
+
+      function updateUrgentNotificationBadge() {
+        const badge = $('notificationCount');
+        if (!badge) return;
+        const summary = collectTodayUrgentNotificationItems();
+        const count = summary.totalTaskCount;
+        badge.textContent = String(count);
+        badge.classList.toggle('has-urgent', count > 0);
+        badge.classList.toggle('is-zero', count === 0);
+      }
 
       function showNotifications() {
-        const next = clone(data);
-        next.notifications.forEach(n => n.read = true);
-        commit(next, true);
-        $('notificationCount').textContent = '0';
+        const summary = collectTodayUrgentNotificationItems();
+        updateUrgentNotificationBadge();
 
-        const logs = [...data.notifications].reverse();
+        const renderNotiRow = (item, kind) => {
+          const t = item.task;
+          const pillHtml = kind === 'fired'
+            ? (item.isSnoozing
+                ? `<span class="zen-ed-noti-pill is-snoozed">스누즈 ${item.snoozeRemainMin}분 후</span>`
+                : `<span class="zen-ed-noti-pill is-fired">${item.firedTimeStr ? esc(item.firedTimeStr) + ' 발동' : '발동됨'}</span>`)
+            : `<span class="zen-ed-noti-pill is-upcoming">${esc(item.scheduledClock)} 예정</span>`;
+
+          const remainText = item.diffMin > 0
+            ? (item.diffMin >= 60 ? `${Math.floor(item.diffMin / 60)}시간 ${item.diffMin % 60 ? (item.diffMin % 60) + '분' : ''} 후 시작` : `${item.diffMin}분 후 시작`)
+            : (item.diffMin === 0 ? '지금 시작' : `${Math.abs(item.diffMin)}분 경과`);
+
+          return `
+            <div class="zen-ed-noti-item" data-action="openDetailFromNotificationCenter" data-id="${esc(t.id)}">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                <span style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-weight:800; font-size:11.5px; padding:3px 8px; border-radius:7px; flex-shrink:0; font-feature-settings:'tnum';">${esc(t.time)}</span>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:13px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(t.title)}</div>
+                  <div style="font-size:11px; color:#64748b; margin-top:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span>${esc(item.offsetLabel)} 알림</span>
+                    <span>·</span>
+                    <span>${esc(remainText)}</span>
+                    ${t.location ? `<span>· ${esc(t.location)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              ${pillHtml}
+            </div>`;
+        };
+
+        const hasAny = summary.firedList.length > 0 || summary.upcomingList.length > 0;
         $('detail').innerHTML = `
-          <div class="modal-frame">
-            <div class="modal-head">
-              <h2>알림 센터</h2>
+          <div class="modal-frame" style="background:#ffffff;">
+            <div class="zen-ed-head">
+              <div class="zen-ed-title-group">
+                <span class="zen-ed-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                </span>
+                <div class="zen-ed-title-copy">
+                  <h2 class="zen-ed-title">시간 임박 알림 센터</h2>
+                  <span class="zen-ed-subtitle">오늘 시간 알림이 설정된 미완료 일정 (${summary.totalTaskCount}건)</span>
+                </div>
+              </div>
               <div style="display:flex; align-items:center; gap:6px;">
-                <button type="button" class="btn" data-action="openDailyBriefing" style="height:28px; font-size:11.5px; padding:0 10px; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; font-weight:700; border-radius:10px; display:inline-flex; align-items:center; gap:5px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg><span>오늘 일정 브리핑</span></button>
-                <button type="button" class="btn icon" data-action="closeDetail" aria-label="닫기">${icon('close')}</button>
+                <button type="button" class="zen-ed-btn-secondary" data-action="openDailyBriefing" style="height:29px; font-size:11.5px; padding:0 10px; color:#4f46e5; border-color:#c7d2fe; background:#eef2ff; display:inline-flex; align-items:center; gap:4px;">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg>
+                  <span>오늘 브리핑</span>
+                </button>
+                <button type="button" class="zen-ed-close" data-action="closeDetail" aria-label="닫기" title="닫기 (Esc)">${icon('close')}</button>
               </div>
             </div>
-            <div class="modal-body" style="padding: 18px 24px; gap: 10px;">
-              ${logs.length ? logs.map(n => {
-                const isOverdue = n.message && n.message.includes('(기한 지남)');
-                const cleanMsg = isOverdue ? n.message.replace(/\(기한 지남\)/g, '').trim() : n.message;
-                const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-                return `
-                  <div class="noti-card">
-                    <div class="noti-card-head">
-                      <div class="noti-card-title">${esc(n.title)}</div>
-                      <div class="noti-card-time">${timeStr}</div>
-                    </div>
-                    <div class="noti-card-msg">
-                      <span>${esc(cleanMsg)}</span>
-                      ${isOverdue ? '<span class="noti-badge-overdue">기한 지남</span>' : ''}
-                    </div>
+            <div class="modal-body" style="padding:14px 20px 18px; gap:10px; background:#ffffff;">
+              ${hasAny ? `
+                ${summary.firedList.length ? `
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div class="zen-ed-section-label">오늘 울린 시간 임박 알림 (${summary.firedList.length}건)</div>
+                    ${summary.firedList.map(item => renderNotiRow(item, 'fired')).join('')}
                   </div>
-                `;
-              }).join('') : `
-                <div class="empty-state" style="padding: 24px 0;">
-                  <div class="empty-icon-wrap" style="width:40px; height:40px; margin-bottom:8px;">
-                    <svg viewBox="0 0 24 24" style="width:20px; height:20px;"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                ` : ''}
+                ${summary.firedList.length && summary.upcomingList.length ? '<div class="zen-ed-hairline" aria-hidden="true"></div>' : ''}
+                ${summary.upcomingList.length ? `
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div class="zen-ed-section-label">오늘 예정된 시간 임박 알림 (${summary.upcomingList.length}건)</div>
+                    ${summary.upcomingList.map(item => renderNotiRow(item, 'upcoming')).join('')}
                   </div>
-                  <div class="empty-title" style="font-size:13px;">새로운 알림이 없습니다</div>
-                  <div class="empty-sub" style="font-size:11px; margin-bottom:0;">다가오는 일정 알림이 여기에 기록됩니다</div>
+                ` : ''}
+              ` : `
+                <div class="empty-state" style="padding: 32px 12px;">
+                  <div class="empty-icon-wrap" style="width:44px; height:44px; margin-bottom:10px; background:#eef2ff; color:#4f46e5;">
+                    <svg viewBox="0 0 24 24" style="width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2;"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                  </div>
+                  <div class="empty-title" style="font-size:13.5px; color:#0f172a;">오늘 시간 임박 알림 일정이 없습니다</div>
+                  <div class="empty-sub" style="font-size:11.5px; margin-bottom:0; color:#64748b;">일정 등록 시 2시간 전·1시간 전·기타 시간을 체크하면 여기에 표시됩니다</div>
                 </div>
               `}
             </div>
-            <div class="modal-foot">
-              ${logs.length ? `<button type="button" class="btn danger" data-action="clearNotifications" style="margin-right:auto; height:32px; font-size:12px; padding:0 14px; border:1px solid #fecdd3; border-radius:10px; color:#e11d48; background:#ffffff;">알림 기록 삭제</button>` : ''}
-              <button type="button" class="btn primary" data-action="closeDetail" style="height:32px; padding:0 22px; font-size:12.5px; font-weight:700; background:#4f46e5 !important; border:1px solid #4338ca !important; color:#ffffff !important; border-radius:10px !important; box-shadow:0 2px 6px rgba(79,70,229,0.28) !important; cursor:pointer;">닫기</button>
+            <div class="zen-ed-foot">
+              <div>
+                ${summary.firedList.length ? `<button type="button" class="zen-ed-btn-danger" data-action="clearNotifications">발동 기록 비우기</button>` : ''}
+              </div>
+              <button type="button" class="zen-ed-btn-primary" data-action="closeDetail">닫기</button>
             </div>
           </div>
         `;
@@ -17067,9 +17629,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.5.5">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.6.0">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.5.5">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.6.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -17091,10 +17653,10 @@ function getRandomAppQuote() {
       display: flex;
       flex-direction: column;
       background: #ffffff;
-      border-radius: 14px;
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(0,0,0,0.12);
-      box-shadow: 0 16px 36px rgba(0,0,0,0.22), 0 4px 12px rgba(0,0,0,0.08);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 24px 52px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06);
     }
     .briefing-drag-header { cursor: move !important; }
     .briefing-card, .briefing-card *, button.briefing-detail-btn { cursor: pointer !important; }
@@ -17379,14 +17941,19 @@ function getRandomAppQuote() {
         const quote = (typeof getRandomAppQuote === 'function') ? getRandomAppQuote() : { text: "꽃은 서두르는 법이 없다. 제 계절이 오면 기어이 피어난다.", author: "헤르만 헤세" };
 
         container.innerHTML = `
-          <div class="modal-frame" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box; background:#ffffff; border-radius:14px; overflow:hidden;">
-            <!-- [V2.1.2] 정돈된 상단 타이틀 바 -->
+          <div class="modal-frame" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box; background:#ffffff; border-radius:18px; overflow:hidden;">
+            <!-- [V1.6.0] 에디토리얼 상단 타이틀 바 -->
             <div class="briefing-drag-header" style="background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:14px 22px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; cursor:move; user-select:none;">
-              <div style="display:inline-flex; align-items:center; gap:6px;">
-                <span style="display:inline-block; width:3.5px; height:13px; border-radius:2px; background:#4f46e5;"></span>
-                <span style="font-size:13.5px; font-weight:800; color:#1e293b; letter-spacing:-0.01em;">오늘 일정 브리핑</span>
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <span style="width:30px; height:30px; border-radius:9px; background:#eef2ff; border:1px solid #c7d2fe; color:#4f46e5; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg>
+                </span>
+                <div style="display:flex; flex-direction:column; gap:1px;">
+                  <span style="font-size:14.5px; font-weight:700; color:#0f172a; letter-spacing:-0.015em; line-height:1.25;">오늘 일정 브리핑</span>
+                  <span style="font-size:11px; color:#64748b; line-height:1.2;">전체 일정표 당일 예정 브리핑</span>
+                </div>
               </div>
-              <button type="button" class="btn icon" data-action="closeDailyBriefingModal" style="color:#64748b; background:transparent; border:none; width:26px; height:26px; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;" aria-label="닫기">
+              <button type="button" class="btn icon" data-action="closeDailyBriefingModal" style="color:#64748b; background:transparent; border:none; width:28px; height:28px; padding:0; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer;" aria-label="닫기" title="닫기 (Esc)">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
@@ -17394,22 +17961,22 @@ function getRandomAppQuote() {
             <!-- 날짜·날씨·건수 요약 및 오늘의 명언 영역 -->
             <div class="briefing-drag-header" style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:14px 22px; flex-shrink:0; cursor:move; user-select:none;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                  <span style="font-size:15px; font-weight:800; color:#0f172a; line-height:1; letter-spacing:-0.02em; white-space:nowrap;">${dateStr}</span>
-                  <span id="briefingWeatherBadge" data-action="openWeatherKma" title="밀양시청 날씨 (오프라인 / 연결 대기 - 클릭 시 기상청 이동)" style="display:inline-flex; align-items:center; gap:3px; height:22px; box-sizing:border-box; font-size:11px; font-weight:600; color:#94a3b8; background:#f1f5f9; border:1px solid #cbd5e1; padding:0 6px; border-radius:11px; line-height:1; cursor:pointer; user-select:none; white-space:nowrap; flex-shrink:0; transition:all 0.15s ease;">
+                <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                  <span style="font-size:15.5px; font-weight:800; color:#0f172a; line-height:1; letter-spacing:-0.02em; white-space:nowrap;">${dateStr}</span>
+                  <span id="briefingWeatherBadge" data-action="openWeatherKma" title="밀양시청 날씨 (오프라인 / 연결 대기 - 클릭 시 기상청 이동)" style="display:inline-flex; align-items:center; gap:3px; height:22px; box-sizing:border-box; font-size:11px; font-weight:600; color:#94a3b8; background:#f1f5f9; border:1px solid #cbd5e1; padding:0 7px; border-radius:999px; line-height:1; cursor:pointer; user-select:none; white-space:nowrap; flex-shrink:0; transition:all 0.15s ease;">
                     <span id="briefingWeatherIcon" style="font-size:11px; line-height:1; display:inline-block; filter:grayscale(1); opacity:0.55;">☀️</span>
                     <span id="briefingWeatherText" style="line-height:1; font-size:11px; font-weight:600; color:#94a3b8; white-space:nowrap;">맑음</span>
                     <span id="briefingWeatherTemp" style="font-size:11px; color:#94a3b8; font-weight:600; line-height:1; white-space:nowrap;"></span>
                   </span>
                 </div>
 
-                <div style="display:inline-flex; align-items:center; gap:4px; padding:2.5px 8px; border-radius:999px; font-size:11.5px; font-weight:700; white-space:nowrap; flex-shrink:0; ${items.length > 0 ? 'background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;' : 'background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;'}">
+                <div style="display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; white-space:nowrap; flex-shrink:0; ${items.length > 0 ? 'background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;' : 'background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;'}">
                   <span style="white-space:nowrap;">오늘 일정</span>
                   <strong style="font-weight:800; white-space:nowrap;">${items.length}건</strong>
                 </div>
               </div>
               
-              <div class="briefing-quote-card" style="margin-top:10px; padding:8.5px 13px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; color:#334155; font-size:12px; line-height:1.5; word-break:keep-all;">
+              <div class="briefing-quote-card" style="margin-top:10px; padding:9px 13px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; color:#334155; font-size:12px; line-height:1.5; word-break:keep-all;">
                 <span style="font-weight:600; color:#1e293b;">“${esc(quote.text)}”</span>
                 ${quote.author ? `<span style="font-size:11px; color:#64748b; margin-left:6px; font-weight:500; white-space:nowrap;">— ${esc(quote.author)}</span>` : ''}
               </div>
@@ -17428,14 +17995,14 @@ function getRandomAppQuote() {
               ` : `
                 <!-- 1. 시간 지정 일정 -->
                 ${timeItems.length > 0 ? `
-                  <div style="font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; gap:6px; margin-bottom:2px;">
-                    <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#2563eb;"></span>
+                  <div style="font-size:11.5px; font-weight:700; color:#4f46e5; display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                    <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#4f46e5;"></span>
                     시간대별 예정 일정 (${timeItems.length}건)
                   </div>
                   <div style="display:flex; flex-direction:column; gap:6px;">
                     ${timeItems.map(t => `
-                      <div class="briefing-card" data-action="openDetailFromBriefing" data-id="${t.id}" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:9px; padding:8px 13px; min-height:44px; box-shadow:0 1px 2px rgba(15,23,42,0.03); cursor:pointer; display:flex; align-items:center; gap:11px; box-sizing:border-box;">
-                        <div style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; font-weight:800; font-size:12px; padding:3px 8px; border-radius:6px; flex-shrink:0; line-height:1.2; font-feature-settings:'tnum';">
+                      <div class="briefing-card" data-action="openDetailFromBriefing" data-id="${t.id}" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:9px 13px; min-height:46px; box-shadow:0 1px 2px rgba(15,23,42,0.03); cursor:pointer; display:flex; align-items:center; gap:11px; box-sizing:border-box;">
+                        <div style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-weight:800; font-size:12px; padding:3px 8px; border-radius:7px; flex-shrink:0; line-height:1.2; font-feature-settings:'tnum';">
                           ${esc(t.time)}
                         </div>
                         <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center;">
@@ -17456,14 +18023,14 @@ function getRandomAppQuote() {
 
                 <!-- 2. 종일 및 기타 일정 -->
                 ${allDayItems.length > 0 ? `
-                  <div style="font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; gap:6px; margin-top:4px; margin-bottom:2px;">
+                  <div style="font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:6px; margin-top:4px; margin-bottom:2px;">
                     <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#64748b;"></span>
                     종일 및 기타 업무 (${allDayItems.length}건)
                   </div>
                   <div style="display:flex; flex-direction:column; gap:6px;">
                     ${allDayItems.map(t => `
-                      <div class="briefing-card" data-action="openDetailFromBriefing" data-id="${t.id}" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:9px; padding:8px 13px; min-height:44px; box-shadow:0 1px 2px rgba(15,23,42,0.03); cursor:pointer; display:flex; align-items:center; gap:11px; box-sizing:border-box;">
-                        <div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; font-weight:700; font-size:11.5px; padding:3px 8px; border-radius:6px; flex-shrink:0; line-height:1.2;">
+                      <div class="briefing-card" data-action="openDetailFromBriefing" data-id="${t.id}" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:9px 13px; min-height:46px; box-shadow:0 1px 2px rgba(15,23,42,0.03); cursor:pointer; display:flex; align-items:center; gap:11px; box-sizing:border-box;">
+                        <div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; font-weight:700; font-size:11.5px; padding:3px 8px; border-radius:7px; flex-shrink:0; line-height:1.2;">
                           종일
                         </div>
                         <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center;">
@@ -17485,8 +18052,8 @@ function getRandomAppQuote() {
             </div>
 
             <!-- 하단 닫기 바 -->
-            <div class="modal-foot" style="padding:12px 22px; display:flex; justify-content:flex-end; background:#ffffff; border-top:1px solid #e2e8f0; flex-shrink:0; box-sizing:border-box;">
-              <button type="button" class="btn primary" data-action="closeDailyBriefingModal" style="height:34px; padding:0 22px; font-size:12.5px; font-weight:700; background:#4f46e5; border:1px solid #4338ca; color:#ffffff; border-radius:9px; box-shadow:0 2px 6px rgba(79,70,229,0.25); cursor:pointer;">확인 (닫기)</button>
+            <div class="modal-foot" style="padding:12px 22px; display:flex; justify-content:flex-end; background:#f8fafc; border-top:1px solid #e2e8f0; flex-shrink:0; box-sizing:border-box;">
+              <button type="button" class="btn primary" data-action="closeDailyBriefingModal" style="height:33px; padding:0 22px; font-size:12.5px; font-weight:700; background:#4f46e5; border:1px solid #4338ca; color:#ffffff; border-radius:9px; box-shadow:0 2px 6px rgba(79,70,229,0.22); cursor:pointer;">확인 (닫기)</button>
             </div>
           </div>
         `;
@@ -17535,60 +18102,92 @@ function getRandomAppQuote() {
         }
       }
 
-      function openUrgentAlertModal(task, minutesBefore) {
+      const urgentAlertQueue = [];
+      function showNextUrgentInBrowser() {
+        const modal = $('urgentAlertModal');
+        const container = $('urgentAlertContainer');
+        if (!modal || !container || modal.open || !urgentAlertQueue.length) return;
+        const item = urgentAlertQueue.shift();
+        container.innerHTML = item.html;
+        if (item.playSound) playChimeSound();
+        modal.showModal();
+        makeModalDraggable(modal, '.briefing-drag-header');
+      }
+
+      function openUrgentAlertModal(task, minutesBefore, playSound = true) {
         const modal = $('urgentAlertModal');
         const container = $('urgentAlertContainer');
         if (!modal || !container || !task) return;
 
         const nowDt = new Date();
         const nowTimeStr = String(nowDt.getHours()).padStart(2, '0') + ':' + String(nowDt.getMinutes()).padStart(2, '0');
-        const remainText = minutesBefore >= 60 && minutesBefore % 60 === 0
-          ? `${minutesBefore / 60}시간`
-          : `${minutesBefore}분`;
+        let displayMin = minutesBefore;
+        if (task.time && String(task.time).includes(':')) {
+          const tp = String(task.time).split(':');
+          const tH = parseInt(tp[0], 10);
+          const tM = parseInt(tp[1], 10);
+          if (!isNaN(tH) && !isNaN(tM)) {
+            const actualDiff = (tH * 60 + tM) - (nowDt.getHours() * 60 + nowDt.getMinutes());
+            if (actualDiff >= 0 && actualDiff <= minutesBefore) displayMin = actualDiff;
+          }
+        }
+        const remainText = displayMin <= 0
+          ? '곧 시작'
+          : (displayMin >= 60 && displayMin % 60 === 0
+              ? `${displayMin / 60}시간`
+              : (displayMin > 60 ? `${Math.floor(displayMin / 60)}시간 ${displayMin % 60}분` : `${displayMin}분`));
+        const headlineText = displayMin <= 0
+          ? `${esc(task.time || '지정 시간')} 일정 시작 시간입니다.`
+          : `${esc(task.time || '지정 시간')} 일정까지 ${remainText} 남았습니다.`;
         const memoHtml = (task.memo && task.memo.trim()) ? parseMemoMarkdown(task.memo) : '';
 
-        container.innerHTML = `
-          <div class="modal-frame" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box;">
-            <!-- 상단 앰버 골드 하이라이트 배너 -->
-            <div class="briefing-drag-header" style="background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-bottom:1px solid #fde68a; padding:18px 22px 16px; flex-shrink:0; cursor:move; user-select:none;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span style="display:inline-flex; align-items:center; gap:5px; background:#b45309; color:#ffffff; font-size:11.5px; font-weight:700; padding:2px 10px; border-radius:20px;">
-                  현재 시간 ${nowTimeStr}
-                </span>
-                <span style="font-size:12px; font-weight:700; color:#b45309;">${today()}</span>
+        const cardHtml = `
+          <div class="modal-frame" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box; background:#ffffff; border-radius:18px; overflow:hidden;">
+            <!-- [V1.6.0] 에디토리얼 앰버-슬레이트 상단 배너 -->
+            <div class="briefing-drag-header" style="background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-bottom:1px solid #fde68a; padding:16px 22px 15px; flex-shrink:0; cursor:move; user-select:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; gap:8px;">
+                <div style="display:inline-flex; align-items:center; gap:8px;">
+                  <span style="width:28px; height:28px; border-radius:8px; background:#fef3c7; border:1px solid #f59e0b; color:#b45309; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  </span>
+                  <span style="display:inline-flex; align-items:center; gap:5px; background:#b45309; color:#ffffff; font-size:11px; font-weight:700; padding:2.5px 9px; border-radius:999px;">
+                    현재 시간 ${nowTimeStr}
+                  </span>
+                </div>
+                <span style="font-size:11.5px; font-weight:700; color:#92400e;">${today()} · 시간 임박 안내</span>
               </div>
               <div style="display:flex; align-items:baseline; gap:8px;">
-                <span style="font-size:19px; font-weight:800; color:#92400e; font-feature-settings:'tnum'; letter-spacing:-0.01em;">${esc(task.time || '지정 시간')} 일정까지 ${remainText} 남았습니다.</span>
+                <span style="font-size:18.5px; font-weight:800; color:#78350f; font-feature-settings:'tnum'; letter-spacing:-0.015em; line-height:1.3;">${headlineText}</span>
               </div>
             </div>
 
             <!-- 일정 상세 정보 카드 -->
             <div class="modal-body" style="flex:1; min-height:0; overflow-y:auto; padding:18px 22px; display:flex; flex-direction:column; gap:12px; background:#ffffff; box-sizing:border-box;">
-              <div style="font-size:17px; font-weight:800; color:#0f172a; line-height:1.45; word-break:break-all;">
+              <div style="font-size:16.5px; font-weight:800; color:#0f172a; line-height:1.45; word-break:break-all;">
                 ${esc(task.title)}
               </div>
               ${task.location ? `
-                <div style="display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; font-size:12.5px; font-weight:600; color:#334155; align-self:flex-start;">
-                  <span>장소:</span> <span>${esc(task.location)}</span>
+                <div style="display:inline-flex; align-items:center; gap:5px; background:#f8fafc; border:1px solid #e2e8f0; padding:4px 10px; border-radius:7px; font-size:12px; font-weight:600; color:#334155; align-self:flex-start;">
+                  <span style="color:#64748b;">장소</span> <span>${esc(task.location)}</span>
                 </div>
               ` : ''}
               ${memoHtml ? `
-                <div class="alert-memo-box" style="background:#f8fafc; border:1px solid #e2e8f0; padding:10px 14px; font-size:13px; color:#0f172a; line-height:1.65; border-radius:8px; max-height:140px; overflow-y:auto; word-break:break-all; white-space:pre-wrap; tab-size:4;">${memoHtml}</div>
+                <div class="alert-memo-box" style="background:#f8fafc; border:1px solid #e2e8f0; padding:11px 14px; font-size:13px; color:#0f172a; line-height:1.65; border-radius:9px; max-height:140px; overflow-y:auto; word-break:break-all; white-space:pre-wrap; tab-size:4;">${memoHtml}</div>
               ` : ''}
             </div>
 
-            <!-- 하단 액션 버튼 (오늘 전체 브리핑 다시 보기 탑재!) -->
+            <!-- 하단 액션 버튼 -->
             <div class="modal-foot" style="padding:12px 22px; display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border-top:1px solid #e2e8f0; flex-shrink:0; box-sizing:border-box;">
               <div>
-                <button type="button" class="btn" data-action="openBriefingFromUrgent" style="height:32px; font-size:11.5px; padding:0 12px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; font-weight:700; display:inline-flex; align-items:center; gap:4px; border-radius:10px; cursor:pointer;">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg><span>오늘 일정 브리핑</span>
+                <button type="button" class="btn" data-action="openBriefingFromUrgent" style="height:32px; font-size:11.5px; padding:0 12px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; font-weight:700; display:inline-flex; align-items:center; gap:5px; border-radius:9px; cursor:pointer;">
+                  <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg><span>오늘 일정 브리핑</span>
                 </button>
               </div>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn" data-action="snoozeUrgentAlert" data-id="${task.id}" data-min="${minutesBefore}" style="height:32px; font-size:12px; padding:0 12px; font-weight:600; background:#ffffff; border:1px solid #cbd5e1; color:#334155; border-radius:10px; cursor:pointer;">
+                <button type="button" class="btn" data-action="snoozeUrgentAlert" data-id="${task.id}" data-min="${minutesBefore}" style="height:32px; font-size:12px; padding:0 12px; font-weight:600; background:#ffffff; border:1px solid #cbd5e1; color:#334155; border-radius:9px; cursor:pointer;">
                   10분 뒤 알림
                 </button>
-                <button type="button" class="btn primary" data-action="closeUrgentAlertModal" style="height:32px; font-size:12.5px; padding:0 18px; font-weight:700; background:#4f46e5; border:1px solid #4338ca; color:#ffffff; border-radius:10px; box-shadow:0 2px 6px rgba(79,70,229,0.28); cursor:pointer;">
+                <button type="button" class="btn primary" data-action="closeUrgentAlertModal" style="height:32px; font-size:12.5px; padding:0 18px; font-weight:700; background:#4f46e5; border:1px solid #4338ca; color:#ffffff; border-radius:9px; box-shadow:0 2px 6px rgba(79,70,229,0.22); cursor:pointer;">
                   확인
                 </button>
               </div>
@@ -17596,22 +18195,22 @@ function getRandomAppQuote() {
           </div>
         `;
 
-        playChimeSound();
-
-        // [V1.10.0] 데스크톱 환경에서는 1번 모니터 정중앙 독립 최상단 팝업 창으로 분리 호출
+        // [V1.6.0] 데스크톱: 일정·설정분별 고유 키로 각각 독립 Topmost 창 표출 / 웹·모바일: 큐 기반 순차 표출(덮어쓰기 방지)
         if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
-          const fullHtml = buildIndependentAlertHtml(`일정 시작 ${remainText} 전 안내`, container.innerHTML, [task]);
+          if (playSound) playChimeSound();
+          const winTitle = displayMin <= 0 ? '일정 시작 시간 안내' : `일정 시작 ${remainText} 전 안내`;
+          const fullHtml = buildIndependentAlertHtml(winTitle, cardHtml, [task]);
           window.chrome.webview.postMessage(JSON.stringify({
             type: 'openIndependentAlert',
             alertType: 'urgent_' + safeWindowKey(task.id) + '_' + minutesBefore,
-            title: `일정 시작 ${remainText} 전 안내`,
+            title: winTitle,
             html: fullHtml,
             width: 520,
             height: 460
           }));
         } else {
-          if (!modal.open) modal.showModal();
-          makeModalDraggable(modal, '.briefing-drag-header');
+          urgentAlertQueue.push({ html: cardHtml, playSound: !!playSound });
+          showNextUrgentInBrowser();
         }
       }
 
@@ -17843,40 +18442,45 @@ function getRandomAppQuote() {
         const headLabel = daysBefore === 0 ? '당일 알림' : `${daysBefore}일 전 알림`;
 
         const html = `
-          <div class="modal-frame" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box;">
-            <!-- 상단 블루 소프트 배너 -->
-            <div class="briefing-drag-header" style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-bottom:1px solid #bfdbfe; padding:18px 22px 16px; flex-shrink:0; cursor:move; user-select:none;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span style="display:inline-flex; align-items:center; gap:5px; background:#1d4ed8; color:#ffffff; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:20px; white-space:nowrap;">
-                  일정 ${headLabel}
-                </span>
-                <span style="font-size:12px; font-weight:700; color:#1d4ed8;">${today()}</span>
+          <div class="modal-frame" style="width:100%; height:100%; display:flex; flex-direction:column; box-sizing:border-box; background:#ffffff; border-radius:18px; overflow:hidden;">
+            <!-- [V1.6.0] 에디토리얼 인디고-블루 상단 배너 -->
+            <div class="briefing-drag-header" style="background:linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%); border-bottom:1px solid #c7d2fe; padding:16px 22px 15px; flex-shrink:0; cursor:move; user-select:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="display:inline-flex; align-items:center; gap:8px;">
+                  <span style="width:28px; height:28px; border-radius:8px; background:#e0e7ff; border:1px solid #a5b4fc; color:#4338ca; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  </span>
+                  <span style="display:inline-flex; align-items:center; gap:5px; background:#4f46e5; color:#ffffff; font-size:11px; font-weight:700; padding:2.5px 9px; border-radius:999px; white-space:nowrap;">
+                    일정 ${headLabel}
+                  </span>
+                </div>
+                <span style="font-size:12px; font-weight:700; color:#4338ca;">${today()}</span>
               </div>
               <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
-                <span style="font-size:26px; font-weight:800; color:#1e3a8a; font-feature-settings:'tnum';">${ddayLabel}</span>
-                <span style="font-size:13px; font-weight:700; color:#1d4ed8;">마감 ${dueLabel}${task.time ? ' ' + esc(task.time) : ''}</span>
+                <span style="font-size:25px; font-weight:800; color:#1e1b4b; font-feature-settings:'tnum'; letter-spacing:-0.02em;">${ddayLabel}</span>
+                <span style="font-size:13px; font-weight:700; color:#4338ca;">마감 ${dueLabel}${task.time ? ' ' + esc(task.time) : ''}</span>
               </div>
             </div>
 
             <!-- 일정 정보 -->
             <div class="modal-body" style="flex:1; min-height:0; overflow-y:auto; padding:18px 22px; display:flex; flex-direction:column; gap:12px; background:#ffffff; box-sizing:border-box;">
-              <div style="font-size:17px; font-weight:800; color:#0f172a; line-height:1.45; word-break:break-all;">
+              <div style="font-size:16.5px; font-weight:800; color:#0f172a; line-height:1.45; word-break:break-all;">
                 ${esc(task.title)}
               </div>
               ${task.location ? `
-                <div style="display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; font-size:12.5px; font-weight:600; color:#334155; align-self:flex-start;">
-                  <span>장소:</span> <span>${esc(task.location)}</span>
+                <div style="display:inline-flex; align-items:center; gap:5px; background:#f8fafc; border:1px solid #e2e8f0; padding:4px 10px; border-radius:7px; font-size:12px; font-weight:600; color:#334155; align-self:flex-start;">
+                  <span style="color:#64748b;">장소</span> <span>${esc(task.location)}</span>
                 </div>
               ` : ''}
               ${(task.memo && task.memo.trim()) ? `
-                <div class="alert-memo-box" style="background:#f8fafc; border:1px solid #e2e8f0; padding:10px 14px; font-size:13px; color:#0f172a; line-height:1.65; border-radius:8px; max-height:140px; overflow-y:auto; word-break:break-all; white-space:pre-wrap; tab-size:4;">${parseMemoMarkdown(task.memo)}</div>
+                <div class="alert-memo-box" style="background:#f8fafc; border:1px solid #e2e8f0; padding:11px 14px; font-size:13px; color:#0f172a; line-height:1.65; border-radius:9px; max-height:140px; overflow-y:auto; word-break:break-all; white-space:pre-wrap; tab-size:4;">${parseMemoMarkdown(task.memo)}</div>
               ` : ''}
             </div>
 
             <!-- 하단 버튼 -->
             <div class="modal-foot" style="padding:12px 22px; display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border-top:1px solid #e2e8f0; flex-shrink:0; box-sizing:border-box;">
-              <button type="button" class="btn" data-action="openDetailFromBriefing" data-id="${task.id}" style="height:32px; font-size:12px; padding:0 14px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:10px; cursor:pointer;">상세보기</button>
-              <button type="button" class="btn primary" data-action="closeReminderAlertModal" style="height:32px; font-size:12.5px; padding:0 22px; font-weight:700; background:#4f46e5; border:1px solid #4338ca; color:#ffffff; border-radius:10px; box-shadow:0 2px 6px rgba(79,70,229,0.28); cursor:pointer;">확인</button>
+              <button type="button" class="btn" data-action="openDetailFromBriefing" data-id="${task.id}" style="height:32px; font-size:12px; padding:0 14px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:600; border-radius:9px; cursor:pointer;">상세보기</button>
+              <button type="button" class="btn primary" data-action="closeReminderAlertModal" style="height:32px; font-size:12.5px; padding:0 22px; font-weight:700; background:#4f46e5; border:1px solid #4338ca; color:#ffffff; border-radius:9px; box-shadow:0 2px 6px rgba(79,70,229,0.22); cursor:pointer;">확인</button>
             </div>
           </div>
         `;
@@ -17933,8 +18537,18 @@ function getRandomAppQuote() {
 
         (allTasks || []).forEach(evaluate);
 
-        // 아직 개별 일정으로 생성되지 않은 반복 일정(앞으로 14일 이내 도래분)도 동일하게 판정
-        const lookAheadEnd = addDays(todayStr, 14);
+        // [V1.6.0] 아직 개별 일정으로 생성되지 않은 반복 일정 탐색 기간 넉넉히 확장 (기본 365일, 최대 설정 일수에 맞춰 동적 확장)
+        let maxRemDay = 0;
+        (allRecurrings || []).forEach(r => {
+          if (r && Array.isArray(r.reminders)) {
+            r.reminders.forEach(raw => {
+              const n = Number(raw);
+              if (!isNaN(n) && n > maxRemDay) maxRemDay = n;
+            });
+          }
+        });
+        const lookAheadDays = Math.max(365, Math.ceil(maxRemDay * 1.6) + 14);
+        const lookAheadEnd = addDays(todayStr, lookAheadDays);
         (allRecurrings || []).forEach(r => {
           if (!r || !isWork(r)) return;
           const dates = getDatesForRule(r, todayStr, lookAheadEnd);
@@ -17959,7 +18573,47 @@ function getRandomAppQuote() {
         return out;
       }
 
-      const triggeredAlertsInSession = new Set();
+      const URGENT_FIRED_STORAGE_KEY = 'dday_urgent_fired_v1';
+      function loadUrgentFiredMap() {
+        const todayStr = today();
+        try {
+          const raw = localStorage.getItem(URGENT_FIRED_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              const clean = {};
+              let changed = false;
+              Object.keys(parsed).forEach(k => {
+                if (parsed[k] && parsed[k].date === todayStr) clean[k] = parsed[k];
+                else changed = true;
+              });
+              if (changed) localStorage.setItem(URGENT_FIRED_STORAGE_KEY, JSON.stringify(clean));
+              return clean;
+            }
+          }
+        } catch (e) {}
+        return {};
+      }
+      function saveUrgentFiredMap(map) {
+        try { localStorage.setItem(URGENT_FIRED_STORAGE_KEY, JSON.stringify(map || {})); } catch (e) {}
+      }
+      function markUrgentFired(key, task, minutesBefore, isSnooze = false) {
+        const map = loadUrgentFiredMap();
+        const now = new Date();
+        map[key] = {
+          date: today(),
+          taskId: String(task.id),
+          title: task.title || '',
+          time: task.time || '',
+          location: task.location || '',
+          minutesBefore: minutesBefore,
+          firedAt: now.toISOString(),
+          firedTimeStr: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+          isSnooze: !!isSnooze
+        };
+        saveUrgentFiredMap(map);
+      }
+
       const SNOOZED_STORAGE_KEY = 'dday_snoozed_alerts_v1';
       const snoozedAlerts = (() => {
         try {
@@ -18078,23 +18732,19 @@ function getRandomAppQuote() {
         // 당일 전체 미완료 일정 (단일·기간·반복 일정 통합)
         const todayActiveItems = getTodayScheduleItems().filter(t => isWork(t));
 
-        // [1] [V1.0.6] 업무 시간대 정기 일일브리핑 재표출 (하루 4회: 11:00, 13:00, 15:00, 17:00)
-        // 컴퓨터 켜자마자 최초 1회 브리핑 이후, 당일 미완료 일정이 남아 있는 경우에만 4개 주요 시각에 재안내
+        // [1] [V1.6.0] 오후 13시 이후 무조건 1회 오늘 일정 브리핑 표출 (00~05분 제한 및 일정 유무 조건 제거)
         let didOpenBriefingNow = false;
-        const briefingTargetHours = [11, 13, 15, 17];
-        if (currentMinutes >= 0 && currentMinutes <= 5 && briefingTargetHours.includes(currentHours)) {
-          const scheduledBriefingKey = `scheduledBriefingDone_${todayStr}_${currentHours}`;
-          if (localStorage.getItem(scheduledBriefingKey) !== 'true') {
-            localStorage.setItem(scheduledBriefingKey, 'true');
-            if (todayActiveItems.length > 0) {
-              openDailyBriefingModal(true);
-              didOpenBriefingNow = true;
-            }
+        if (currentHours >= 13) {
+          const scheduledBriefing13Key = `scheduledBriefing13Done_${todayStr}`;
+          if (localStorage.getItem(scheduledBriefing13Key) !== 'true') {
+            localStorage.setItem(scheduledBriefing13Key, 'true');
+            openDailyBriefingModal(true);
+            didOpenBriefingNow = true;
           }
         }
 
-        // [2] [V1.5.3] D-Day 3일 예고 + 일정별 며칠 전 알림 팝업: 오직 오전 10시 / 오후 2시(14시)에만 표출
-        // (오전 10시: 10~11시대 당일 1회, 오후 2시: 14~15시대 당일 1회, 직전 20분 내 표출했으면 중복 표출 생략)
+        // [2] [V1.6.0] 개별 일정별 당일·며칠 전 알림: 체크된 미완료 일정만 오전 10~11시대 / 오후 2~3시대(14~15시) 순차 표출
+        // (D-Day 사전 예고 묶음 팝업은 사용자 요청으로 주석 처리하여 일시 중지)
         const is10amNotice = (currentHours >= 10 && currentHours < 12 && localStorage.getItem('dday10amAlertDone_' + todayStr) !== 'true');
         const is2pmNotice = (currentHours >= 14 && currentHours < 16 && localStorage.getItem('dday2pmAlertDone_' + todayStr) !== 'true');
 
@@ -18107,25 +18757,30 @@ function getRandomAppQuote() {
 
           if (!recentlyShown) {
             const reminderAlerts = collectReminderAlerts(todayStr, allTasks, allRecurrings);
+            /* [V1.6.0] D-Day 사전 예고 묶음 팝업 일시 중지 (주석 처리)
             const reminderKeys = new Set(reminderAlerts.map(a => a.key));
-            // D-Day 묶음 팝업은 D-3 이내만, 개별 며칠 전 알림이 뜨는 일정은 중복 표출하지 않음
             const ddayAlerts = collectUpcomingDdayAlerts(todayStr, allTasks, allRecurrings)
               .filter(a => a.daysLeft >= 1 && a.daysLeft <= 3 && !reminderKeys.has(noticeKeyOf(a.task)));
+            */
 
-            if (ddayAlerts.length > 0 || reminderAlerts.length > 0) {
+            if (reminderAlerts.length > 0) {
               localStorage.setItem('noticeBatchLastAt', String(Date.now()));
               let delay = didOpenBriefingNow ? 550 : 0;
+              /* [V1.6.0] D-Day 사전 예고 묶음 팝업 일시 중지 (주석 처리)
               if (ddayAlerts.length > 0) {
                 setTimeout(() => openDdayAlertModal(ddayAlerts), delay);
                 delay += 550;
               }
+              */
               reminderAlerts.forEach((a, i) => {
-                setTimeout(() => openReminderAlertModal(a.task, a.daysLeft, i === 0 && ddayAlerts.length === 0), delay + i * 350);
+                setTimeout(() => openReminderAlertModal(a.task, a.daysLeft, i === 0), delay + i * 350);
               });
             }
           }
         }
-        // [3] [V1.0.6] 당일 일정 중 지정 시간 임박 알림 (사용자가 체크하거나 기록한 시간만 엄격 적용)
+        // [3] [V1.6.0] 당일 일정 중 지정 시간 임박 알림 (6시간 상한 해제, 1분 누락 방지 범위 판정, 동시 다건 각각 표출)
+        const firedMap = loadUrgentFiredMap();
+        const urgentQueueToFire = [];
         const todayTimedTasks = todayActiveItems.filter(t => !!t.time);
         todayTimedTasks.forEach(t => {
           const timeParts = t.time.split(':');
@@ -18137,32 +18792,42 @@ function getRandomAppQuote() {
           const targetTimeMinutes = tH * 60 + tM;
           const diffMin = targetTimeMinutes - currentTimeMinutes;
 
-          if (diffMin < -20 || diffMin > 360) return;
+          if (diffMin < -20) return;
 
-          // 사용자가 등록/수정 시 체크하거나 기록한 알림 시간(분 단위 배열)만 엄격 적용
-          // (체크를 모두 해제하여 빈 배열인 경우 임박 알림 0건)
           const hourRems = Array.isArray(t.hourReminders) ? t.hourReminders : [];
           if (!hourRems || hourRems.length === 0) return;
 
           hourRems.forEach(m => {
-            const key = `urgent_${t.id}_${m}_${todayStr}`;
+            const remMin = Number(m);
+            if (isNaN(remMin) || remMin <= 0) return;
+            const key = `urgent_${t.id}_${remMin}_${todayStr}`;
             const snoozeUntil = snoozedAlerts[key] || 0;
-            if (Date.now() < snoozeUntil) return;
-            window.__snoozeFired = window.__snoozeFired || {};
-            if (snoozeUntil > 0 && diffMin >= -20 && window.__snoozeFired[key] !== snoozeUntil) {
-              window.__snoozeFired[key] = snoozeUntil;
-              delete snoozedAlerts[key];
-              saveSnoozedAlerts();
-              openUrgentAlertModal(t, m);
+            if (snoozeUntil > 0) {
+              if (Date.now() < snoozeUntil) return;
+              if (diffMin >= -20) {
+                delete snoozedAlerts[key];
+                saveSnoozedAlerts();
+                markUrgentFired(key, t, remMin, true);
+                firedMap[key] = true;
+                urgentQueueToFire.push({ task: t, minutesBefore: remMin });
+              }
               return;
             }
 
-            if (diffMin === m && !triggeredAlertsInSession.has(key)) {
-              triggeredAlertsInSession.add(key);
-              openUrgentAlertModal(t, m);
+            if (diffMin <= remMin && diffMin >= 0 && !firedMap[key]) {
+              markUrgentFired(key, t, remMin, false);
+              firedMap[key] = true;
+              urgentQueueToFire.push({ task: t, minutesBefore: remMin });
             }
           });
         });
+
+        if (urgentQueueToFire.length > 0) {
+          urgentQueueToFire.forEach((item, idx) => {
+            setTimeout(() => openUrgentAlertModal(item.task, item.minutesBefore, idx === 0), idx * 260);
+          });
+        }
+        if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
 
         // [4] [V1.0.13] 인사랑 초과근무 팝업 (ON/OFF 및 사용자 지정 분 범위 지원)
         if (alertPrefs.overtimeEnabled) {
@@ -18230,7 +18895,7 @@ function getRandomAppQuote() {
         } catch (e) {}
         return {
           backupType: 'my_todo_full_v1',
-          version: window.APP_VERSION || 'v1.5.5',
+          version: window.APP_VERSION || 'v1.6.0',
           exportedAt: latestUpdatedAt,
           activeStoreId,
           storeList,
@@ -18259,6 +18924,9 @@ function getRandomAppQuote() {
 
       async function runSilentAutoBackup(force = false) {
         try {
+          if (!force && typeof getAutoBackupEnabled === 'function' && !getAutoBackupEnabled()) {
+            return { ok: false, skipped: true, reason: 'disabled' };
+          }
           const isDesktop = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
           if (!isDesktop && isMobileBrowserEnv()) {
             return { ok: false, skipped: true, reason: 'mobile' };
@@ -18318,23 +18986,32 @@ function getRandomAppQuote() {
             }
 
             autoBackupDirty = false;
+            window._autoBackupLastError = false;
             storageSet('todoCalendar.autoBackupLastHash', hash, { skipBackupDirty: true });
             storageSet('todoCalendar.autoBackupLastAt', iso(), { skipBackupDirty: true });
+            if (typeof refreshBackupStatusDot === 'function') refreshBackupStatusDot();
             return { ok: true, skipped: false, mode: 'browser', fileName, hash };
           }
+          window._autoBackupLastError = true;
+          if (typeof refreshBackupStatusDot === 'function') refreshBackupStatusDot();
           return { ok: false, skipped: true, reason: 'unsupported' };
         } catch (err) {
           console.warn('Silent auto-backup error:', err);
+          window._autoBackupLastError = true;
+          if (typeof refreshBackupStatusDot === 'function') refreshBackupStatusDot();
           return { ok: false, error: err };
         }
       }
 
       let autoBackupTimerId = null;
+      let autoBackupStartupTimerId = null;
       function startSilentAutoBackupScheduler() {
-        if (autoBackupTimerId) clearInterval(autoBackupTimerId);
+        if (autoBackupTimerId) { clearInterval(autoBackupTimerId); autoBackupTimerId = null; }
+        if (autoBackupStartupTimerId) { clearTimeout(autoBackupStartupTimerId); autoBackupStartupTimerId = null; }
+        if (typeof getAutoBackupEnabled === 'function' && !getAutoBackupEnabled()) return;
         const isDesktop = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
         if (!isDesktop && isMobileBrowserEnv()) return;
-        setTimeout(() => {
+        autoBackupStartupTimerId = setTimeout(() => {
           if (autoBackupDirty || !storageGet('todoCalendar.autoBackupLastHash')) {
             runSilentAutoBackup(false);
           }
@@ -18743,14 +19420,25 @@ function getRandomAppQuote() {
         else if (a === 'notifications') {
           showNotifications();
         }
+        else if (a === 'openDetailFromNotificationCenter') {
+          const taskId = b.dataset.id;
+          if ($('detail') && $('detail').open) {
+            $('detail').close();
+            safeHistoryBack('detail');
+          }
+          if (taskId) openDetailReport(taskId);
+        }
         else if (a === 'clearNotifications') {
-          if (await appConfirm({ title: '알림 기록 삭제', message: '알림 기록을 모두 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소', isDanger: true })) {
-            const next = clone(data);
-            next.notifications = [];
-            if (commit(next)) {
-              showNotifications();
-              toast('알림 기록이 삭제되었습니다.');
-            }
+          if (await appConfirm({ title: '발동 기록 비우기', message: '오늘 발동된 시간 임박 알림 기록을 비우시겠습니까?\n(예정된 시간 임박 알림 목록은 유지됩니다.)', confirmText: '비우기', cancelText: '취소', isDanger: true })) {
+            saveUrgentFiredMap({});
+            const todayStr = today();
+            Object.keys(snoozedAlerts).forEach(k => {
+              if (k.startsWith('urgent_') && k.endsWith('_' + todayStr)) delete snoozedAlerts[k];
+            });
+            saveSnoozedAlerts();
+            updateUrgentNotificationBadge();
+            showNotifications();
+            toast('오늘 시간 임박 알림 발동 기록을 비웠습니다.');
           }
         }
         else if (a === 'quickConnect') {
@@ -19079,6 +19767,7 @@ function getRandomAppQuote() {
             const key = `urgent_${taskId}_${minutes}_${today()}`;
             snoozedAlerts[key] = Date.now() + 10 * 60 * 1000;
             saveSnoozedAlerts();
+            if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
             toast('10분 뒤에 다시 알려드립니다.');
           }
           if ($('urgentAlertModal') && $('urgentAlertModal').open) $('urgentAlertModal').close();
@@ -19588,10 +20277,14 @@ function getRandomAppQuote() {
         getData: () => clone(data),
         scanNotifications,
         diagnostics() {
+          const urgentSum = typeof collectTodayUrgentNotificationItems === 'function'
+            ? collectTodayUrgentNotificationItems()
+            : { totalTaskCount: 0 };
           return {
             tasks: data.tasks.length,
             recurrings: (data.recurrings || []).length,
-            notifications: data.notifications.length,
+            urgentNotificationCount: urgentSum.totalTaskCount,
+            autoBackupEnabled: getAutoBackupEnabled(),
             storageBlocked,
             backupNudgeDue: isBackupNudgeDue(),
             lastBackup: readLastBackup() || null
@@ -19789,6 +20482,7 @@ function getRandomAppQuote() {
                   const key = 'urgent_' + taskId + '_' + minutes + '_' + today();
                   snoozedAlerts[key] = Date.now() + 10 * 60 * 1000;
                   saveSnoozedAlerts();
+                  if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
                   toast('10분 뒤에 다시 알려드립니다.');
                 }
               } else if (data.type === 'openBriefingFromUrgent' || data.type === 'triggerBriefing') {
@@ -19823,9 +20517,13 @@ function getRandomAppQuote() {
               } else if (data.type === 'autoBackupResult') {
                 if (data.ok) {
                   autoBackupDirty = false;
+                  window._autoBackupLastError = false;
                   if (data.hash) storageSet('todoCalendar.autoBackupLastHash', data.hash, { skipBackupDirty: true });
                   storageSet('todoCalendar.autoBackupLastAt', iso(), { skipBackupDirty: true });
+                } else {
+                  window._autoBackupLastError = true;
                 }
+                if (typeof refreshBackupStatusDot === 'function') refreshBackupStatusDot();
               } else if (data.type === 'openDetailFromBriefing') {
                 if (data.id) {
                   openDetailReport(data.id);
@@ -20040,6 +20738,7 @@ function getRandomAppQuote() {
         $('storeModal')?.addEventListener('cancel', () => { safeHistoryBack('storeModal'); });
         $('dailyBriefingModal')?.addEventListener('cancel', () => {});
         $('urgentAlertModal')?.addEventListener('cancel', () => {});
+        $('urgentAlertModal')?.addEventListener('close', () => { setTimeout(showNextUrgentInBrowser, 150); });
         $('overtimeAlertModal')?.addEventListener('cancel', () => {});
         $('ddayAlertModal')?.addEventListener('cancel', () => {});
         $('reminderAlertModal')?.addEventListener('cancel', () => {});
@@ -20364,12 +21063,15 @@ function getRandomAppQuote() {
         setView('calendar');
         initDesktopWidgetControls();
 
-        // [V1.0.6] 스마트 알림 스케줄러: 컴퓨터 부팅/앱 기동 시 즉시 브리핑 & 1분 주기 알림 검사
+        // [V1.6.0] 스마트 알림 스케줄러: 기동 시 1회 브리핑(13시 이후 기동 시 13시 회차 중복 방지) & 30초 주기 검사
         setTimeout(() => {
           const alertPrefs = typeof getAlertPreferences === 'function' ? getAlertPreferences() : { allDisabled: false };
           if (!alertPrefs.allDisabled) {
             if (sessionStorage.getItem('startupBriefingShown_session') !== 'true') {
               sessionStorage.setItem('startupBriefingShown_session', 'true');
+              if (new Date().getHours() >= 13) {
+                localStorage.setItem('scheduledBriefing13Done_' + today(), 'true');
+              }
               openDailyBriefingModal(true);
             } else {
               openDailyBriefingModal(false);
