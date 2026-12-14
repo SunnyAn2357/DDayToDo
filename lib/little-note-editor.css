@@ -46,26 +46,32 @@
 [data-theme="dark"] #zen-list-toolbar-menu,
 [data-theme="dark"] dialog#markdownHelpModal,
 [data-theme="dark"] dialog#videoInsertModal {
-    --bg: #1e222b;
-    --surface: #252a35;
-    --surface-hover: #2f3644;
-    --text: #f1f5f9;
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --border: #3a4254;
-    --accent: #78a9ff;
-    --accent-contrast: #0f172a;
-    --danger: #f87171;
-    --toast-bg: rgba(15, 23, 42, 0.95);
-    --toast-text: #f8fafc;
-    --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    --bg: #101318;
+    --surface: #171b22;
+    --surface-hover: #202631;
+    --text: #e6ebf2;
+    --text-main: #e6ebf2;
+    --text-muted: #94a0b2;
+    --border: rgba(255, 255, 255, 0.12);
+    --accent: #818cf8;
+    --accent-contrast: #090b0f;
+    --danger: #fb7185;
+    --toast-bg: rgba(9, 11, 15, 0.96);
+    --toast-text: #e6ebf2;
+    --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
 }
 
 [data-theme="dark"] dialog#markdownHelpModal,
 [data-theme="dark"] dialog#videoInsertModal {
-    background: #1e222b !important;
-    color: #f1f5f9 !important;
-    border-color: #3a4254 !important;
+    background: #101318 !important;
+    color: #e6ebf2 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+[data-theme="dark"] dialog#markdownHelpModal::backdrop,
+[data-theme="dark"] dialog#videoInsertModal::backdrop {
+    background: rgba(2, 4, 8, 0.68);
+    backdrop-filter: blur(6px);
 }
 
 /* ============================================================================
@@ -198,6 +204,26 @@
     color: #1e293b !important;
     border-radius: 3px;
     padding: 0 2px;
+}
+
+/* [V1.7.0] 화이트 모드에서 저장된 검정/어두운 인라인 글자색의 다크 배경 가독성 안전망 (형광펜 배경 제외) */
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="color: rgb(15, 23, 42)"]:not([style*="background"]),
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="color: rgb(0, 0, 0)"]:not([style*="background"]),
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="color: rgb(30, 41, 59)"]:not([style*="background"]),
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="color: rgb(51, 65, 85)"]:not([style*="background"]),
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="#0f172a"]:not([style*="background"]),
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="#000000"]:not([style*="background"]),
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="#1e293b"]:not([style*="background"]),
+[data-theme="dark"] .ql-editor :is(span, p, strong, em, li)[style*="#334155"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="color: rgb(15, 23, 42)"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="color: rgb(0, 0, 0)"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="color: rgb(30, 41, 59)"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="color: rgb(51, 65, 85)"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="#0f172a"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="#000000"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="#1e293b"]:not([style*="background"]),
+[data-theme="dark"] .little-note-view :is(span, p, strong, em, li)[style*="#334155"]:not([style*="background"]) {
+    color: #e6ebf2 !important;
 }
 
 .little-note-scope .ql-toolbar.ql-snow button.ql-strike-line:hover::before,
@@ -460,10 +486,10 @@
 
 .little-note-scope .ql-snow .ql-tooltip a.ql-action::before {
     background-color: var(--accent) !important;
-    color: #fff !important;
+    color: var(--accent-contrast, #fff) !important;
     padding: 5px 10px !important;
     border-radius: 6px !important;
-    font-weight: 500 !important;
+    font-weight: 600 !important;
 }
 
 .little-note-scope .ql-snow .ql-tooltip a.ql-remove::before {
@@ -1086,37 +1112,37 @@
 
 /* 다크 테마 코드 블록 전용 스타일 ([data-theme="dark"]) */
 [data-theme="dark"] .ql-editor .ql-code-block-container {
-    background-color: #161920 !important;
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24) !important;
+    background-color: #090b0f !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
 }
 
 [data-theme="dark"] .ql-editor .ql-code-block-container::before {
-    background: #1e222b !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: #141820 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
 }
 
 [data-theme="dark"] .ql-editor .ql-code-block-container select.ql-ui {
-    background-color: rgba(255, 255, 255, 0.06) !important;
-    color: #cbd5e1 !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background-color: #171b22 !important;
+    color: #e6ebf2 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
     color-scheme: dark !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239da5b4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a0b2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
 }
 
 [data-theme="dark"] .ql-editor .ql-code-block-container select.ql-ui:hover {
-    background-color: rgba(255, 255, 255, 0.12) !important;
+    background-color: #202631 !important;
     color: #ffffff !important;
     border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 [data-theme="dark"] .ql-editor .ql-code-block-container select.ql-ui:focus {
-    box-shadow: 0 0 0 2px rgba(97, 175, 239, 0.32) !important;
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.35) !important;
 }
 
 [data-theme="dark"] .ql-editor .ql-code-block-container select.ql-ui option {
-    background-color: #1e222a !important;
-    color: #e3e3e3 !important;
+    background-color: #171b22 !important;
+    color: #e6ebf2 !important;
 }
 
 [data-theme="dark"] .ql-editor .ql-code-block-container::after {
@@ -1196,9 +1222,9 @@
 }
 
 [data-theme="dark"] #zen-code-lang-popover {
-    background: #1e222b;
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    background: #101318;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
 }
 
 .zen-clp-search-wrap {
@@ -1212,8 +1238,8 @@
 }
 
 [data-theme="dark"] .zen-clp-search-wrap {
-    background: #171a21;
-    border-bottom-color: rgba(255, 255, 255, 0.08);
+    background: #141820;
+    border-bottom-color: rgba(255, 255, 255, 0.09);
 }
 
 .zen-clp-search-icon {
@@ -1314,8 +1340,8 @@
 }
 
 [data-theme="dark"] .zen-clp-item.is-selected {
-    background: rgba(120, 169, 255, 0.15);
-    color: #93c5fd;
+    background: rgba(129, 140, 248, 0.18);
+    color: #a5b4fc;
 }
 
 .zen-clp-check {
@@ -1566,9 +1592,9 @@
 }
 
 [data-theme="dark"] .zen-resize-handle::after {
-    background: #1e1e20;
+    background: #101318;
     border-color: var(--accent);
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
 }
 
 .zen-resize-handle:hover::after,
@@ -1628,9 +1654,9 @@
 }
 
 [data-theme="dark"] .zen-img-toolbar {
-    background: #1e1e20;
-    border-color: #38393b;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    background: #171b22;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68);
 }
 
 .zen-img-toolbar.pos-bottom { bottom: auto; top: calc(100% + 10px); }
@@ -1665,7 +1691,7 @@
 }
 
 [data-theme="dark"] .zen-img-tb-btn.active {
-    background: #2f2f35;
+    background: #202631;
     color: var(--accent);
 }
 
@@ -1743,9 +1769,9 @@
 }
 
 [data-theme="dark"] .zen-lightbox-controls {
-    background: #1e1e20;
-    border-color: #38393b;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    background: #171b22;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
 }
 
 .zen-lb-btn {
