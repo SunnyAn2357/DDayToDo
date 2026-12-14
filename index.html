@@ -25,11 +25,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.7.1">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.7.2">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.7.1">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.7.2">
 
   <style>
     /* DESIGN TOKENS & RESET */
@@ -4295,7 +4295,7 @@
     }
 
     /* ==========================================================================
-       DARK MODE - OBSIDIAN STEALTH (ALL BLACK EDITION V1.7.1)
+       DARK MODE - OBSIDIAN STEALTH (ALL BLACK EDITION V1.7.2)
        - L0 Base: #090b0f | L1 Surface: #101318 | L2 Elevated: #171b22 | L3 Active: #202631
        - Anti-Halation Soft Silver Typography: #e6ebf2 / #94a0b2 / #64748b
        ========================================================================== */
@@ -4393,13 +4393,12 @@
       border-bottom-color: var(--hairline);
     }
     [data-theme="dark"] #biLogoBtn img {
-      filter: saturate(0.55) brightness(0.88) contrast(0.95);
-      opacity: 0.88;
-      transition: opacity 0.18s ease, filter 0.18s ease;
+      filter: saturate(0.48) contrast(0.66) brightness(1.32);
+      opacity: 1;
+      transition: filter 0.18s ease;
     }
     [data-theme="dark"] #biLogoBtn:hover img {
-      opacity: 1;
-      filter: saturate(0.68) brightness(0.94) contrast(0.96);
+      filter: saturate(0.58) contrast(0.72) brightness(1.36);
     }
     [data-theme="dark"] .store-tabs-wrap {
       background: #141820 !important;
@@ -7572,9 +7571,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.7.1"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=1.7.2"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=1.7.1"></script>
+  <script src="./lib/little-note-editor.js?v=1.7.2"></script>
 
   <script>
     (function () {
@@ -7583,7 +7582,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v1.7.1';
+      window.APP_VERSION = 'v1.7.2';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = '오프라인 로컬 전용';
       console.log(
@@ -12186,9 +12185,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 <head>
   <meta charset="utf-8">
   <title>${esc(t.title || '일정 보고서')}</title>
-  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.7.1">
+  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=1.7.2">
   <link rel="stylesheet" href="${esc(libBase)}lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.7.1">
+  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=1.7.2">
   <style>
     @page { size: A4; margin: 20mm; }
     body {
@@ -13856,7 +13855,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             <div class="zen-ed-foot">
               <div style="display:flex; align-items:center; gap:8px;">
                 <span class="zen-footer-brand">MY 일정관리</span>
-                <span class="zen-ver-badge">v1.7.1</span>
+                <span class="zen-ver-badge">v1.7.2</span>
               </div>
               <button type="button" class="zen-ed-btn-primary" data-action="closeSettings">닫기</button>
             </div>
@@ -18969,9 +18968,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.7.1">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=1.7.2">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.7.1">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=1.7.2">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -20361,7 +20360,7 @@ function getRandomAppQuote() {
         } catch (e) {}
         return {
           backupType: 'my_todo_full_v1',
-          version: window.APP_VERSION || 'v1.7.1',
+          version: window.APP_VERSION || 'v1.7.2',
           exportedAt: latestUpdatedAt,
           activeStoreId,
           storeList,
