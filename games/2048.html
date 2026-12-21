@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2048</title>
+<style>
+:root{--bg:#f4f6fa;--board:#cbd5e1;--cell:#e2e8f0;--card:#fff;--border:#cbd5e1;--text:#1e293b;--accent:#4f46e5;}
+body.dark{--bg:#191d26;--board:#29303f;--cell:#212632;--card:#212632;--border:rgba(226,232,240,.16);--text:#e8edf5;--accent:#818cf8;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:20px;font-family:"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;}
+button{font-family:inherit;font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+.grid{display:grid;grid-template-columns:repeat(4,78px);grid-template-rows:repeat(4,78px);gap:8px;background:var(--board);padding:10px;border-radius:12px;}
+.tile{display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:24px;font-weight:800;background:var(--cell);}
+.v2{background:#e0e7ff;color:#1e293b}.v4{background:#c7d2fe;color:#1e293b}.v8{background:#fdba74;color:#fff}.v16{background:#fb923c;color:#fff}
+.v32{background:#f87171;color:#fff}.v64{background:#ef4444;color:#fff}.v128{background:#facc15;color:#1e293b;font-size:20px}
+.v256{background:#eab308;color:#fff;font-size:20px}.v512{background:#84cc16;color:#fff;font-size:20px}.v1024{background:#10b981;color:#fff;font-size:18px}.v2048{background:#4f46e5;color:#fff;font-size:18px}
+.msg{margin-top:12px;font-size:13px;font-weight:700;min-height:20px;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="stat">점수 <span id="score">0</span></div>
+  <div class="stat">최고 <span id="best">0</span></div>
+  <button id="newBtn">새 게임</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="msg" id="msg">방향키 또는 WASD로 이동하세요</div>
+<script>
+if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
+let b=[],score=0,best=Number(localStorage.getItem('g2048_best')||0);
+const gridEl=document.getElementById('grid'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),msgEl=document.getElementById('msg');
+bestEl.textContent=best;
+function init(){b=Array.from({length:4},()=>Array(4).fill(0));score=0;add();add();msgEl.textContent='방향키 또는 WASD로 이동하세요';render();}
+function add(){const empty=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!b[r][c])empty.push([r,c]);if(!empty.length)return;const[r,c]=empty[Math.floor(Math.random()*empty.length)];b[r][c]=Math.random()<0.9?2:4;}
+function slide(row){
+  let a=row.filter(Boolean);
+  for(let i=0;i<a.length-1;i++){if(a[i]===a[i+1]){a[i]*=2;score+=a[i];a.splice(i+1,1);}}
+  while(a.length<4)a.push(0);return a;
+}
+function rot(){b=b[0].map((_,c)=>b.map(r=>r[c]).reverse());}
+function move(dir){
+  const before=JSON.stringify(b);
+  for(let i=0;i<dir;i++)rot();
+  for(let r=0;r<4;r++)b[r]=slide(b[r]);
+  for(let i=0;i<(4-dir)%4;i++)rot();
+  if(JSON.stringify(b)!==before){
+    add();if(score>best){best=score;localStorage.setItem('g2048_best',best);}
+    render();if(isOver())msgEl.textContent='더 이상 이동할 수 없습니다.';
+  }
+}
+function isOver(){
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    if(!b[r][c])return false;
+    if(r<3&&b[r][c]===b[r+1][c])return false;
+    if(c<3&&b[r][c]===b[r][c+1])return false;
+  }
+  return true;
+}
+function render(){
+  scoreEl.textContent=score;bestEl.textContent=best;gridEl.innerHTML='';
+  b.flat().forEach(v=>{const d=document.createElement('div');d.className='tile'+(v?' v'+Math.min(v,2048):'');d.textContent=v||'';gridEl.appendChild(d);});
+}
+document.addEventListener('keydown',e=>{
+  if(e.code==='ArrowLeft'||e.code==='KeyA')move(0);
+  else if(e.code==='ArrowDown'||e.code==='KeyS')move(1);
+  else if(e.code==='ArrowRight'||e.code==='KeyD')move(2);
+  else if(e.code==='ArrowUp'||e.code==='KeyW')move(3);
+});
+document.getElementById('newBtn').onclick=init;
+init();
+</script>
+</body>
+</html>

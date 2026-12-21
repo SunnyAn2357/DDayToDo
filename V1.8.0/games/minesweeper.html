@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지뢰찾기</title>
+<style>
+:root{--bg:#f4f6fa;--card:#ffffff;--cell:#e2e8f0;--open:#f8fafc;--border:#cbd5e1;--text:#1e293b;--accent:#4f46e5;--danger:#dc2626;}
+body.dark{--bg:#191d26;--card:#212632;--cell:#333c4e;--open:#252b38;--border:rgba(226,232,240,.16);--text:#e8edf5;--accent:#818cf8;--danger:#f87171;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:16px;font-family:"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;background:var(--card);padding:8px 12px;border-radius:10px;border:1px solid var(--border);}
+button,select{font-family:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+.stat{font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--open);border:1px solid var(--border);min-width:68px;text-align:center;}
+.board{display:grid;gap:2px;background:var(--border);padding:3px;border-radius:8px;}
+.cell{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--cell);border-radius:4px;cursor:pointer;}
+.cell:hover:not(.open){filter:brightness(1.06);}
+.cell.open{background:var(--open);cursor:default;}
+.cell.flag{color:var(--danger);}
+.cell.mine{background:var(--danger);color:#fff;}
+.c1{color:#2563eb}.c2{color:#16a34a}.c3{color:#dc2626}.c4{color:#4338ca}.c5{color:#9a3412}.c6{color:#0d9488}.c7{color:#1e293b}.c8{color:#64748b}
+body.dark .c1{color:#93c5fd}body.dark .c2{color:#86efac}body.dark .c3{color:#fca5a5}body.dark .c4{color:#c4b5fd}body.dark .c7{color:#e2e8f0}
+.msg{margin-top:10px;font-size:13px;font-weight:700;min-height:20px;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="level">
+    <option value="9,9,10">초급 (9x9)</option>
+    <option value="16,16,40">중급 (16x16)</option>
+    <option value="30,16,99">고급 (30x16)</option>
+  </select>
+  <button id="restart">새 게임</button>
+  <span class="stat" id="minesLeft">남음 10</span>
+  <span class="stat" id="timer">0초</span>
+</div>
+<div id="board" class="board"></div>
+<div id="msg" class="msg"></div>
+<script>
+if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
+let cols=9,rows=9,mines=10,grid=[],started=false,over=false,sec=0,tId=null,flagged=0,opened=0;
+const board=document.getElementById('board'),minesEl=document.getElementById('minesLeft'),timerEl=document.getElementById('timer'),msgEl=document.getElementById('msg');
+function init(){
+  [cols,rows,mines]=document.getElementById('level').value.split(',').map(Number);
+  clearInterval(tId);tId=null;sec=0;started=false;over=false;flagged=0;opened=0;
+  timerEl.textContent='0초';minesEl.textContent='남음 '+mines;msgEl.textContent='';
+  grid=Array.from({length:rows*cols},()=>({mine:false,open:false,flag:false,n:0}));
+  board.style.gridTemplateColumns=`repeat(${cols},26px)`;
+  board.innerHTML='';
+  grid.forEach((_,i)=>{
+    const el=document.createElement('div');el.className='cell';el.dataset.i=i;
+    el.addEventListener('click',()=>reveal(i));
+    el.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(i);});
+    board.appendChild(el);
+  });
+}
+function neighbors(i){
+  const r=Math.floor(i/cols),c=i%cols,res=[];
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<rows&&nc>=0&&nc<cols)res.push(nr*cols+nc);
+  }
+  return res;
+}
+function placeMines(safeIdx){
+  const safe=new Set([safeIdx,...neighbors(safeIdx)]);let placed=0;
+  while(placed<mines){const idx=Math.floor(Math.random()*grid.length);if(!safe.has(idx)&&!grid[idx].mine){grid[idx].mine=true;placed++;}}
+  grid.forEach((cell,i)=>{if(!cell.mine)cell.n=neighbors(i).filter(k=>grid[k].mine).length;});
+  started=true;tId=setInterval(()=>{sec++;timerEl.textContent=sec+'초';},1000);
+}
+function toggleFlag(i){
+  if(over||grid[i].open)return;
+  grid[i].flag=!grid[i].flag;flagged+=grid[i].flag?1:-1;
+  const el=board.children[i];el.classList.toggle('flag',grid[i].flag);el.textContent=grid[i].flag?'F':'';
+  minesEl.textContent='남음 '+(mines-flagged);
+}
+function reveal(i){
+  if(over||grid[i].open||grid[i].flag)return;
+  if(!started)placeMines(i);
+  const stack=[i];
+  while(stack.length){
+    const cur=stack.pop(),cell=grid[cur];
+    if(cell.open||cell.flag)continue;
+    cell.open=true;opened++;
+    const el=board.children[cur];el.classList.add('open');
+    if(cell.mine){
+      over=true;clearInterval(tId);
+      grid.forEach((c,k)=>{if(c.mine){board.children[k].classList.add('mine');board.children[k].textContent='X';}});
+      msgEl.textContent='지뢰를 밟았습니다. 다시 도전하세요.';return;
+    }
+    if(cell.n>0){el.textContent=cell.n;el.classList.add('c'+cell.n);}
+    else neighbors(cur).forEach(k=>{if(!grid[k].open&&!grid[k].flag)stack.push(k);});
+  }
+  if(opened===grid.length-mines){
+    over=true;clearInterval(tId);msgEl.textContent=`성공했습니다! (${sec}초)`;
+  }
+}
+document.getElementById('restart').onclick=init;
+document.getElementById('level').onchange=init;
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프리셀</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--slot:#e2e8f0;--border:#cbd5e1;--text:#1e293b;--red:#dc2626;--accent:#4f46e5;}
+body.dark{--bg:#191d26;--card:#29303f;--slot:#212632;--border:rgba(226,232,240,.18);--text:#e8edf5;--red:#f87171;--accent:#818cf8;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:12px;font-family:"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+button{font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+.top{display:grid;grid-template-columns:repeat(4,72px) 16px repeat(4,72px);gap:6px;margin-bottom:14px;}
+.tableau{display:grid;grid-template-columns:repeat(8,72px);gap:6px;min-height:360px;}
+.slot{width:72px;height:96px;border-radius:8px;border:1.5px dashed var(--border);background:var(--slot);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#94a3b8;position:relative;cursor:pointer;}
+.col{position:relative;min-height:280px;cursor:pointer;}
+.playing-card{width:72px;height:96px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:5px 6px;font-weight:800;font-size:14px;position:absolute;left:0;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:space-between;}
+.playing-card.red{color:var(--red);}
+.playing-card.sel{outline:2.5px solid var(--accent);transform:translateY(-2px);}
+.c-big{font-size:24px;text-align:center;}
+.msg{margin-top:8px;font-size:13px;font-weight:700;min-height:20px;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="newBtn">새 게임</button>
+  <button id="undoBtn">실행 취소</button>
+  <button id="autoBtn">자동 올리기</button>
+  <span id="status" style="font-size:12px;font-weight:600;">클릭하여 이동 · 더블클릭으로 완성</span>
+</div>
+<div class="top" id="topRow"></div>
+<div class="tableau" id="tableau"></div>
+<div class="msg" id="msg"></div>
+<script>
+if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
+const SUITS=['S','H','D','C'],SYM={S:'♠',H:'♥',D:'♦',C:'♣'},RED={S:false,C:false,H:true,D:true},RANKS=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let free=[null,null,null,null],found=[[],[],[],[]],cols=[[],[],[],[],[],[],[],[]],sel=null,hist=[];
+function snap(){hist.push(JSON.stringify({free,found,cols}));if(hist.length>60)hist.shift();}
+function undo(){if(!hist.length)return;const s=JSON.parse(hist.pop());free=s.free;found=s.found;cols=s.cols;sel=null;render();}
+function deal(){
+  let deck=[];for(const s of SUITS)for(let r=1;r<=13;r++)deck.push({s,r});
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  free=[null,null,null,null];found=[[],[],[],[]];cols=[[],[],[],[],[],[],[],[]];hist=[];sel=null;
+  deck.forEach((c,i)=>cols[i%8].push(c));
+  document.getElementById('msg').textContent='';render();
+}
+function cardEl(c,topPx,isSel){
+  const el=document.createElement('div');
+  el.className='playing-card'+(RED[c.s]?' red':'')+(isSel?' sel':'');
+  el.style.top=topPx+'px';
+  el.innerHTML=`<div>${RANKS[c.r]} ${SYM[c.s]}</div><div class="c-big">${SYM[c.s]}</div>`;
+  return el;
+}
+function getSelCard(){
+  if(!sel)return null;
+  if(sel.area==='free')return free[sel.i];
+  if(sel.area==='col')return cols[sel.i][cols[sel.i].length-1];
+  return null;
+}
+function removeSel(){
+  if(sel.area==='free'){const c=free[sel.i];free[sel.i]=null;return c;}
+  if(sel.area==='col')return cols[sel.i].pop();
+  return null;
+}
+function canFound(c,fi){const p=found[fi];if(!p.length)return c.r===1;const t=p[p.length-1];return t.s===c.s&&c.r===t.r+1;}
+function canCol(c,ci){const p=cols[ci];if(!p.length)return true;const t=p[p.length-1];return RED[t.s]!==RED[c.s]&&c.r===t.r-1;}
+function tryAutoMoveOne(){
+  for(let i=0;i<4;i++){const c=free[i];if(c){for(let f=0;f<4;f++)if(canFound(c,f)){snap();found[f].push(c);free[i]=null;return true;}}}
+  for(let i=0;i<8;i++){const p=cols[i];if(p.length){const c=p[p.length-1];for(let f=0;f<4;f++)if(canFound(c,f)){snap();found[f].push(p.pop());return true;}}}
+  return false;
+}
+function onSelect(area,i){
+  if(!sel){
+    if(area==='free'&&free[i])sel={area,i};
+    else if(area==='col'&&cols[i].length)sel={area,i};
+    render();return;
+  }
+  if(sel.area===area&&sel.i===i){sel=null;render();return;}
+  const c=getSelCard();if(!c){sel=null;render();return;}
+  if(area==='free'&&!free[i]){snap();free[i]=removeSel();sel=null;}
+  else if(area==='found'&&canFound(c,i)){snap();found[i].push(removeSel());sel=null;}
+  else if(area==='col'&&canCol(c,i)){snap();cols[i].push(removeSel());sel=null;}
+  else{
+    if(area==='free'&&free[i])sel={area,i};
+    else if(area==='col'&&cols[i].length)sel={area,i};
+    else sel=null;
+  }
+  checkWin();render();
+}
+function onDbl(area,i){
+  const c=area==='free'?free[i]:(cols[i].length?cols[i][cols[i].length-1]:null);
+  if(!c)return;
+  for(let f=0;f<4;f++)if(canFound(c,f)){
+    snap();
+    if(area==='free')free[i]=null;else cols[i].pop();
+    found[f].push(c);sel=null;checkWin();render();return;
+  }
+  if(area==='col'){
+    const e=free.indexOf(null);
+    if(e>=0){snap();free[e]=cols[i].pop();sel=null;render();}
+  }
+}
+function checkWin(){if(found.reduce((a,b)=>a+b.length,0)===52)document.getElementById('msg').textContent='축하합니다! 프리셀을 완성했습니다.';}
+function render(){
+  const top=document.getElementById('topRow');top.innerHTML='';
+  free.forEach((c,i)=>{
+    const s=document.createElement('div');s.className='slot';
+    if(c){const el=cardEl(c,0,sel&&sel.area==='free'&&sel.i===i);el.ondblclick=e=>{e.stopPropagation();onDbl('free',i);};s.appendChild(el);}
+    else s.textContent='빈칸';
+    s.onclick=()=>onSelect('free',i);top.appendChild(s);
+  });
+  const gap=document.createElement('div');top.appendChild(gap);
+  found.forEach((p,i)=>{
+    const s=document.createElement('div');s.className='slot';
+    if(p.length)s.appendChild(cardEl(p[p.length-1],0,false));
+    else s.textContent='A';
+    s.onclick=()=>onSelect('found',i);top.appendChild(s);
+  });
+  const tab=document.getElementById('tableau');tab.innerHTML='';
+  cols.forEach((p,ci)=>{
+    const col=document.createElement('div');col.className='col';
+    col.onclick=()=>onSelect('col',ci);
+    p.forEach((c,ri)=>{
+      const isTop=ri===p.length-1;
+      const el=cardEl(c,ri*24,isTop&&sel&&sel.area==='col'&&sel.i===ci);
+      if(isTop)el.ondblclick=e=>{e.stopPropagation();onDbl('col',ci);};
+      col.appendChild(el);
+    });
+    tab.appendChild(col);
+  });
+}
+document.getElementById('newBtn').onclick=deal;
+document.getElementById('undoBtn').onclick=undo;
+document.getElementById('autoBtn').onclick=()=>{while(tryAutoMoveOne()){}checkWin();render();};
+deal();
+</script>
+</body>
+</html>

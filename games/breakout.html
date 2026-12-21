@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>벽돌깨기</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--border:#cbd5e1;--text:#1e293b;--accent:#4f46e5;--canvas:#1e2430;}
+body.dark{--bg:#191d26;--card:#212632;--border:rgba(226,232,240,.16);--text:#e8edf5;--accent:#818cf8;--canvas:#12161f;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:14px;font-family:"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;}
+button{font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+canvas{background:var(--canvas);border-radius:10px;border:1px solid var(--border);cursor:none;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="stat">점수 <span id="score">0</span></div>
+  <div class="stat">남은 기회 <span id="lives">3</span></div>
+  <button id="restart">새 게임</button>
+</div>
+<canvas id="c" width="480" height="360"></canvas>
+<script>
+if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let bx,by,dx,dy,px,score,lives,bricks,raf,over=false,msg='';
+const COLS=8,ROWS=5,BW=52,BH=18,PAD=6,OX=11,OY=34,PW=82;
+const BCOLORS=['#818cf8','#60a5fa','#34d399','#fbbf24','#f87171'];
+function initBricks(){bricks=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)bricks.push({x:OX+c*(BW+PAD),y:OY+r*(BH+PAD),alive:true,col:BCOLORS[r]});}
+function resetBall(){bx=240;by=300;dx=3*(Math.random()<0.5?1:-1);dy=-3.2;}
+function start(){score=0;lives=3;over=false;msg='';px=200;initBricks();resetBall();cancelAnimationFrame(raf);loop();}
+function loop(){
+  ctx.clearRect(0,0,480,360);
+  document.getElementById('score').textContent=score;document.getElementById('lives').textContent=lives;
+  bricks.forEach(b=>{if(b.alive){ctx.fillStyle=b.col;ctx.fillRect(b.x,b.y,BW,BH);}});
+  ctx.fillStyle='#e2e8f0';ctx.fillRect(px,336,PW,10);
+  ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  if(over){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,145,480,70);ctx.fillStyle='#fff';ctx.font='bold 20px Malgun Gothic';ctx.textAlign='center';ctx.fillText(msg,240,188);return;}
+  bx+=dx;by+=dy;
+  if(bx<7||bx>473)dx=-dx;
+  if(by<7)dy=-dy;
+  if(by>329&&bx>px&&bx<px+PW&&dy>0){dy=-dy;dx=((bx-(px+PW/2))/(PW/2))*4.2;}
+  else if(by>360){lives--;if(lives<=0){over=true;msg='게임 종료';}else resetBall();}
+  for(const b of bricks){if(b.alive&&bx>b.x&&bx<b.x+BW&&by>b.y&&by<b.y+BH){b.alive=false;dy=-dy;score+=10;break;}}
+  if(bricks.every(b=>!b.alive)){over=true;msg='모든 벽돌을 깼습니다!';}
+  raf=requestAnimationFrame(loop);
+}
+canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();px=Math.max(0,Math.min(480-PW,e.clientX-r.left-PW/2));});
+document.addEventListener('keydown',e=>{if(e.code==='ArrowLeft')px=Math.max(0,px-24);if(e.code==='ArrowRight')px=Math.min(480-PW,px+24);});
+document.getElementById('restart').onclick=start;
+start();
+</script>
+</body>
+</html>
