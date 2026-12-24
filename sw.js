@@ -1,8 +1,8 @@
 /* =====================================================================
  * PWA Service Worker for D-Day 일정관리 (PWA Icon & Maskable Support)
  * ===================================================================== */
-const APP_VERSION = '1.9.0';
-const CACHE_NAME = 'todo-pwa-v1.9.0';
+const APP_VERSION = '2.2.0';
+const CACHE_NAME = 'todo-pwa-v2.2.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -20,6 +20,14 @@ const ASSETS_TO_CACHE = [
   './games/sudoku.html',
   './games/tetris.html',
   './games/breakout.html',
+  './lib/icons/icon_bulletin.png',
+  `./lib/icons/icon_bulletin.png?v=${APP_VERSION}`,
+  './lib/icons/icon_notes.png',
+  `./lib/icons/icon_notes.png?v=${APP_VERSION}`,
+  './lib/icons/icon_pdf.png',
+  `./lib/icons/icon_pdf.png?v=${APP_VERSION}`,
+  './lib/icons/icon_utility.png',
+  `./lib/icons/icon_utility.png?v=${APP_VERSION}`,
   './lib/fonts/code-fonts.css',
   `./lib/fonts/code-fonts.css?v=${APP_VERSION}`,
   './lib/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2',
