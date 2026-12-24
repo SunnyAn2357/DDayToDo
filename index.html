@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.4.1">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.4.2">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.4.1">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.4.2">
 
 
   <style>
@@ -7703,6 +7703,13 @@
       box-shadow: 0 14px 32px rgba(15, 23, 42, 0.20);
       transition: none;
     }
+    .postit-note.is-overlap-warn {
+      outline: 2px dashed rgba(245, 158, 11, 0.90);
+      outline-offset: 2px;
+    }
+    .postit-note.is-drop-settling {
+      transition: left 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, opacity 0.16s ease;
+    }
     .postit-note.is-collapsed {
       height: 34px !important;
       min-height: 34px !important;
@@ -7877,11 +7884,11 @@
     .postit-foot {
       height: 28px;
       min-height: 28px;
-      padding: 0 18px 0 5px;
+      padding: 0 14px 0 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
       border-top: 1px dashed rgba(0, 0, 0, 0.08);
       flex-shrink: 0;
       overflow: hidden;
@@ -7892,7 +7899,7 @@
     .postit-foot-tools {
       display: inline-flex;
       align-items: center;
-      gap: 1px;
+      gap: 0px;
       min-width: 0;
       flex-shrink: 1;
       overflow: hidden;
@@ -7901,16 +7908,16 @@
       width: 1px;
       height: 12px;
       background: rgba(15, 23, 42, 0.16);
-      margin: 0 2px;
+      margin: 0 1px;
       flex-shrink: 0;
     }
     .postit-note.is-dark-paper .postit-foot-sep {
       background: rgba(255, 255, 255, 0.22);
     }
     .postit-mini-btn {
-      height: 20px;
-      min-width: 19px;
-      padding: 0 3px;
+      height: 21px;
+      min-width: 17px;
+      padding: 0 2px;
       border: none;
       border-radius: 4px;
       background: transparent;
@@ -7935,15 +7942,16 @@
     }
     .postit-mini-btn.is-fmt-a .fmt-a-bar {
       position: absolute;
-      left: 4px;
-      right: 4px;
+      left: 3px;
+      right: 3px;
       bottom: 2px;
       height: 2.5px;
       border-radius: 2px;
       background: #dc2626;
     }
     .postit-stamp {
-      font-size: 10px;
+      font-size: 9.5px;
+      letter-spacing: -0.25px;
       opacity: 0.56;
       white-space: nowrap;
       user-select: none;
@@ -9577,17 +9585,17 @@
         <div class="store-tabs-wrap" id="storeTabsWrap"></div>
         <div class="my-apps-launcher-bar" id="myAppsLauncherBar" aria-label="MY Apps 바로가기">
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="bulletin" title="업무 플랫폼" aria-label="업무 플랫폼">
-            <img src="./lib/icons/icon_bulletin.png?v=2.4.1" alt="업무 플랫폼" class="my-app-icon-img">
+            <img src="./lib/icons/icon_bulletin.png?v=2.4.2" alt="업무 플랫폼" class="my-app-icon-img">
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="notes" title="MY 노트" aria-label="MY 노트">
-            <img src="./lib/icons/icon_notes.png?v=2.4.1" alt="MY 노트" class="my-app-icon-img">
+            <img src="./lib/icons/icon_notes.png?v=2.4.2" alt="MY 노트" class="my-app-icon-img">
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="pdf" title="MY PDF" aria-label="MY PDF">
-            <img src="./lib/icons/icon_pdf.png?v=2.4.1" alt="MY PDF" class="my-app-icon-img">
+            <img src="./lib/icons/icon_pdf.png?v=2.4.2" alt="MY PDF" class="my-app-icon-img">
           </button>
           <div class="my-utility-menu-wrap" id="myUtilityMenuWrap">
             <button type="button" class="my-app-icon-btn" id="myUtilityMenuBtn" data-action="toggleUtilityMenu" title="MY 서클서치·캡쳐·화면보안 설정" aria-label="MY 서클서치·캡쳐·화면보안 설정" aria-haspopup="menu" aria-expanded="false">
-              <img src="./lib/icons/icon_utility.png?v=2.4.1" alt="MY 서클서치·캡쳐·화면보안 설정" class="my-app-icon-img">
+              <img src="./lib/icons/icon_utility.png?v=2.4.2" alt="MY 서클서치·캡쳐·화면보안 설정" class="my-app-icon-img">
             </button>
             <div class="my-utility-popover" id="myUtilityMenuPopover" role="menu" aria-label="유틸리티 설정 메뉴">
               <button type="button" class="my-utility-popover-item" role="menuitem" data-action="launchMyApp" data-app="circle" title="MY 서클서치 환경설정 열기">
@@ -9731,7 +9739,7 @@
           <div class="memo-toolbar-controls">
             <div id="memoColorFilterBar" class="memo-color-filter-bar" title="색상별 필터"></div>
             <button type="button" id="memoPinnedFilterBtn" class="btn" data-action="toggleMemoPinnedFilter" title="고정된 포스트잇만 강조" style="height:30px; padding:0 9px; font-size:11.5px;">고정만</button>
-            <button type="button" id="memoSnapToggleBtn" class="btn is-on" data-action="toggleMemoSnap" title="격자·인접 카드 자석 정렬 켜기/끄기 (드래그 중 Alt로 일시 해제)" style="height:30px; padding:0 9px; font-size:11.5px;">자석 켜짐</button>
+            <button type="button" id="memoSnapToggleBtn" class="btn is-on" data-action="toggleMemoSnap" title="카드 정렬·겹침 방어 자석 (Alt로 일시 해제)" style="height:30px; padding:0 9px; font-size:11.5px;">자석 켜짐</button>
             <button type="button" class="btn" data-action="autoArrangeMemos" title="균일한 오와 열 격자로 포스트잇 칼정렬" style="height:30px; padding:0 9px; font-size:11.5px;">자동 정렬</button>
           </div>
           <span id="memoCountBadge" class="memo-count-badge">0장</span>
@@ -9882,9 +9890,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.4.1"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.4.2"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.4.1"></script>
+  <script src="./lib/little-note-editor.js?v=2.4.2"></script>
 
   <script>
     (function () {
@@ -9893,7 +9901,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.4.1';
+      window.APP_VERSION = 'v2.4.2';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -16751,9 +16759,13 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       function createNewStickyMemo(color = '#fff7c2', atX = null, atY = null) {
         const list = getStickyMemos();
         const w = 256, h = 224;
-        const slot = (typeof atX === 'number' && typeof atY === 'number')
+        let slot = (typeof atX === 'number' && typeof atY === 'number')
           ? { x: Math.max(14, Math.round(atX - 40)), y: Math.max(14, Math.round(atY - 18)) }
           : findOpenPostitSlot(list, w, h);
+        if (typeof atX === 'number' && typeof atY === 'number' && _memoSnapEnabled) {
+          const resolved = resolvePostitOverlap(slot.x, slot.y, w, h, null, false);
+          slot = { x: resolved.x, y: resolved.y };
+        }
         const now = iso();
         const item = {
           id: 'memo_' + uid(),
@@ -16865,7 +16877,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       const MEMO_SNAP_KEY = 'todoCalendar.memoSnapEnabled';
       let _memoSnapEnabled = localStorage.getItem(MEMO_SNAP_KEY) !== 'false';
       const POSTIT_GRID = 20;
-      const POSTIT_SNAP_DIST = 9;
+      const POSTIT_SNAP_DIST = 10;
+      const POSTIT_CARD_GAP = 16;
+      const POSTIT_BOARD_PAD = 20;
 
       function updateMemoSnapBtnUI() {
         const btn = $('memoSnapToggleBtn');
@@ -16894,6 +16908,18 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         return { gv, gh };
       }
 
+      function showPostitGuides(guideX, guideY) {
+        const { gv, gh } = ensurePostitGuideLines();
+        if (gv) {
+          if (guideX !== null && guideX !== undefined) { gv.style.left = Math.round(guideX) + 'px'; gv.style.display = 'block'; }
+          else gv.style.display = 'none';
+        }
+        if (gh) {
+          if (guideY !== null && guideY !== undefined) { gh.style.top = Math.round(guideY) + 'px'; gh.style.display = 'block'; }
+          else gh.style.display = 'none';
+        }
+      }
+
       function hidePostitGuides() {
         const gv = $('postitGuideV');
         const gh = $('postitGuideH');
@@ -16901,10 +16927,14 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (gh) gh.style.display = 'none';
       }
 
+      function rectsOverlapPostit(a, b, pad = 2) {
+        return a.x < b.x + b.w - pad && a.x + a.w > b.x + pad && a.y < b.y + b.h - pad && a.y + a.h > b.y + pad;
+      }
+
       function getOtherPostitRects(excludeId) {
         const rects = [];
         document.querySelectorAll('#memoCanvas .postit-note').forEach(el => {
-          if (el.dataset.id === String(excludeId)) return;
+          if (excludeId !== null && excludeId !== undefined && el.dataset.id === String(excludeId)) return;
           const x = parseInt(el.style.left || '0', 10);
           const y = parseInt(el.style.top || '0', 10);
           const w = el.offsetWidth || parseInt(el.style.width || '256', 10);
@@ -16917,23 +16947,35 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       function snapPostitPosition(rawX, rawY, w, h, excludeId, altBypass) {
         if (!_memoSnapEnabled || altBypass) {
           hidePostitGuides();
-          return { x: Math.max(14, Math.round(rawX)), y: Math.max(14, Math.round(rawY)) };
+          return { x: Math.max(14, Math.round(rawX)), y: Math.max(14, Math.round(rawY)), overlapping: false };
         }
         const others = getOtherPostitRects(excludeId);
         let x = rawX, y = rawY;
         let guideX = null, guideY = null;
         let bestDx = POSTIT_SNAP_DIST + 1;
         let bestDy = POSTIT_SNAP_DIST + 1;
-        const GAP = 20;
+        const GAP = POSTIT_CARD_GAP;
 
+        // 보드 좌/상 기준선 흡착
+        if (Math.abs(rawX - POSTIT_BOARD_PAD) < bestDx) {
+          bestDx = Math.abs(rawX - POSTIT_BOARD_PAD);
+          x = POSTIT_BOARD_PAD;
+          guideX = POSTIT_BOARD_PAD;
+        }
+        if (Math.abs(rawY - POSTIT_BOARD_PAD) < bestDy) {
+          bestDy = Math.abs(rawY - POSTIT_BOARD_PAD);
+          y = POSTIT_BOARD_PAD;
+          guideY = POSTIT_BOARD_PAD;
+        }
+
+        // 이웃 카드 변·간격·중심선 자석 흡착 (평상시 1px 부드러운 이동!)
         for (const o of others) {
           const xCands = [
             [o.x, o.x],
-            [o.r, o.r],
+            [o.r - w, o.r],
             [o.r + GAP, o.r + GAP],
             [o.x - GAP - w, o.x - GAP],
-            [o.r - w, o.r],
-            [o.x - w, o.x]
+            [o.x + (o.w - w) / 2, o.x + o.w / 2]
           ];
           for (const [tx, gx] of xCands) {
             const d = Math.abs(rawX - tx);
@@ -16941,11 +16983,10 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           }
           const yCands = [
             [o.y, o.y],
-            [o.b, o.b],
+            [o.b - h, o.b],
             [o.b + GAP, o.b + GAP],
             [o.y - GAP - h, o.y - GAP],
-            [o.b - h, o.b],
-            [o.y - h, o.y]
+            [o.y + (o.h - h) / 2, o.y + o.h / 2]
           ];
           for (const [ty, gy] of yCands) {
             const d = Math.abs(rawY - ty);
@@ -16953,29 +16994,123 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           }
         }
 
-        if (bestDx > POSTIT_SNAP_DIST) x = Math.round(rawX / POSTIT_GRID) * POSTIT_GRID;
-        if (bestDy > POSTIT_SNAP_DIST) y = Math.round(rawY / POSTIT_GRID) * POSTIT_GRID;
-        x = Math.max(20, Math.round(x));
-        y = Math.max(20, Math.round(y));
+        x = Math.max(14, Math.round(x));
+        y = Math.max(14, Math.round(y));
 
-        const { gv, gh } = ensurePostitGuideLines();
-        if (gv) {
-          if (guideX !== null && bestDx <= POSTIT_SNAP_DIST) { gv.style.left = guideX + 'px'; gv.style.display = 'block'; }
-          else gv.style.display = 'none';
-        }
-        if (gh) {
-          if (guideY !== null && bestDy <= POSTIT_SNAP_DIST) { gh.style.top = guideY + 'px'; gh.style.display = 'block'; }
-          else gh.style.display = 'none';
-        }
-        return { x, y };
+        showPostitGuides(bestDx <= POSTIT_SNAP_DIST ? guideX : null, bestDy <= POSTIT_SNAP_DIST ? guideY : null);
+        const meRect = { x, y, w, h };
+        const overlapping = others.some(o => rectsOverlapPostit(meRect, o, 2));
+        return { x, y, overlapping };
       }
 
-      function snapPostitSize(rawW, rawH, altBypass) {
-        if (!_memoSnapEnabled || altBypass) return { w: rawW, h: rawH };
-        return {
-          w: Math.max(200, Math.min(760, Math.round(rawW / POSTIT_GRID) * POSTIT_GRID)),
-          h: Math.max(160, Math.min(880, Math.round(rawH / POSTIT_GRID) * POSTIT_GRID))
+      function resolvePostitOverlap(x, y, w, h, excludeId, altBypass) {
+        if (!_memoSnapEnabled || altBypass) return { x, y, shifted: false };
+        const others = getOtherPostitRects(excludeId);
+        const startRect = { x, y, w, h };
+        if (!others.some(o => rectsOverlapPostit(startRect, o, 2))) {
+          return { x, y, shifted: false };
+        }
+        const GAP = POSTIT_CARD_GAP;
+        const cands = [];
+        const seen = new Set();
+        const pushCand = (cx, cy) => {
+          const rx = Math.round(cx);
+          const ry = Math.round(cy);
+          if (rx < POSTIT_BOARD_PAD || ry < POSTIT_BOARD_PAD) return;
+          const key = rx + ',' + ry;
+          if (seen.has(key)) return;
+          seen.add(key);
+          cands.push({ x: rx, y: ry });
         };
+
+        // 충돌 클러스터 최대 3단계 확장하여 주변 빈 자리 후보 생성
+        const visited = new Set();
+        const queue = [startRect];
+        for (let depth = 0; depth < 3 && queue.length; depth++) {
+          const nextQ = [];
+          for (const base of queue) {
+            for (const o of others) {
+              const idKey = o.x + ',' + o.y + ',' + o.w + ',' + o.h;
+              if (visited.has(idKey)) continue;
+              if (!rectsOverlapPostit(base, o, -GAP + 1)) continue;
+              visited.add(idKey);
+              nextQ.push(o);
+              pushCand(o.r + GAP, y);
+              pushCand(o.r + GAP, o.y);
+              pushCand(o.x - GAP - w, y);
+              pushCand(o.x - GAP - w, o.y);
+              pushCand(x, o.b + GAP);
+              pushCand(o.x, o.b + GAP);
+              pushCand(x, o.y - GAP - h);
+              pushCand(o.x, o.y - GAP - h);
+            }
+          }
+          queue.length = 0;
+          queue.push(...nextQ);
+        }
+
+        // 클러스터 외곽 행/열 폴백 후보
+        let maxR = POSTIT_BOARD_PAD;
+        let maxB = POSTIT_BOARD_PAD;
+        for (const o of others) {
+          if (o.r > maxR) maxR = o.r;
+          if (o.b > maxB) maxB = o.b;
+        }
+        pushCand(maxR + GAP, y);
+        pushCand(POSTIT_BOARD_PAD, maxB + GAP);
+        pushCand(x, maxB + GAP);
+
+        let best = null;
+        let bestScore = Infinity;
+        for (const c of cands) {
+          const cr = { x: c.x, y: c.y, w, h };
+          if (others.some(o => rectsOverlapPostit(cr, o, 2))) continue;
+          let score = Math.hypot(c.x - x, c.y - y);
+          // 같은 행 또는 같은 열 정렬 시 소폭 보너스
+          if (others.some(o => Math.abs(o.x - c.x) <= 2 || Math.abs(o.y - c.y) <= 2)) score -= 6;
+          if (score < bestScore) { bestScore = score; best = c; }
+        }
+        if (best) return { x: best.x, y: best.y, shifted: true };
+        return { x, y, shifted: false };
+      }
+
+      function snapPostitSize(rawW, rawH, cardX, cardY, excludeId, altBypass) {
+        let w = Math.max(200, Math.min(760, Math.round(rawW)));
+        let h = Math.max(156, Math.min(880, Math.round(rawH)));
+        if (!_memoSnapEnabled || altBypass) {
+          hidePostitGuides();
+          return { w, h };
+        }
+        const others = getOtherPostitRects(excludeId);
+        let bestDw = POSTIT_SNAP_DIST + 1;
+        let bestDh = POSTIT_SNAP_DIST + 1;
+        let guideX = null, guideY = null;
+        const GAP = POSTIT_CARD_GAP;
+
+        for (const o of others) {
+          const wCands = [
+            [o.w, cardX + o.w],
+            [o.r - cardX, o.r],
+            [o.x - GAP - cardX, o.x - GAP]
+          ];
+          for (const [tw, gx] of wCands) {
+            if (tw < 200 || tw > 760) continue;
+            const d = Math.abs(rawW - tw);
+            if (d < bestDw) { bestDw = d; w = Math.round(tw); guideX = gx; }
+          }
+          const hCands = [
+            [o.h, cardY + o.h],
+            [o.b - cardY, o.b],
+            [o.y - GAP - cardY, o.y - GAP]
+          ];
+          for (const [th, gy] of hCands) {
+            if (th < 156 || th > 880) continue;
+            const d = Math.abs(rawH - th);
+            if (d < bestDh) { bestDh = d; h = Math.round(th); guideY = gy; }
+          }
+        }
+        showPostitGuides(bestDw <= POSTIT_SNAP_DIST ? guideX : null, bestDh <= POSTIT_SNAP_DIST ? guideY : null);
+        return { w, h };
       }
 
       function toggleChecklistOnTextarea(ta) {
@@ -17743,17 +17878,29 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 const snapped = snapPostitPosition(rawX, rawY, card.offsetWidth || 260, card.offsetHeight || 220, id, me.altKey);
                 card.style.left = snapped.x + 'px';
                 card.style.top = snapped.y + 'px';
+                card.classList.toggle('is-overlap-warn', !!snapped.overlapping);
               };
 
-              const onUp = () => {
+              const onUp = (ue) => {
                 head.removeEventListener('pointermove', onMove);
                 head.removeEventListener('pointerup', onUp);
                 head.removeEventListener('pointercancel', onUp);
                 card.classList.remove('is-dragging');
+                card.classList.remove('is-overlap-warn');
                 hidePostitGuides();
                 if (moved) {
-                  const nx = parseInt(card.style.left || '24', 10);
-                  const ny = parseInt(card.style.top || '24', 10);
+                  let nx = parseInt(card.style.left || '24', 10);
+                  let ny = parseInt(card.style.top || '24', 10);
+                  const altBypass = !!(ue && ue.altKey);
+                  const res = resolvePostitOverlap(nx, ny, card.offsetWidth || 260, card.offsetHeight || 220, id, altBypass);
+                  if (res.shifted) {
+                    nx = res.x;
+                    ny = res.y;
+                    card.classList.add('is-drop-settling');
+                    card.style.left = nx + 'px';
+                    card.style.top = ny + 'px';
+                    setTimeout(() => card.classList.remove('is-drop-settling'), 190);
+                  }
                   updateStickyMemoField(id, { x: nx, y: ny }, false);
                   refreshCanvasDynamicHeight(getStickyMemos());
                 }
@@ -17782,9 +17929,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               card.classList.add('is-resizing');
 
               const onMove = (me) => {
-                const rawW = origW + (me.clientX - startX);
-                const rawH = origH + (me.clientY - startY);
-                const sn = snapPostitSize(rawW, rawH, me.altKey);
+                const rawW = (mode === 'e' || mode === 'se') ? (origW + (me.clientX - startX)) : origW;
+                const rawH = (mode === 's' || mode === 'se') ? (origH + (me.clientY - startY)) : origH;
+                const cx = parseInt(card.style.left || '24', 10);
+                const cy = parseInt(card.style.top || '24', 10);
+                const sn = snapPostitSize(rawW, rawH, cx, cy, id, me.altKey);
                 if (mode === 'e' || mode === 'se') {
                   card.style.width = Math.max(200, Math.min(760, Math.round(sn.w))) + 'px';
                 }
@@ -17797,6 +17946,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 handle.removeEventListener('pointerup', onUp);
                 handle.removeEventListener('pointercancel', onUp);
                 card.classList.remove('is-resizing');
+                hidePostitGuides();
                 const nw = parseInt(card.style.width || '256', 10);
                 const nh = parseInt(card.style.height || '224', 10);
                 updateStickyMemoField(id, { w: nw, h: nh }, false);
@@ -18599,7 +18749,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.4.1</span>
+                    <span class="zen-ver-badge">v2.4.2</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -24062,9 +24212,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.4.1">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.4.2">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.4.1">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.4.2">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
