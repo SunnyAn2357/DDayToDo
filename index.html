@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.2.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.3.0">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.2.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.3.0">
 
 
   <style>
@@ -7634,7 +7634,7 @@
       padding: 0;
       background-color: #f4f6f9;
       background-image: radial-gradient(rgba(100, 116, 139, 0.24) 1px, transparent 1px);
-      background-size: 22px 22px;
+      background-size: 20px 20px;
     }
     [data-theme="dark"] .memo-board-wrap {
       background-color: #191d26;
@@ -9275,6 +9275,242 @@
         display: none !important;
       }
     }
+    /* =====================================================================
+     * [V2.3.0] 풀-화면 설정 뷰 (PlanB 스타일) & 포스트잇 자석 스마트 가이드선
+     * ===================================================================== */
+    .settings-full-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+      width: 100%;
+    }
+    .settings-full-view[hidden] {
+      display: none !important;
+    }
+    .sfv-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 12px;
+    }
+    .sfv-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 8px 4px 2px;
+      border-radius: 9px;
+      transition: background 0.14s ease;
+    }
+    .sfv-back-btn:hover {
+      background: rgba(100, 116, 139, 0.12);
+    }
+    .sfv-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 214px minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .sfv-sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .sfv-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.13s ease, color 0.13s ease;
+      white-space: nowrap;
+    }
+    .sfv-nav-btn:hover {
+      background: rgba(100, 116, 139, 0.1);
+      color: var(--text-main);
+    }
+    .sfv-nav-btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .sfv-nav-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .sfv-content-scroll {
+      overflow-y: auto;
+      padding: 24px 32px 36px;
+      min-width: 0;
+      background: var(--bg);
+    }
+    .sfv-content-inner {
+      max-width: 720px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sfv-pane-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 0 2px;
+      letter-spacing: -0.02em;
+    }
+    .sfv-pane-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+    .sfv-widget-bg-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(100, 116, 139, 0.35);
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .sfv-widget-bg-swatch:hover { transform: scale(1.08); }
+    .sfv-widget-bg-swatch.is-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+    }
+    .sfv-range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .sfv-range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .sfv-range-val {
+      min-width: 42px;
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      font-feature-settings: 'tnum';
+    }
+    .sfv-footer-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    [data-theme="dark"] .sfv-topbar,
+    [data-theme="dark"] .sfv-sidebar {
+      background: #212632;
+      border-color: #333c4e;
+    }
+    [data-theme="dark"] .sfv-content-scroll {
+      background: #191d26;
+    }
+    [data-theme="dark"] .sfv-nav-btn.is-active {
+      background: rgba(var(--accent-rgb), 0.22);
+      color: #eef2ff;
+    }
+    [data-theme="dark"] #settingsBtn.active {
+      background: rgba(var(--accent-rgb), 0.25);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: #eef2ff;
+    }
+    #settingsBtn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .postit-guide-v,
+    .postit-guide-h {
+      position: absolute;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+    .postit-guide-v {
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1.5px dashed var(--accent);
+    }
+    .postit-guide-h {
+      left: 0;
+      right: 0;
+      height: 0;
+      border-top: 1.5px dashed var(--accent);
+    }
+    #memoSnapToggleBtn.is-on {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .desktop-widget-control-bar .widget-mode-toggle-btn {
+      width: auto !important;
+      min-width: 96px;
+      padding: 0 9px !important;
+    }
+    @media (max-width: 768px) {
+      .sfv-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+      .sfv-sidebar {
+        flex-direction: row;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        padding: 8px 10px;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .sfv-nav-btn {
+        width: auto;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+      .sfv-content-scroll {
+        padding: 16px 14px 28px;
+      }
+    }
     @media (min-width: 769px) {
       #calendarToolbar .calendar-toolbar-controls {
         gap: 6px;
@@ -9341,17 +9577,17 @@
         <div class="store-tabs-wrap" id="storeTabsWrap"></div>
         <div class="my-apps-launcher-bar" id="myAppsLauncherBar" aria-label="MY Apps 바로가기">
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="bulletin" title="업무 플랫폼" aria-label="업무 플랫폼">
-            <img src="./lib/icons/icon_bulletin.png?v=2.2.0" alt="업무 플랫폼" class="my-app-icon-img">
+            <img src="./lib/icons/icon_bulletin.png?v=2.3.0" alt="업무 플랫폼" class="my-app-icon-img">
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="notes" title="MY 노트" aria-label="MY 노트">
-            <img src="./lib/icons/icon_notes.png?v=2.2.0" alt="MY 노트" class="my-app-icon-img">
+            <img src="./lib/icons/icon_notes.png?v=2.3.0" alt="MY 노트" class="my-app-icon-img">
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="pdf" title="MY PDF" aria-label="MY PDF">
-            <img src="./lib/icons/icon_pdf.png?v=2.2.0" alt="MY PDF" class="my-app-icon-img">
+            <img src="./lib/icons/icon_pdf.png?v=2.3.0" alt="MY PDF" class="my-app-icon-img">
           </button>
           <div class="my-utility-menu-wrap" id="myUtilityMenuWrap">
             <button type="button" class="my-app-icon-btn" id="myUtilityMenuBtn" data-action="toggleUtilityMenu" title="MY 서클서치·캡쳐·화면보안 설정" aria-label="MY 서클서치·캡쳐·화면보안 설정" aria-haspopup="menu" aria-expanded="false">
-              <img src="./lib/icons/icon_utility.png?v=2.2.0" alt="MY 서클서치·캡쳐·화면보안 설정" class="my-app-icon-img">
+              <img src="./lib/icons/icon_utility.png?v=2.3.0" alt="MY 서클서치·캡쳐·화면보안 설정" class="my-app-icon-img">
             </button>
             <div class="my-utility-popover" id="myUtilityMenuPopover" role="menu" aria-label="유틸리티 설정 메뉴">
               <button type="button" class="my-utility-popover-item" role="menuitem" data-action="launchMyApp" data-app="circle" title="MY 서클서치 환경설정 열기">
@@ -9495,7 +9731,8 @@
           <div class="memo-toolbar-controls">
             <div id="memoColorFilterBar" class="memo-color-filter-bar" title="색상별 필터"></div>
             <button type="button" id="memoPinnedFilterBtn" class="btn" data-action="toggleMemoPinnedFilter" title="고정된 포스트잇만 강조" style="height:30px; padding:0 9px; font-size:11.5px;">고정만</button>
-            <button type="button" class="btn" data-action="autoArrangeMemos" title="포스트잇 깔끔하게 자동 정렬" style="height:30px; padding:0 9px; font-size:11.5px;">자동 정렬</button>
+            <button type="button" id="memoSnapToggleBtn" class="btn is-on" data-action="toggleMemoSnap" title="격자·인접 카드 자석 정렬 켜기/끄기 (드래그 중 Alt로 일시 해제)" style="height:30px; padding:0 9px; font-size:11.5px;">자석 켜짐</button>
+            <button type="button" class="btn" data-action="autoArrangeMemos" title="균일한 오와 열 격자로 포스트잇 칼정렬" style="height:30px; padding:0 9px; font-size:11.5px;">자동 정렬</button>
           </div>
           <span id="memoCountBadge" class="memo-count-badge">0장</span>
         </div>
@@ -9564,10 +9801,10 @@
               <!-- DESKTOP WIDGET CONTROL BAR (V1.10.0 ZEN STYLE) -->
         <div class="desktop-widget-control-bar" id="desktopWidgetBar">
           <div class="widget-bar-left">
-            <!-- 1. 위젯 모드 / 창 모드 버튼 (78px 고정) -->
-            <button type="button" class="widget-mode-toggle-btn" id="btnWidgetModeToggle" title="위젯 모드로 전환 (상단 타이틀바 숨김 및 창 크기/위치 완전 고정)">
+            <!-- 1. 바탕화면 투명 위젯 ON/OFF 버튼 (데스크톱 앱 전용) -->
+            <button type="button" class="widget-mode-toggle-btn" id="btnWidgetModeToggle" title="바탕화면 투명 월간 달력 위젯 켜기/끄기">
               <span id="widgetBtnIcon" style="display:inline-flex; align-items:center;"></span>
-              <span id="widgetBtnText">위젯 모드</span>
+              <span id="widgetBtnText">바탕화면 위젯</span>
             </button>
             <!-- 2. 다크 모드 / 화이트 모드 버튼 (86px 고정) -->
             <button type="button" class="widget-theme-toggle-btn" id="btnThemeToggle" title="다크 모드로 전환">
@@ -9588,12 +9825,14 @@
         </div>
 </aside>
     </main>
+
+    <!-- [V2.3.0] FULL-PAGE SETTINGS VIEW (PlanB 스타일) -->
+    <section id="settingsView" class="settings-full-view" hidden aria-label="설정"></section>
   </div>
 
   <!-- MODALS -->
   <dialog id="editor"></dialog>
   <dialog id="detail"></dialog>
-  <dialog id="settings"></dialog>
   <dialog id="reportModal" class="modal"><div id="reportModalContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="dailyBriefingModal" class="modal"><div id="dailyBriefingContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="linkInputModal" class="modal" style="width:398px; max-width:calc(100vw - 24px); padding:0; border-radius:18px; border:1px solid rgba(203,213,225,0.9); box-shadow:0 26px 60px rgba(15,23,42,0.2);"></dialog>
@@ -9643,9 +9882,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.2.0"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.3.0"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.2.0"></script>
+  <script src="./lib/little-note-editor.js?v=2.3.0"></script>
 
   <script>
     (function () {
@@ -9654,7 +9893,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.2.0';
+      window.APP_VERSION = 'v2.3.0';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -12675,6 +12914,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         try {
           localStorage.setItem(VIEW_PREFS_KEY, JSON.stringify(viewPrefs));
         } catch (e) {}
+        if (typeof scheduleWidgetSnapshotPush === 'function') scheduleWidgetSnapshotPush();
         return viewPrefs;
       }
 
@@ -13479,6 +13719,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         storageSet(key, JSON.stringify(next));
         if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
         if (!silent && typeof markLocalCloudModified === 'function') markLocalCloudModified();
+        if (typeof scheduleWidgetSnapshotPush === 'function') scheduleWidgetSnapshotPush();
         return true;
       }
 
@@ -14243,9 +14484,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if ($('headerSearchWrap') && $('headerSearchWrap').classList.contains('is-open')) {
           renderHeaderSearchResults();
         }
+        if (typeof scheduleWidgetSnapshotPush === 'function') scheduleWidgetSnapshotPush();
       }
 
       function setView(view) {
+        if (ui.settingsOpen) closeSettingsView();
         const nextView = (view === 'memo') ? 'memo' : 'calendar';
         ui.view = nextView;
         const mainGrid = document.querySelector('.main-grid');
@@ -16584,34 +16827,155 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (!list.length) return;
         const snapshot = JSON.parse(JSON.stringify(list));
         const viewEl = $('memoView');
-        const availW = Math.max(360, (viewEl && viewEl.clientWidth ? viewEl.clientWidth : 1120) - 48);
+        const grid = 20;
+        const gap = 20;
+        const padX = 20;
+        const padY = 20;
+        const availW = Math.max(260, (viewEl && viewEl.clientWidth ? viewEl.clientWidth : 1120) - padX * 2);
         const ordered = [...list].sort((a, b) => {
           if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-          return b.updatedAt.localeCompare(a.updatedAt);
+          return (b.updatedAt || '').localeCompare(a.updatedAt || '');
         });
-        const gapX = 18;
-        const gapY = 18;
-        let curX = 24;
-        let curY = 24;
-        let rowMaxH = 0;
+
+        // [V2.3.0] 진짜 오와 열 칼정렬: 균일 열 수 · 균일 너비 · 균일 행 높이(20px 격자 배수)
+        const minCardW = 240;
+        const maxCardW = 340;
+        const cols = Math.max(1, Math.min(6, Math.floor((availW + gap) / (minCardW + gap))));
+        const rawColW = Math.floor((availW - gap * (cols - 1)) / cols);
+        const colW = Math.max(200, Math.min(maxCardW, Math.floor(rawColW / grid) * grid));
+        const rowH = 220;
+
         ordered.forEach((m, idx) => {
-          const w = Math.max(200, Math.min(760, m.w || 256));
-          const h = m.collapsed ? 34 : Math.max(156, Math.min(880, m.h || 224));
-          if (curX > 24 && curX + w > availW + 24) {
-            curX = 24;
-            curY += rowMaxH + gapY;
-            rowMaxH = 0;
-          }
-          m.x = curX;
-          m.y = curY;
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          m.x = padX + col * (colW + gap);
+          m.y = padY + row * (rowH + gap);
+          m.w = colW;
+          if (!m.collapsed) m.h = rowH;
           m.z = idx + 1;
-          curX += w + gapX;
-          rowMaxH = Math.max(rowMaxH, h);
         });
+
         saveStickyMemos(ordered);
         renderMemos();
         if (viewEl) viewEl.scrollTo({ top: 0, behavior: 'smooth' });
-        showPostitUndoToast('포스트잇을 깔끔하게 정렬했습니다.', snapshot);
+        showPostitUndoToast(`포스트잇을 ${cols}열 격자로 칼정렬했습니다.`, snapshot);
+      }
+
+      /* [V2.3.0] 포스트잇 자석 스냅 & 스마트 정렬 가이드선 헬퍼 */
+      const MEMO_SNAP_KEY = 'todoCalendar.memoSnapEnabled';
+      let _memoSnapEnabled = localStorage.getItem(MEMO_SNAP_KEY) !== 'false';
+      const POSTIT_GRID = 20;
+      const POSTIT_SNAP_DIST = 9;
+
+      function updateMemoSnapBtnUI() {
+        const btn = $('memoSnapToggleBtn');
+        if (!btn) return;
+        btn.classList.toggle('is-on', _memoSnapEnabled);
+        btn.textContent = _memoSnapEnabled ? '자석 켜짐' : '자석 꺼짐';
+      }
+
+      function ensurePostitGuideLines() {
+        const canvas = $('memoCanvas');
+        if (!canvas) return { gv: null, gh: null };
+        let gv = $('postitGuideV');
+        let gh = $('postitGuideH');
+        if (!gv) {
+          gv = document.createElement('div');
+          gv.id = 'postitGuideV';
+          gv.className = 'postit-guide-v';
+          canvas.appendChild(gv);
+        }
+        if (!gh) {
+          gh = document.createElement('div');
+          gh.id = 'postitGuideH';
+          gh.className = 'postit-guide-h';
+          canvas.appendChild(gh);
+        }
+        return { gv, gh };
+      }
+
+      function hidePostitGuides() {
+        const gv = $('postitGuideV');
+        const gh = $('postitGuideH');
+        if (gv) gv.style.display = 'none';
+        if (gh) gh.style.display = 'none';
+      }
+
+      function getOtherPostitRects(excludeId) {
+        const rects = [];
+        document.querySelectorAll('#memoCanvas .postit-note').forEach(el => {
+          if (el.dataset.id === String(excludeId)) return;
+          const x = parseInt(el.style.left || '0', 10);
+          const y = parseInt(el.style.top || '0', 10);
+          const w = el.offsetWidth || parseInt(el.style.width || '256', 10);
+          const h = el.offsetHeight || parseInt(el.style.height || '224', 10);
+          rects.push({ x, y, r: x + w, b: y + h, w, h });
+        });
+        return rects;
+      }
+
+      function snapPostitPosition(rawX, rawY, w, h, excludeId, altBypass) {
+        if (!_memoSnapEnabled || altBypass) {
+          hidePostitGuides();
+          return { x: Math.max(14, Math.round(rawX)), y: Math.max(14, Math.round(rawY)) };
+        }
+        const others = getOtherPostitRects(excludeId);
+        let x = rawX, y = rawY;
+        let guideX = null, guideY = null;
+        let bestDx = POSTIT_SNAP_DIST + 1;
+        let bestDy = POSTIT_SNAP_DIST + 1;
+        const GAP = 20;
+
+        for (const o of others) {
+          const xCands = [
+            [o.x, o.x],
+            [o.r, o.r],
+            [o.r + GAP, o.r + GAP],
+            [o.x - GAP - w, o.x - GAP],
+            [o.r - w, o.r],
+            [o.x - w, o.x]
+          ];
+          for (const [tx, gx] of xCands) {
+            const d = Math.abs(rawX - tx);
+            if (d < bestDx) { bestDx = d; x = tx; guideX = gx; }
+          }
+          const yCands = [
+            [o.y, o.y],
+            [o.b, o.b],
+            [o.b + GAP, o.b + GAP],
+            [o.y - GAP - h, o.y - GAP],
+            [o.b - h, o.b],
+            [o.y - h, o.y]
+          ];
+          for (const [ty, gy] of yCands) {
+            const d = Math.abs(rawY - ty);
+            if (d < bestDy) { bestDy = d; y = ty; guideY = gy; }
+          }
+        }
+
+        if (bestDx > POSTIT_SNAP_DIST) x = Math.round(rawX / POSTIT_GRID) * POSTIT_GRID;
+        if (bestDy > POSTIT_SNAP_DIST) y = Math.round(rawY / POSTIT_GRID) * POSTIT_GRID;
+        x = Math.max(20, Math.round(x));
+        y = Math.max(20, Math.round(y));
+
+        const { gv, gh } = ensurePostitGuideLines();
+        if (gv) {
+          if (guideX !== null && bestDx <= POSTIT_SNAP_DIST) { gv.style.left = guideX + 'px'; gv.style.display = 'block'; }
+          else gv.style.display = 'none';
+        }
+        if (gh) {
+          if (guideY !== null && bestDy <= POSTIT_SNAP_DIST) { gh.style.top = guideY + 'px'; gh.style.display = 'block'; }
+          else gh.style.display = 'none';
+        }
+        return { x, y };
+      }
+
+      function snapPostitSize(rawW, rawH, altBypass) {
+        if (!_memoSnapEnabled || altBypass) return { w: rawW, h: rawH };
+        return {
+          w: Math.max(200, Math.min(760, Math.round(rawW / POSTIT_GRID) * POSTIT_GRID)),
+          h: Math.max(160, Math.min(880, Math.round(rawH / POSTIT_GRID) * POSTIT_GRID))
+        };
       }
 
       function toggleChecklistOnTextarea(ta) {
@@ -17374,10 +17738,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 }
                 const curScrollTop = viewEl ? viewEl.scrollTop : 0;
                 const curScrollLeft = viewEl ? viewEl.scrollLeft : 0;
-                const nx = Math.max(14, Math.round(origX + dx + (curScrollLeft - startScrollLeft)));
-                const ny = Math.max(14, Math.round(origY + dy + (curScrollTop - startScrollTop)));
-                card.style.left = nx + 'px';
-                card.style.top = ny + 'px';
+                const rawX = origX + dx + (curScrollLeft - startScrollLeft);
+                const rawY = origY + dy + (curScrollTop - startScrollTop);
+                const snapped = snapPostitPosition(rawX, rawY, card.offsetWidth || 260, card.offsetHeight || 220, id, me.altKey);
+                card.style.left = snapped.x + 'px';
+                card.style.top = snapped.y + 'px';
               };
 
               const onUp = () => {
@@ -17385,6 +17750,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 head.removeEventListener('pointerup', onUp);
                 head.removeEventListener('pointercancel', onUp);
                 card.classList.remove('is-dragging');
+                hidePostitGuides();
                 if (moved) {
                   const nx = parseInt(card.style.left || '24', 10);
                   const ny = parseInt(card.style.top || '24', 10);
@@ -17416,13 +17782,14 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               card.classList.add('is-resizing');
 
               const onMove = (me) => {
+                const rawW = origW + (me.clientX - startX);
+                const rawH = origH + (me.clientY - startY);
+                const sn = snapPostitSize(rawW, rawH, me.altKey);
                 if (mode === 'e' || mode === 'se') {
-                  const nw = Math.max(200, Math.min(760, Math.round(origW + (me.clientX - startX))));
-                  card.style.width = nw + 'px';
+                  card.style.width = Math.max(200, Math.min(760, Math.round(sn.w))) + 'px';
                 }
                 if (mode === 's' || mode === 'se') {
-                  const nh = Math.max(156, Math.min(880, Math.round(origH + (me.clientY - startY))));
-                  card.style.height = nh + 'px';
+                  card.style.height = Math.max(156, Math.min(880, Math.round(sn.h))) + 'px';
                 }
               };
               const onUp = () => {
@@ -17830,39 +18197,56 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         };
         const lastAutoBackupText = fmtBackupStamp(lastAutoBackupRaw);
+        const wCfg = desktopWidgetState.config || getDefaultDesktopWidgetConfig();
+        const widgetBgPalette = ['#ffffff', '#f8fafc', '#fffbeb', '#ecfdf5', '#eff6ff', '#212632', '#0f172a'];
 
-        const modal = $('settings');
-        modal.innerHTML = `
-          <div class="modal-frame" style="width:100%; max-width:100%; box-sizing:border-box; overflow:hidden;">
-            <div class="zen-ed-head">
-              <div class="zen-ed-title-group">
-                <span class="zen-ed-badge" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                  </svg>
-                </span>
-                <div class="zen-ed-title-copy">
-                  <h2 class="zen-ed-title">설정</h2>
-                  <span class="zen-ed-subtitle">알림 동작 · 자동 백업 · 일정 데이터 관리</span>
-                </div>
-              </div>
-              <button type="button" class="zen-ed-close" data-action="closeSettings" aria-label="닫기" title="닫기 (Esc)">${icon('close')}</button>
-            </div>
+        const viewContainer = $('settingsView');
+        if (!viewContainer) return;
+        const activeTab = (typeof _settingsActiveTab === 'string' && _settingsActiveTab) ? _settingsActiveTab : 'general';
+        const effectiveTab = (!isDesktopEnv && activeTab === 'widget') ? 'general' : activeTab;
+        _settingsActiveTab = effectiveTab;
 
-            <div class="zen-ed-segmented-wrap">
-              <div class="zen-ed-segmented">
-                <button type="button" class="settings-tab-btn zen-ed-seg-btn is-active" data-settings-tab="general">알림 · 일반</button>
-                <button type="button" class="settings-tab-btn zen-ed-seg-btn" data-settings-tab="appearance">모양 · 보기</button>
-                <button type="button" class="settings-tab-btn zen-ed-seg-btn" data-settings-tab="data">데이터 · 백업</button>
-                <button type="button" class="settings-tab-btn zen-ed-seg-btn" data-settings-tab="shortcuts">단축키</button>
-              </div>
-            </div>
+        viewContainer.innerHTML = `
+          <div class="sfv-topbar">
+            <button type="button" class="sfv-back-btn" data-action="closeSettings" title="이전 화면으로 돌아가기 (Esc)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>설정</span>
+            </button>
+            <button type="button" class="zen-ed-btn-primary" data-action="closeSettings" title="설정 완료 후 돌아가기 (Esc)" style="height:32px; padding:0 16px;">완료</button>
+          </div>
 
-            <div class="modal-body" style="padding:14px 20px 18px; gap:4px; box-sizing:border-box; overflow-y:auto; width:100%;">
-              
-              <!-- [TAB 1] 알림 · 일반 -->
-              <div id="settingsPaneGeneral" style="display:flex; flex-direction:column; gap:4px; width:100%;">
+          <div class="sfv-layout">
+            <nav class="sfv-sidebar" aria-label="설정 카테고리">
+              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'general' ? ' is-active' : ''}" data-settings-tab="general">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>일반 · 알림</span>
+              </button>
+              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'appearance' ? ' is-active' : ''}" data-settings-tab="appearance">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"/></svg>
+                <span>모양 · 보기</span>
+              </button>
+              ${isDesktopEnv ? `
+              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'widget' ? ' is-active' : ''}" data-settings-tab="widget">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>위젯</span>
+              </button>` : ''}
+              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'data' ? ' is-active' : ''}" data-settings-tab="data">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                <span>데이터 · 백업</span>
+              </button>
+              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'shortcuts' ? ' is-active' : ''}" data-settings-tab="shortcuts">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>단축키 · 정보</span>
+              </button>
+            </nav>
+
+            <div class="sfv-content-scroll">
+              <div class="sfv-content-inner">
+
+              <!-- [TAB 1] 일반 · 알림 -->
+              <div id="settingsPaneGeneral" style="display:${effectiveTab === 'general' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
+                <h2 class="sfv-pane-title">일반 · 알림</h2>
+                <p class="sfv-pane-sub">자동 알림 동작, Windows 시작 프로그램 및 공용 API 키를 관리합니다.</p>
                 <div class="zen-ed-section-label">알림 설정</div>
 
                 <!-- 1-1. 전체 팝업 중지 -->
@@ -17926,8 +18310,10 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
               </div>
 
-              <!-- [TAB 2] 모양 · 보기 (V2.2.0) -->
-              <div id="settingsPaneAppearance" style="display:none; flex-direction:column; gap:4px; width:100%;">
+              <!-- [TAB 2] 모양 · 보기 (V2.3.0) -->
+              <div id="settingsPaneAppearance" style="display:${effectiveTab === 'appearance' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
+                <h2 class="sfv-pane-title">모양 · 보기</h2>
+                <p class="sfv-pane-sub">앱 테마, 강조색, 캘린더 표시 방식을 취향에 맞게 설정합니다.</p>
                 <div class="zen-ed-section-label">테마 · 강조 색상</div>
 
                 <div class="zen-ed-row">
@@ -18000,8 +18386,106 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 </div>
               </div>
 
-              <!-- [TAB 3] 데이터 · 백업 -->
-              <div id="settingsPaneData" style="display:none; flex-direction:column; gap:4px; width:100%;">
+              ${isDesktopEnv ? `
+              <!-- [TAB 3] 바탕화면 위젯 (V2.3.0 데스크톱 전용) -->
+              <div id="settingsPaneWidget" style="display:${effectiveTab === 'widget' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
+                <h2 class="sfv-pane-title">바탕화면 위젯</h2>
+                <p class="sfv-pane-sub">Windows 바탕화면에 월간 달력만 투명하게 띄우고, 더블 클릭·Enter로 본체 창 없이 일정을 즉시 추가합니다.</p>
+
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">바탕화면 위젯 사용하기</div>
+                    <div class="zen-ed-row-desc">켜 두면 앱을 껐다 켜거나 PC를 재부팅해도 저장된 위치·투명도로 자동 복원됩니다.</div>
+                  </div>
+                  <label class="zen-switch" title="바탕화면 위젯 켜기/끄기">
+                    <input type="checkbox" id="widgetEnabledCb" ${wCfg.enabled ? 'checked' : ''}>
+                    <span class="zen-slider"></span>
+                  </label>
+                </div>
+
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">배경화면 모드 (클릭 투과)</div>
+                    <div class="zen-ed-row-desc">켜면 위젯이 마우스 클릭·호버를 통과해 바탕화면처럼 뒤에 깔립니다. 끄면 이동·입력·크기 조절이 가능합니다.</div>
+                  </div>
+                  <label class="zen-switch" title="배경화면 클릭 투과 모드">
+                    <input type="checkbox" id="widgetWallpaperCb" ${wCfg.wallpaperMode ? 'checked' : ''}>
+                    <span class="zen-slider"></span>
+                  </label>
+                </div>
+
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">위치 · 크기 잠금</div>
+                    <div class="zen-ed-row-desc">실수로 위젯을 끌거나 크기를 바꾸지 않도록 고정합니다.</div>
+                  </div>
+                  <label class="zen-switch" title="위치 및 크기 잠금">
+                    <input type="checkbox" id="widgetLockedCb" ${wCfg.locked ? 'checked' : ''}>
+                    <span class="zen-slider"></span>
+                  </label>
+                </div>
+
+                <div class="zen-ed-hairline" aria-hidden="true"></div>
+                <div class="zen-ed-section-label">위젯 꾸미기</div>
+
+                <div class="zen-ed-row zen-ed-row-block">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">배경 투명도</div>
+                    <div class="zen-ed-row-desc">숫자가 클수록 바탕화면이 더 잘 비칩니다. 날짜와 일정 글자는 항상 또렷하게 유지됩니다.</div>
+                  </div>
+                  <div class="sfv-range-row">
+                    <input type="range" id="widgetBgTransRange" min="0" max="95" step="1" value="${wCfg.bgTransparency}" title="배경 투명도 조절">
+                    <span class="sfv-range-val" id="widgetBgTransVal">${wCfg.bgTransparency}%</span>
+                  </div>
+                </div>
+
+                <div class="zen-ed-row zen-ed-row-block">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">배경 색상</div>
+                    <div class="zen-ed-row-desc">바탕화면 분위기에 어울리는 위젯 배경색을 고릅니다.</div>
+                  </div>
+                  <div class="zen-accent-swatches" id="widgetBgSwatches">
+                    ${widgetBgPalette.map(hex => `<button type="button" class="sfv-widget-bg-swatch${String(wCfg.bgColor || '').toLowerCase() === hex ? ' is-active' : ''}" data-wbg="${hex}" style="background:${hex};" title="배경색 ${hex}" aria-label="배경색 ${hex}"></button>`).join('')}
+                  </div>
+                </div>
+
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">글자색</div>
+                    <div class="zen-ed-row-desc">자동은 배경 밝기에 맞춰 가장 잘 보이는 색상을 선택합니다.</div>
+                  </div>
+                  <div class="zen-seg-inline" id="widgetTextModeSeg">
+                    <button type="button" data-wtext="auto" class="${wCfg.textMode === 'auto' ? 'is-active' : ''}">자동</button>
+                    <button type="button" data-wtext="light" class="${wCfg.textMode === 'light' ? 'is-active' : ''}">밝게</button>
+                    <button type="button" data-wtext="dark" class="${wCfg.textMode === 'dark' ? 'is-active' : ''}">어둡게</button>
+                  </div>
+                </div>
+
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">글자 크기</div>
+                    <div class="zen-ed-row-desc">크게 설정하면 날짜와 일정 제목이 더 큼직하게 보입니다.</div>
+                  </div>
+                  <div class="zen-seg-inline" id="widgetFontSizeSeg">
+                    <button type="button" data-wfs="small" class="${wCfg.fontSize === 'small' ? 'is-active' : ''}">작게</button>
+                    <button type="button" data-wfs="normal" class="${wCfg.fontSize === 'normal' ? 'is-active' : ''}">보통</button>
+                    <button type="button" data-wfs="large" class="${wCfg.fontSize === 'large' ? 'is-active' : ''}">크게</button>
+                  </div>
+                </div>
+
+                <div class="zen-ed-row">
+                  <div class="zen-ed-row-info">
+                    <div class="zen-ed-row-label">위젯 위치 초기화</div>
+                    <div class="zen-ed-row-desc">위젯이 화면 밖으로 벗어났을 때 기본 위치·크기로 되돌립니다.</div>
+                  </div>
+                  <button type="button" class="zen-ed-btn-secondary" id="widgetResetPosBtn" style="height:30px; font-size:12px; padding:0 12px;">위치 초기화</button>
+                </div>
+              </div>` : ''}
+
+              <!-- [TAB 4] 데이터 · 백업 -->
+              <div id="settingsPaneData" style="display:${effectiveTab === 'data' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
+                <h2 class="sfv-pane-title">데이터 · 백업</h2>
+                <p class="sfv-pane-sub">1시간 자동 전체 백업과 수동 파일(.dday) 내보내기·가져오기 및 초기화</p>
                 <div class="zen-ed-section-label">자동 전체 백업</div>
 
                 <!-- 2-1. 1시간 자동 전체 백업 (ON/OFF 토글 + 헤더 빨간 점 1:1 연동) -->
@@ -18094,8 +18578,10 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
               </div>
 
-              <!-- [TAB 4] 단축키 일람표 (V2.2.0) -->
-              <div id="settingsPaneShortcuts" style="display:none; flex-direction:column; gap:4px; width:100%;">
+              <!-- [TAB 5] 단축키 · 정보 (V2.3.0) -->
+              <div id="settingsPaneShortcuts" style="display:${effectiveTab === 'shortcuts' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
+                <h2 class="sfv-pane-title">단축키 · 정보</h2>
+                <p class="sfv-pane-sub">키보드 단축키 일람표 및 앱 버전 정보</p>
                 <div class="zen-ed-section-label">키보드 단축키 안내</div>
                 <div class="zen-shortcut-list">
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">새 일정 등록</span><kbd class="zen-shortcut-kbd">N</kbd></div>
@@ -18108,44 +18594,94 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">이전 / 다음 달 이동</span><kbd class="zen-shortcut-kbd">Ctrl + ← / →</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">이전 / 다음 연도 이동</span><kbd class="zen-shortcut-kbd">Ctrl + ↑ / ↓</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">날짜 셀 이동 (1일 / 7일)</span><kbd class="zen-shortcut-kbd">방향키</kbd></div>
-                  <div class="zen-shortcut-row"><span class="zen-shortcut-desc">열린 창 · 팝오버 닫기</span><kbd class="zen-shortcut-kbd">Esc</kbd></div>
+                  <div class="zen-shortcut-row"><span class="zen-shortcut-desc">설정 닫기 · 열린 창 닫기</span><kbd class="zen-shortcut-kbd">Esc</kbd></div>
+                </div>
+                <div class="sfv-footer-bar">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="zen-footer-brand">MY 일정관리</span>
+                    <span class="zen-ver-badge">v2.3.0</span>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    
+                  </div>
                 </div>
               </div>
 
-            </div>
-
-            <!-- 공통 하단: 앱 정보 및 [닫기] 버튼 -->
-            <div class="zen-ed-foot">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span class="zen-footer-brand">MY 일정관리</span>
-                <span class="zen-ver-badge">v2.2.0</span>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                
-                <button type="button" class="zen-ed-btn-primary" data-action="closeSettings">닫기</button>
               </div>
             </div>
           </div>`;
 
-        // 탭 전환 핸들러
+        const modal = viewContainer;
+        // 좌측 카테고리 전환 핸들러
         const tabBtns = modal.querySelectorAll('.settings-tab-btn');
-        const paneGeneral = $('settingsPaneGeneral');
-        const paneAppearance = $('settingsPaneAppearance');
-        const paneData = $('settingsPaneData');
-        const paneShortcuts = $('settingsPaneShortcuts');
+        const paneMap = {
+          general: $('settingsPaneGeneral'),
+          appearance: $('settingsPaneAppearance'),
+          widget: $('settingsPaneWidget'),
+          data: $('settingsPaneData'),
+          shortcuts: $('settingsPaneShortcuts')
+        };
         tabBtns.forEach(btn => {
           btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-settings-tab');
-            tabBtns.forEach(b => {
-              const active = b.getAttribute('data-settings-tab') === target;
-              b.classList.toggle('is-active', active);
+            _settingsActiveTab = target;
+            tabBtns.forEach(b => b.classList.toggle('is-active', b.getAttribute('data-settings-tab') === target));
+            Object.entries(paneMap).forEach(([k, el]) => {
+              if (el) el.style.display = k === target ? 'flex' : 'none';
             });
-            if (paneGeneral) paneGeneral.style.display = target === 'general' ? 'flex' : 'none';
-            if (paneAppearance) paneAppearance.style.display = target === 'appearance' ? 'flex' : 'none';
-            if (paneData) paneData.style.display = target === 'data' ? 'flex' : 'none';
-            if (paneShortcuts) paneShortcuts.style.display = target === 'shortcuts' ? 'flex' : 'none';
           });
         });
+
+        // [V2.3.0] 위젯 설정 실시간 핸들러
+        const postWidgetPatch = (patch) => {
+          desktopWidgetState.config = Object.assign({}, desktopWidgetState.config || getDefaultDesktopWidgetConfig(), patch);
+          updateWidgetControlsUI();
+          if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
+            window.chrome.webview.postMessage(JSON.stringify(Object.assign({ type: 'setDesktopWidgetConfig' }, patch)));
+          }
+        };
+        const wEnCb = $('widgetEnabledCb');
+        if (wEnCb) wEnCb.addEventListener('change', () => postWidgetPatch({ enabled: wEnCb.checked }));
+        const wWmCb = $('widgetWallpaperCb');
+        if (wWmCb) wWmCb.addEventListener('change', () => postWidgetPatch({ wallpaperMode: wWmCb.checked }));
+        const wLkCb = $('widgetLockedCb');
+        if (wLkCb) wLkCb.addEventListener('change', () => postWidgetPatch({ locked: wLkCb.checked }));
+        const wTrRange = $('widgetBgTransRange');
+        const wTrVal = $('widgetBgTransVal');
+        if (wTrRange) {
+          wTrRange.addEventListener('input', () => {
+            const val = parseInt(wTrRange.value, 10);
+            if (wTrVal) wTrVal.textContent = val + '%';
+            postWidgetPatch({ bgTransparency: val });
+          });
+        }
+        modal.querySelectorAll('#widgetBgSwatches .sfv-widget-bg-swatch').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const hex = btn.getAttribute('data-wbg');
+            modal.querySelectorAll('#widgetBgSwatches .sfv-widget-bg-swatch').forEach(b => b.classList.toggle('is-active', b === btn));
+            postWidgetPatch({ bgColor: hex });
+          });
+        });
+        modal.querySelectorAll('#widgetTextModeSeg button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            modal.querySelectorAll('#widgetTextModeSeg button').forEach(b => b.classList.toggle('is-active', b === btn));
+            postWidgetPatch({ textMode: btn.getAttribute('data-wtext') });
+          });
+        });
+        modal.querySelectorAll('#widgetFontSizeSeg button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            modal.querySelectorAll('#widgetFontSizeSeg button').forEach(b => b.classList.toggle('is-active', b === btn));
+            postWidgetPatch({ fontSize: btn.getAttribute('data-wfs') });
+          });
+        });
+        const wResetBtn = $('widgetResetPosBtn');
+        if (wResetBtn) {
+          wResetBtn.addEventListener('click', () => {
+            postWidgetPatch({ resetPosition: true, enabled: true });
+            if (wEnCb) wEnCb.checked = true;
+            toast('위젯 위치와 크기가 초기화되었습니다.');
+          });
+        }
 
         // [V2.2.0] 모양 · 보기 설정 핸들러
         modal.querySelectorAll('#settingsThemeModeSeg button').forEach(btn => {
@@ -18412,11 +18948,31 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           };
         }
 
-        $('settings').showModal();
-        safePushModalState('settings');
+        const mgEl = document.querySelector('.main-grid');
+        if (mgEl) mgEl.style.display = 'none';
+        viewContainer.hidden = false;
+        ui.settingsOpen = true;
+        const sBtn = $('settingsBtn');
+        if (sBtn) sBtn.classList.add('active');
+        safePushModalState('settingsView');
         if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
           window.chrome.webview.postMessage(JSON.stringify({ type: 'getAutoStartup' }));
+          window.chrome.webview.postMessage(JSON.stringify({ type: 'getDesktopWidgetConfig' }));
         }
+      }
+
+      let _settingsActiveTab = 'general';
+
+      function closeSettingsView() {
+        const viewContainer = $('settingsView');
+        if (viewContainer) viewContainer.hidden = true;
+        const mgEl = document.querySelector('.main-grid');
+        if (mgEl) mgEl.style.display = '';
+        ui.settingsOpen = false;
+        const sBtn = $('settingsBtn');
+        if (sBtn) sBtn.classList.remove('active');
+        safeHistoryBack('settingsView');
+        render();
       }
 
 
@@ -23095,8 +23651,25 @@ function getRandomAppQuote() {
       /* =====================================================================
        * [V1.10.0] 데스크톱 위젯 모드 & 단독 최상단 알림 팝업 제어
        * ===================================================================== */
+      function getDefaultDesktopWidgetConfig() {
+        return {
+          enabled: false,
+          wallpaperMode: false,
+          locked: false,
+          bgTransparency: 68,
+          bgColor: '#ffffff',
+          textMode: 'auto',
+          fontSize: 'normal',
+          left: -1,
+          top: -1,
+          width: 780,
+          height: 540
+        };
+      }
+
       const desktopWidgetState = {
         isWidgetMode: false,
+        config: getDefaultDesktopWidgetConfig(),
         opacity: (() => {
           const saved = localStorage.getItem('app_screen_brightness_v210');
           if (saved !== null) {
@@ -23106,6 +23679,233 @@ function getRandomAppQuote() {
           return 100;
         })()
       };
+
+      let _widgetSnapTimer = null;
+      let _widgetTargetYear = null;
+      let _widgetTargetMonth = null;
+
+      function buildWidgetCalendarSnapshot(targetYear, targetMonth) {
+        const yr = (typeof targetYear === 'number' && !isNaN(targetYear)) ? targetYear : (_widgetTargetYear !== null ? _widgetTargetYear : ui.year);
+        const mo = (typeof targetMonth === 'number' && !isNaN(targetMonth)) ? targetMonth : (_widgetTargetMonth !== null ? _widgetTargetMonth : ui.month);
+        _widgetTargetYear = yr;
+        _widgetTargetMonth = mo;
+
+        const weekStart = viewPrefs.weekStartDay === 1 ? 1 : 0;
+        const firstDayOfMonth = new Date(yr, mo, 1, 12);
+        const startOffset = (firstDayOfMonth.getDay() - weekStart + 7) % 7;
+        const first = new Date(yr, mo, 1 - startOffset, 12);
+        const lastCell = new Date(first);
+        lastCell.setDate(first.getDate() + 41);
+        const startRange = dateStr(first), endRange = dateStr(lastCell);
+        const todayStr = today();
+
+        try { syncRecurringInstances(startRange, endRange); } catch (e) {}
+
+        const byDate = new Map();
+        for (const t of (data.tasks || [])) {
+          if (ui.hideCompleted && t.completed) continue;
+          const tStart = t.startDate || t.dueDate;
+          const tEnd = t.dueDate;
+          if (tStart <= endRange && tEnd >= startRange) {
+            const curStart = tStart < startRange ? startRange : tStart;
+            const curEnd = tEnd > endRange ? endRange : tEnd;
+            let cur = curStart;
+            while (cur <= curEnd) {
+              if (!byDate.has(cur)) byDate.set(cur, []);
+              byDate.get(cur).push(t);
+              cur = addDays(cur, 1);
+            }
+          }
+        }
+
+        const accentObj = ZEN_ACCENTS.find(a => a.id === viewPrefs.accentColor) || ZEN_ACCENTS[0];
+        const days = [];
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(first);
+          d.setDate(first.getDate() + i);
+          const s = dateStr(d);
+          const dow = d.getDay();
+          const builtinHol = getEffectiveBuiltinHolidayName(s);
+          let extraText = '';
+          let extraIsHoliday = false;
+          if (builtinHol) {
+            extraText = builtinHol;
+            extraIsHoliday = true;
+          } else if (lunarConverter) {
+            try {
+              lunarConverter.setSolarDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+              const lDate = lunarConverter.getLunarCalendar();
+              const isInter = !!lDate.intercalation;
+              const lm = lDate.month, ld = lDate.day;
+              let fest = '';
+              if (!isInter) {
+                if (lm === 1 && ld === 15) fest = '정월대보름';
+                else if (lm === 3 && ld === 3) fest = '삼짇날';
+                else if (lm === 5 && ld === 5) fest = '단오';
+                else if (lm === 6 && ld === 15) fest = '유두';
+                else if (lm === 7 && ld === 7) fest = '칠석';
+                else if (lm === 7 && ld === 15) fest = '백중';
+                else if (lm === 9 && ld === 9) fest = '중양절';
+              }
+              if (fest) extraText = fest;
+              else if (dow === 0 || (viewPrefs.showWeekends === false && dow === 1)) extraText = `${lm}. ${ld}`;
+            } catch (e) {}
+          }
+          const rawTasks = (byDate.get(s) || []).sort(calendarTaskSort);
+          const tasks = rawTasks.map(t => {
+            const isPeriod = !!(t.startDate && t.dueDate && t.startDate < t.dueDate);
+            const periodIdx = isPeriod ? (data.tasks || []).indexOf(t) : -1;
+            const pColor = (periodIdx >= 0 && typeof PERIOD_PALETTE !== 'undefined') ? PERIOD_PALETTE[periodIdx % PERIOD_PALETTE.length].line : accentObj.hex;
+            return {
+              id: String(t.id),
+              title: String(t.title || ''),
+              time: String(t.time || ''),
+              location: String(t.location || ''),
+              priority: String(t.priority || 'normal'),
+              titleColor: t.titleColor ? String(resolveDisplayTitleColor(t.titleColor) || t.titleColor) : '',
+              completed: !!t.completed,
+              isPast: (viewPrefs.dimPast !== false) && !t.completed && ((t.dueDate || t.startDate) < todayStr),
+              isHoliday: !isWork(t),
+              isRecurring: !!(t.recurringId || t.recurrenceType),
+              isPeriod,
+              periodColor: isPeriod ? pColor : '',
+              periodPos: isPeriod ? (s === t.startDate ? 'start' : (s === t.dueDate ? 'end' : 'mid')) : 'single'
+            };
+          });
+          days.push({
+            date: s,
+            day: d.getDate(),
+            dayOfWeek: dow,
+            isOutside: d.getMonth() !== mo,
+            isToday: s === todayStr,
+            isHoliday: holidayCache.has(s),
+            extraText,
+            extraIsHoliday,
+            weekNum: getISOWeekNumber(d),
+            tasks
+          });
+        }
+
+        return {
+          year: yr,
+          month: mo,
+          today: todayStr,
+          activeStoreId: String(getActiveStoreId()),
+          stores: getStoreList().map(st => ({ id: String(st.id), name: String(st.name || '') })),
+          weekStartDay: weekStart,
+          showWeekends: viewPrefs.showWeekends !== false,
+          showWeekNumbers: !!viewPrefs.showWeekNumbers,
+          accentColor: accentObj.hex,
+          days
+        };
+      }
+
+      function pushWidgetSnapshotNow(yr, mo) {
+        if (!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function')) return;
+        try {
+          const snapshot = buildWidgetCalendarSnapshot(yr, mo);
+          window.chrome.webview.postMessage(JSON.stringify({ type: 'widgetSnapshotData', snapshot }));
+        } catch (e) {}
+      }
+
+      function handleWidgetBridgeMessage(msg) {
+        if (!msg) return false;
+        if (msg.type === 'desktopWidgetConfigUpdate' && msg.config) {
+          desktopWidgetState.config = Object.assign({}, getDefaultDesktopWidgetConfig(), msg.config);
+          desktopWidgetState.isWidgetMode = !!desktopWidgetState.config.enabled;
+          updateWidgetControlsUI();
+          if (ui.settingsOpen) {
+            const enCb = $('widgetEnabledCb'); if (enCb) enCb.checked = !!desktopWidgetState.config.enabled;
+            const wmCb = $('widgetWallpaperCb'); if (wmCb) wmCb.checked = !!desktopWidgetState.config.wallpaperMode;
+            const lkCb = $('widgetLockedCb'); if (lkCb) lkCb.checked = !!desktopWidgetState.config.locked;
+          }
+          return true;
+        }
+        if (msg.type === 'requestWidgetSnapshot') {
+          pushWidgetSnapshotNow(typeof msg.year === 'number' ? msg.year : undefined, typeof msg.month === 'number' ? msg.month : undefined);
+          return true;
+        }
+        if (msg.type === 'widgetQuickAdd' && msg.date && msg.text) {
+          const parsed = parseQuickAddText(msg.text);
+          if (!parsed.title) return true;
+          const nt = makeTask(msg.date);
+          nt.title = parsed.title;
+          nt.time = parsed.time;
+          nt.reminders = [];
+          nt.hourReminders = [];
+          nt.sameDayAlert = false;
+          const next = clone(data);
+          next.tasks.push(nt);
+          if (commit(next)) {
+            render();
+            toast(`위젯에서 일정이 등록되었습니다: ${nt.title}`);
+          }
+          return true;
+        }
+        if (msg.type === 'widgetToggleTask' && msg.id) {
+          const next = clone(data);
+          const t = (next.tasks || []).find(x => String(x.id) === String(msg.id));
+          if (t) {
+            t.completed = !t.completed;
+            t.completedDate = t.completed ? today() : '';
+            if (commit(next)) render();
+          }
+          return true;
+        }
+        if (msg.type === 'widgetDeleteTask' && msg.id) {
+          const prevSnap = clone(data);
+          const next = clone(data);
+          const t = (next.tasks || []).find(x => String(x.id) === String(msg.id));
+          if (t) {
+            if (t.recurringId && next.recurrings) {
+              const rule = next.recurrings.find(r => r.id === t.recurringId);
+              if (rule) {
+                rule.deletedDates = rule.deletedDates || [];
+                if (!rule.deletedDates.includes(t.dueDate)) rule.deletedDates.push(t.dueDate);
+              }
+            }
+            next.tasks = next.tasks.filter(x => String(x.id) !== String(msg.id));
+            if (commit(next)) {
+              render();
+              pushTaskUndoSnapshot('위젯에서 일정을 삭제했습니다.', prevSnap);
+            }
+          }
+          return true;
+        }
+        if (msg.type === 'widgetSwitchStore' && msg.storeId) {
+          switchStore(msg.storeId);
+          pushWidgetSnapshotNow(_widgetTargetYear, _widgetTargetMonth);
+          return true;
+        }
+        if (msg.type === 'widgetOpenTaskDetail') {
+          if (ui.settingsOpen) closeSettingsView();
+          if (msg.date) {
+            const dObj = parseDate(msg.date);
+            if (dObj && !isNaN(dObj.getTime())) {
+              ui.selected = msg.date;
+              ui.year = dObj.getFullYear();
+              ui.month = dObj.getMonth();
+              if (ui.view !== 'calendar') setView('calendar');
+              else render();
+            }
+          }
+          if (msg.id) {
+            const t = (data.tasks || []).find(x => String(x.id) === String(msg.id));
+            if (t) openEditor(t);
+          } else {
+            openEditor(null, msg.date || ui.selected || today());
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function scheduleWidgetSnapshotPush() {
+        if (!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function')) return;
+        if (!desktopWidgetState.config || !desktopWidgetState.config.enabled) return;
+        if (_widgetSnapTimer) clearTimeout(_widgetSnapTimer);
+        _widgetSnapTimer = setTimeout(() => pushWidgetSnapshotNow(_widgetTargetYear, _widgetTargetMonth), 60);
+      }
 
       function applyAppScreenBrightness(sliderVal) {
         const pct = Math.max(0, Math.min(100, isNaN(sliderVal) ? 100 : Math.round(sliderVal)));
@@ -23157,17 +23957,19 @@ function getRandomAppQuote() {
         const slider = $('desktopOpacitySlider');
         const valText = $('desktopOpacityVal');
 
+        const isDesktopEnvW = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
+        const isWidgetOn = !!(desktopWidgetState.config && desktopWidgetState.config.enabled);
+        desktopWidgetState.isWidgetMode = isWidgetOn;
+
         if (btnToggle && btnText) {
-          if (desktopWidgetState.isWidgetMode) {
-            btnToggle.classList.add('active');
-            if (btnIcon) btnIcon.innerHTML = SVG_ICON_WINDOW;
-            btnText.textContent = '창 모드';
-            btnToggle.title = '창 모드로 전환 (상단 타이틀바 복원 및 창 크기/위치 조절 가능)';
+          if (!isDesktopEnvW) {
+            btnToggle.style.display = 'none';
           } else {
-            btnToggle.classList.remove('active');
-            if (btnIcon) btnIcon.innerHTML = SVG_ICON_WIDGET;
-            btnText.textContent = '위젯 모드';
-            btnToggle.title = '위젯 모드로 전환 (상단 타이틀바 숨김 및 창 크기/위치 완전 고정)';
+            btnToggle.style.display = '';
+            btnToggle.classList.toggle('active', isWidgetOn);
+            if (btnIcon) btnIcon.innerHTML = isWidgetOn ? SVG_ICON_WINDOW : SVG_ICON_WIDGET;
+            btnText.textContent = isWidgetOn ? '위젯 켜짐' : '바탕화면 위젯';
+            btnToggle.title = isWidgetOn ? '바탕화면 투명 월간 달력 위젯 끄기' : '바탕화면 투명 월간 달력 위젯 켜기';
           }
         }
 
@@ -23187,17 +23989,20 @@ function getRandomAppQuote() {
 
         if (btnToggle) {
           btnToggle.addEventListener('click', () => {
-            desktopWidgetState.isWidgetMode = !desktopWidgetState.isWidgetMode;
+            const nextEnabled = !(desktopWidgetState.config && desktopWidgetState.config.enabled);
+            desktopWidgetState.config = Object.assign({}, desktopWidgetState.config || getDefaultDesktopWidgetConfig(), { enabled: nextEnabled });
+            desktopWidgetState.isWidgetMode = nextEnabled;
             updateWidgetControlsUI();
             if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
               window.chrome.webview.postMessage(JSON.stringify({
-                type: 'setWidgetMode',
-                widgetMode: desktopWidgetState.isWidgetMode
+                type: 'setDesktopWidgetConfig',
+                enabled: nextEnabled
               }));
+              if (nextEnabled) setTimeout(() => pushWidgetSnapshotNow(ui.year, ui.month), 120);
             }
-            toast(desktopWidgetState.isWidgetMode 
-              ? '위젯 모드가 적용되었습니다 (창 이동/크기조절 고정, 타이틀바 숨김).' 
-              : '일반 창 모드로 복원되었습니다 (창 이동/크기조절 가능).'
+            toast(nextEnabled
+              ? '바탕화면 투명 월간 달력 위젯을 켰습니다.'
+              : '바탕화면 위젯을 껐습니다.'
             );
           });
         }
@@ -23258,9 +24063,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.2.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.3.0">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.2.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.3.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -24812,7 +25617,7 @@ function getRandomAppQuote() {
           rebuildHolidays();
           ui.listSelectedTask = null;
           syncToDesktopHost(true);
-          if ($('settings') && $('settings').open) $('settings').close();
+          if ($('settingsView') && !$('settingsView').hidden) closeSettingsView();
           render();
           toast(`전체 백업(${storeEntries.length}개 일정표, ${totalTasks}건)이 복원되었습니다.`);
           return;
@@ -24859,7 +25664,7 @@ function getRandomAppQuote() {
         }
 
         if (commit(next)) {
-          if ($('settings') && $('settings').open) $('settings').close();
+          if ($('settingsView') && !$('settingsView').hidden) closeSettingsView();
           
           // [V1.7.0] 추가된 일정의 날짜로 캘린더 및 선택일 자동 이동
           const firstTask = tasksToMerge.find(t => t.startDate || t.dueDate);
@@ -25215,6 +26020,12 @@ function getRandomAppQuote() {
         else if (a === 'autoArrangeMemos') {
           autoArrangeStickyMemos();
         }
+        else if (a === 'toggleMemoSnap') {
+          _memoSnapEnabled = !_memoSnapEnabled;
+          localStorage.setItem(MEMO_SNAP_KEY, _memoSnapEnabled ? 'true' : 'false');
+          updateMemoSnapBtnUI();
+          toast(_memoSnapEnabled ? '포스트잇 자석 정렬이 켜졌습니다. (Alt 드래그 시 일시 해제)' : '포스트잇 자석 정렬이 꺼졌습니다.');
+        }
         else if (a === 'toggleMemoPinnedFilter') {
           ui.memoPinnedOnly = !ui.memoPinnedOnly;
           applyPostitSearchHighlight(true);
@@ -25232,7 +26043,7 @@ function getRandomAppQuote() {
         else if (a === 'deleteStickyMemo') {
           deleteStickyMemoWithUndo(b.dataset.id);
         }
-        else if (a === 'openBlackhole') {
+                else if (a === 'openBlackhole') {
           if (typeof handleBiLogoClick === 'function') handleBiLogoClick();
         }
         else if (a === 'toggleUtilityMenu') {
@@ -25282,7 +26093,8 @@ function getRandomAppQuote() {
           }
         }
         else if (a === 'settings') {
-          openSettings();
+          if (ui.settingsOpen) closeSettingsView();
+          else openSettings();
         }
         else if (a === 'registerStartupApp') {
           if (window.chrome && window.chrome.webview) {
@@ -25339,8 +26151,7 @@ function getRandomAppQuote() {
           }
         }
         else if (a === 'closeSettings') {
-          $('settings').close();
-          safeHistoryBack('settings');
+          closeSettingsView();
         }
 
         else if (a === 'exportBackup') {
@@ -25571,8 +26382,7 @@ function getRandomAppQuote() {
           const curStore = list.find(s => String(s.id) === String(getActiveStoreId())) || { name: '현재 일정표' };
           if (await appConfirm({ title: '일정 초기화', message: `[${curStore.name}]의 모든 일정을 초기화하시겠습니까?\n되돌릴 수 없습니다.`, confirmText: '초기화', cancelText: '취소', isDanger: true })) {
             commit(blank());
-            $('settings').close();
-            safeHistoryBack('settings');
+            closeSettingsView();
             render();
             toast('데이터가 초기화되었습니다.');
           }
@@ -25664,7 +26474,6 @@ function getRandomAppQuote() {
           openDailyBriefingModal(true);
         }
       }
-
 
       function openMiniGameModal(file, title) {
         const modal = $('miniGameModal');
@@ -26172,6 +26981,7 @@ function getRandomAppQuote() {
       }
 
 
+
       /* 외부 진단용 (콘솔에서 ScheduleApp.diagnostics() 로 상태 점검) */
       window.ScheduleApp = {
         version: 2,
@@ -26599,10 +27409,8 @@ function getRandomAppQuote() {
                 toast(data.message);
                 return;
               }
+              if (handleWidgetBridgeMessage(data)) return;
               if (data.type === 'windowStateUpdate') {
-                if (typeof data.isWidgetMode === 'boolean') {
-                  desktopWidgetState.isWidgetMode = data.isWidgetMode;
-                }
                 if (typeof data.opacity === 'number' && localStorage.getItem('app_screen_brightness_v210') !== null) {
                   desktopWidgetState.opacity = data.opacity;
                 }
@@ -26830,8 +27638,8 @@ function getRandomAppQuote() {
             $('detail').close();
             return;
           }
-          if ($('settings') && $('settings').open) {
-            $('settings').close();
+          if (ui.settingsOpen || ($('settingsView') && !$('settingsView').hidden)) {
+            closeSettingsView();
             return;
           }
         });
@@ -26905,7 +27713,7 @@ function getRandomAppQuote() {
         });
 
         $('detail')?.addEventListener('cancel', () => { safeHistoryBack('detail'); });
-        $('settings')?.addEventListener('cancel', () => { safeHistoryBack('settings'); });
+        // settingsView is a full-page panel, not a dialog
         $('reportModal')?.addEventListener('cancel', () => { safeHistoryBack('reportModal'); });
         $('storeModal')?.addEventListener('cancel', () => { safeHistoryBack('storeModal'); });
         $('dailyBriefingModal')?.addEventListener('cancel', () => {});
@@ -26982,7 +27790,7 @@ function getRandomAppQuote() {
             const isReportModalOpen = $('reportModal') && $('reportModal').open;
             const isEditorOpen = $('editor') && $('editor').open;
             const isDetailOpen = $('detail') && $('detail').open;
-            const isSettingsOpen = $('settings') && $('settings').open;
+            const isSettingsOpen = !!ui.settingsOpen;
 
             // [V1.6.2] ESC 키 계층 정비: 위에 뜬 모달부터 먼저 닫히고, 브리핑 창은 마지막에 닫힘
             // 1순위: 특수문자 팝업 닫기 (입력 중인 일정 창 절대 닫히지 않음)
@@ -27073,8 +27881,7 @@ function getRandomAppQuote() {
             // 4순위: 설정 모달 닫기
             if (isSettingsOpen) {
               e.preventDefault();
-              $('settings').close();
-              safeHistoryBack('settings');
+              closeSettingsView();
               return;
             }
             return;
@@ -27097,7 +27904,7 @@ function getRandomAppQuote() {
                                ($('reportModal') && $('reportModal').open) ||
                                ($('editor') && $('editor').open) ||
                                ($('detail') && $('detail').open) ||
-                               ($('settings') && $('settings').open);
+                               !!ui.settingsOpen;
           if (anyModalOpen) return;
 
           // [V1.7.0] 월 및 연도 이동 단축키 (Ctrl + 화살표) - 캘린더/목록 모두 적용
@@ -27284,6 +28091,7 @@ function getRandomAppQuote() {
         });
 
         upgradeAllZenSelects(document);
+        updateMemoSnapBtnUI();
         setInterval(updateClock, 1000);
         updateClock();
         scanNotifications();
