@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.4.5">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.0">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.4.5">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.0">
 
 
   <style>
@@ -9330,32 +9330,33 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 214px minmax(0, 1fr);
+      grid-template-columns: 230px minmax(0, 1fr);
       overflow: hidden;
     }
     .sfv-sidebar {
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 14px 12px;
+      padding: 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       overflow-y: auto;
     }
     .sfv-nav-btn {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       width: 100%;
       text-align: left;
       border: 0;
       background: transparent;
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 13.8px;
       font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 9px;
+      padding: 10.5px 14px;
+      border-radius: 10px;
       cursor: pointer;
       transition: background 0.13s ease, color 0.13s ease;
       white-space: nowrap;
@@ -9369,35 +9370,86 @@
       color: var(--accent);
       font-weight: 700;
     }
+    .sfv-nav-btn.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+    }
     .sfv-nav-btn svg {
-      width: 15px;
-      height: 15px;
+      width: 16.5px;
+      height: 16.5px;
       flex-shrink: 0;
     }
     .sfv-content-scroll {
       overflow-y: auto;
-      padding: 24px 32px 36px;
+      padding: 26px 36px 40px;
       min-width: 0;
       background: var(--bg);
     }
     .sfv-content-inner {
-      max-width: 720px;
+      max-width: 760px;
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .sfv-pane-title {
-      font-size: 18px;
+      font-size: 19.2px;
       font-weight: 800;
       color: var(--text-main);
       margin: 0 0 2px;
       letter-spacing: -0.02em;
     }
     .sfv-pane-sub {
-      font-size: 12.5px;
+      font-size: 13.3px;
       color: var(--text-muted);
-      margin: 0 0 10px;
+      margin: 0 0 12px;
+    }
+    /* V2.5.0: +6% 설정 화면 비례 확대 (토글 스위치 .zen-switch 크기 기존 유지) */
+    #settingsView .zen-ed-section-label {
+      font-size: 11.8px;
+      margin-top: 6px;
+    }
+    #settingsView .zen-ed-row {
+      padding: 12px 15px;
+      gap: 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    #settingsView .zen-ed-row-label {
+      font-size: 13.8px;
+    }
+    #settingsView .zen-ed-row-desc {
+      font-size: 12.3px;
+      line-height: 1.5;
+    }
+    #settingsView .zen-seg-inline button {
+      font-size: 12.3px;
+      padding: 5.5px 12px;
+      min-height: 29px;
+    }
+    #settingsView .zen-ed-btn-primary,
+    #settingsView .zen-ed-btn-secondary {
+      min-height: 32px;
+      font-size: 12.8px;
+      padding: 0 14px;
+    }
+    #settingsView .zen-shortcut-desc {
+      font-size: 13.2px;
+    }
+    #settingsView .zen-shortcut-kbd {
+      font-size: 11.8px;
+      padding: 2.5px 8px;
+    }
+    [data-theme="dark"] #settingsView .zen-ed-row {
+      background: #212632;
+      border-color: #333c4e;
     }
     .sfv-widget-bg-swatch {
       width: 28px;
@@ -9585,17 +9637,17 @@
         <div class="store-tabs-wrap" id="storeTabsWrap"></div>
         <div class="my-apps-launcher-bar" id="myAppsLauncherBar" aria-label="MY Apps 바로가기">
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="bulletin" title="업무 플랫폼" aria-label="업무 플랫폼">
-            <img src="./lib/icons/icon_bulletin.png?v=2.4.5" alt="업무 플랫폼" class="my-app-icon-img">
+            <img src="./lib/icons/icon_bulletin.png?v=2.5.0" alt="업무 플랫폼" class="my-app-icon-img">
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="notes" title="MY 노트" aria-label="MY 노트">
-            <img src="./lib/icons/icon_notes.png?v=2.4.5" alt="MY 노트" class="my-app-icon-img">
+            <img src="./lib/icons/icon_notes.png?v=2.5.0" alt="MY 노트" class="my-app-icon-img">
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="pdf" title="MY PDF" aria-label="MY PDF">
-            <img src="./lib/icons/icon_pdf.png?v=2.4.5" alt="MY PDF" class="my-app-icon-img">
+            <img src="./lib/icons/icon_pdf.png?v=2.5.0" alt="MY PDF" class="my-app-icon-img">
           </button>
           <div class="my-utility-menu-wrap" id="myUtilityMenuWrap">
             <button type="button" class="my-app-icon-btn" id="myUtilityMenuBtn" data-action="toggleUtilityMenu" title="MY 서클서치·캡쳐·화면보안 설정" aria-label="MY 서클서치·캡쳐·화면보안 설정" aria-haspopup="menu" aria-expanded="false">
-              <img src="./lib/icons/icon_utility.png?v=2.4.5" alt="MY 서클서치·캡쳐·화면보안 설정" class="my-app-icon-img">
+              <img src="./lib/icons/icon_utility.png?v=2.5.0" alt="MY 서클서치·캡쳐·화면보안 설정" class="my-app-icon-img">
             </button>
             <div class="my-utility-popover" id="myUtilityMenuPopover" role="menu" aria-label="유틸리티 설정 메뉴">
               <button type="button" class="my-utility-popover-item" role="menuitem" data-action="launchMyApp" data-app="circle" title="MY 서클서치 환경설정 열기">
@@ -9890,9 +9942,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.4.5"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.0"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.4.5"></script>
+  <script src="./lib/little-note-editor.js?v=2.5.0"></script>
 
   <script>
     (function () {
@@ -9901,7 +9953,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.4.5';
+      window.APP_VERSION = 'v2.5.0';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -18352,8 +18404,8 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
         const viewContainer = $('settingsView');
         if (!viewContainer) return;
-        const activeTab = (typeof _settingsActiveTab === 'string' && _settingsActiveTab) ? _settingsActiveTab : 'general';
-        const effectiveTab = (!isDesktopEnv && activeTab === 'widget') ? 'general' : activeTab;
+        const activeTab = (typeof _settingsActiveTab === 'string' && _settingsActiveTab) ? _settingsActiveTab : (isDesktopEnv ? 'widget' : 'appearance');
+        const effectiveTab = (!isDesktopEnv && activeTab === 'widget') ? 'appearance' : activeTab;
         _settingsActiveTab = effectiveTab;
 
         viewContainer.innerHTML = `
@@ -18367,26 +18419,26 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
           <div class="sfv-layout">
             <nav class="sfv-sidebar" aria-label="설정 카테고리">
-              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'general' ? ' is-active' : ''}" data-settings-tab="general">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                <span>일반 · 알림</span>
-              </button>
-              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'appearance' ? ' is-active' : ''}" data-settings-tab="appearance">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"/></svg>
-                <span>모양 · 보기</span>
-              </button>
               ${isDesktopEnv ? `
               <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'widget' ? ' is-active' : ''}" data-settings-tab="widget">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                <span>위젯</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17v4"/><rect x="11" y="6" width="8" height="7.5" rx="1.3"/></svg>
+                <span>바탕화면 위젯</span>
               </button>` : ''}
+              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'appearance' ? ' is-active' : ''}" data-settings-tab="appearance">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 12.2l.75 1.85 1.85.75-1.85.75-.75 1.85-.75-1.85-1.85-.75 1.85-.75z"/></svg>
+                <span>화면 · 달력</span>
+              </button>
+              <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'general' ? ' is-active' : ''}" data-settings-tab="general">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 4l2.5 2M19 4l-2.5 2"/></svg>
+                <span>알림 · 자동실행</span>
+              </button>
               <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'data' ? ' is-active' : ''}" data-settings-tab="data">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.5-7 10-4-1.5-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
                 <span>데이터 · 백업</span>
               </button>
               <button type="button" class="sfv-nav-btn settings-tab-btn${effectiveTab === 'shortcuts' ? ' is-active' : ''}" data-settings-tab="shortcuts">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>단축키 · 정보</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9.5h2M11 9.5h2M16 9.5h2M6 13h2M16 13h2M9.5 15.5h5"/></svg>
+                <span>단축키 · 앱 정보</span>
               </button>
             </nav>
 
@@ -18395,7 +18447,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
               <!-- [TAB 1] 일반 · 알림 -->
               <div id="settingsPaneGeneral" style="display:${effectiveTab === 'general' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
-                <h2 class="sfv-pane-title">일반 · 알림</h2>
+                <h2 class="sfv-pane-title">알림 · 자동실행</h2>
                 <p class="sfv-pane-sub">자동 알림 동작, Windows 시작 프로그램 및 공용 API 키를 관리합니다.</p>
                 <div class="zen-ed-section-label">알림 설정</div>
 
@@ -18450,7 +18502,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                       <span>윈도우 시작 시 자동 실행</span>
                       <span id="autoStartupStatusText" class="zen-ed-status-text${isAutoStartup ? ' is-on' : ''}">· ${isAutoStartup ? '켜짐' : '꺼짐'}</span>
                     </div>
-                    <div class="zen-ed-row-desc">PC 부팅 시 일정관리 위젯과 알림 스케줄러를 백그라운드로 자동 실행합니다.</div>
+                    <div class="zen-ed-row-desc">PC 부팅 시 메인 창은 띄우지 않고 바탕화면 위젯과 알림만 백그라운드로 조용히 실행합니다.</div>
                   </div>
                   <label class="zen-switch" title="윈도우 시작 시 자동 실행 켜기/끄기">
                     <input type="checkbox" id="autoStartupCheckbox" data-action="toggleAutoStartup" ${isAutoStartup ? 'checked' : ''}>
@@ -18462,7 +18514,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
               <!-- [TAB 2] 모양 · 보기 (V2.3.0) -->
               <div id="settingsPaneAppearance" style="display:${effectiveTab === 'appearance' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
-                <h2 class="sfv-pane-title">모양 · 보기</h2>
+                <h2 class="sfv-pane-title">화면 · 달력</h2>
                 <p class="sfv-pane-sub">앱 테마, 강조색, 캘린더 표시 방식을 취향에 맞게 설정합니다.</p>
                 <div class="zen-ed-section-label">테마 · 강조 색상</div>
 
@@ -18549,17 +18601,6 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                   </div>
                   <label class="zen-switch" title="바탕화면 위젯 켜기/끄기">
                     <input type="checkbox" id="widgetEnabledCb" ${wCfg.enabled ? 'checked' : ''}>
-                    <span class="zen-slider"></span>
-                  </label>
-                </div>
-
-                <div class="zen-ed-row">
-                  <div class="zen-ed-row-info">
-                    <div class="zen-ed-row-label">배경화면 모드 (클릭 투과)</div>
-                    <div class="zen-ed-row-desc">켜면 위젯이 마우스 클릭·호버를 통과해 바탕화면처럼 뒤에 깔립니다. 끄면 이동·입력·크기 조절이 가능합니다.</div>
-                  </div>
-                  <label class="zen-switch" title="배경화면 클릭 투과 모드">
-                    <input type="checkbox" id="widgetWallpaperCb" ${wCfg.wallpaperMode ? 'checked' : ''}>
                     <span class="zen-slider"></span>
                   </label>
                 </div>
@@ -18730,7 +18771,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
               <!-- [TAB 5] 단축키 · 정보 (V2.3.0) -->
               <div id="settingsPaneShortcuts" style="display:${effectiveTab === 'shortcuts' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
-                <h2 class="sfv-pane-title">단축키 · 정보</h2>
+                <h2 class="sfv-pane-title">단축키 · 앱 정보</h2>
                 <p class="sfv-pane-sub">키보드 단축키 일람표 및 앱 버전 정보</p>
                 <div class="zen-ed-section-label">키보드 단축키 안내</div>
                 <div class="zen-shortcut-list">
@@ -18749,7 +18790,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.4.5</span>
+                    <span class="zen-ver-badge">v2.5.0</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -18792,8 +18833,6 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         };
         const wEnCb = $('widgetEnabledCb');
         if (wEnCb) wEnCb.addEventListener('change', () => postWidgetPatch({ enabled: wEnCb.checked }));
-        const wWmCb = $('widgetWallpaperCb');
-        if (wWmCb) wWmCb.addEventListener('change', () => postWidgetPatch({ wallpaperMode: wWmCb.checked }));
         const wLkCb = $('widgetLockedCb');
         if (wLkCb) wLkCb.addEventListener('change', () => postWidgetPatch({ locked: wLkCb.checked }));
         const wTrRange = $('widgetBgTransRange');
@@ -23804,7 +23843,6 @@ function getRandomAppQuote() {
       function getDefaultDesktopWidgetConfig() {
         return {
           enabled: true,
-          wallpaperMode: false,
           locked: false,
           bgTransparency: 65,
           bgColor: '#212632',
@@ -23966,7 +24004,6 @@ function getRandomAppQuote() {
           updateWidgetControlsUI();
           if (ui.settingsOpen) {
             const enCb = $('widgetEnabledCb'); if (enCb) enCb.checked = !!desktopWidgetState.config.enabled;
-            const wmCb = $('widgetWallpaperCb'); if (wmCb) wmCb.checked = !!desktopWidgetState.config.wallpaperMode;
             const lkCb = $('widgetLockedCb'); if (lkCb) lkCb.checked = !!desktopWidgetState.config.locked;
           }
           return true;
@@ -24212,9 +24249,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.4.5">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.0">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.4.5">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
