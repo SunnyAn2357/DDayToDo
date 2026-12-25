@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.9">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.0">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.9">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.0">
 
 
   <style>
@@ -965,7 +965,12 @@
 
     .calendar-grid .chip,
     .calendar-grid .period-track-row {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .calendar-grid .period-track-row.spacer {
       pointer-events: none;
+      cursor: default;
     }
 
     .chip:hover {
@@ -2540,8 +2545,7 @@
     .briefing-detail-btn:hover { background: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; }
 
     /* [V1.6.0] 프로페셔널 독립 알림 팝업 스타일 (18px 에디토리얼 Zen 통일) */
-    dialog#dailyBriefingModal,
-    dialog#ddayAlertModal {
+    dialog#dailyBriefingModal {
       width: 560px;
       max-width: calc(100vw - 24px);
       height: 620px;
@@ -3279,7 +3283,12 @@
 
       .calendar-grid .chip,
       .calendar-grid .period-track-row {
+        pointer-events: auto;
+        cursor: pointer;
+      }
+      .calendar-grid .period-track-row.spacer {
         pointer-events: none;
+        cursor: default;
       }
 
       .day-list-wrap {
@@ -3469,7 +3478,7 @@
         accent-color: #4f46e5;
       }
 
-      /* [V1.1.3 / V1.2.0 / V1.2.1] 기간 일정 슬림 2px 연속 실선 스타일 (셀 오클릭 방지: pointer-events: none 및 cursor: default) */
+      /* [V1.1.3 / V1.2.0 / V1.2.1 / V2.6.0] 기간 일정 슬림 2px 연속 실선 스타일 (위젯 통일: 1클릭 날짜선택 / 더블클릭 완료 / 우클릭 메뉴) */
       .period-track-row {
         height: 18px;
         min-height: 18px;
@@ -3479,8 +3488,8 @@
         align-items: center;
         position: relative;
         z-index: 2;
-        cursor: default;
-        pointer-events: none;
+        cursor: pointer;
+        pointer-events: auto;
         user-select: none;
         margin: 1px 0;
         background: transparent !important;
@@ -5426,8 +5435,7 @@
     }
 
     /* ALERT MODALS DARK MODE */
-    [data-theme="dark"] dialog#dailyBriefingModal,
-    [data-theme="dark"] dialog#ddayAlertModal {
+    [data-theme="dark"] dialog#dailyBriefingModal {
       border-color: rgba(255, 255, 255, 0.13);
       background: #212632;
     }
@@ -6865,8 +6873,7 @@
         gap: 12px !important;
         justify-content: flex-start !important;
       }
-      dialog#dailyBriefingModal,
-      dialog#ddayAlertModal {
+      dialog#dailyBriefingModal {
         width: calc(100vw - 20px) !important;
         max-width: 480px !important;
         height: 84vh !important;
@@ -9955,12 +9962,6 @@
             </svg>
             <span class="briefing-btn-text"><span class="briefing-prefix-text">오늘 일정 </span>브리핑</span>
           </button>
-          <button class="btn" data-action="notifications" title="알림 목록 확인">
-            <svg viewBox="0 0 24 24">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-            </svg>
-            <span class="noti-btn-text">알림</span><span id="notificationCount" class="tiny-count">0</span>
-          </button>
           <button class="btn" data-action="settings" id="settingsBtn" title="설정 및 데이터 관리">
             <span id="backupDot" class="backup-dot" style="display:none;" title="데이터 백업 필요"></span>
             <svg viewBox="0 0 24 24">
@@ -10014,6 +10015,9 @@
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
               <span>새 일정</span>
             </button>
+            <button type="button" id="toggleHideCompletedBtn" class="btn"
+              style="height:32px; padding:0 10px; font-size:11.5px; border-radius:9px; color:#64748b; background:#f1f5f9; border:1px solid #cbd5e1; cursor:pointer; white-space:nowrap;"
+              data-action="toggleHideCompleted" title="완료된 일정 표시/숨기기">완료 일정 숨기기</button>
             <button type="button" class="btn icon" id="btnToggleSidePanel" data-action="toggleSidePanel" title="우측 패널 접기 (단축키: S)" aria-label="우측 패널 접기">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
             </button>
@@ -10051,13 +10055,13 @@
         <!-- CALENDAR VIEW -->
         <div id="calendarView" class="calendar-wrap">
           <div class="weekday-grid">
-            <div>일<span class="wd-full">요일</span></div>
-            <div>월<span class="wd-full">요일</span></div>
-            <div>화<span class="wd-full">요일</span></div>
-            <div>수<span class="wd-full">요일</span></div>
-            <div>목<span class="wd-full">요일</span></div>
-            <div>금<span class="wd-full">요일</span></div>
-            <div>토<span class="wd-full">요일</span></div>
+            <div>일</div>
+            <div>월</div>
+            <div>화</div>
+            <div>수</div>
+            <div>목</div>
+            <div>금</div>
+            <div>토</div>
           </div>
           <div id="calendar" class="calendar-grid"></div>
         </div>
@@ -10072,17 +10076,6 @@
       <aside class="panel">
         <!-- CALENDAR DETAIL IN RIGHT PANEL -->
         <div id="sideCalendar" class="side-panel-view">
-          <!-- UPCOMING DEADLINES AT VERY TOP -->
-          <section class="deadline-section">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h3 class="section-title" style="margin-bottom:0;">Upcoming Deadlines</h3>
-              <button type="button" id="toggleHideCompletedBtn" class="btn"
-                style="padding:2px 9px; font-size:11px; height:24px; border-radius:12px; color:#64748b; background:#f1f5f9; border:1px solid #cbd5e1; cursor:pointer;"
-                data-action="toggleHideCompleted">완료 일정 숨기기</button>
-            </div>
-            <div id="deadlineStats" class="deadline-grid"></div>
-          </section>
-
           <!-- SELECTED DATE & ADD BUTTON -->
           <div class="side-head">
             <div id="selectedDateTitle" class="side-head-title"></div>
@@ -10141,7 +10134,6 @@
   <dialog id="videoInsertModal"></dialog>
   <dialog id="urgentAlertModal" class="modal"><div id="urgentAlertContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="overtimeAlertModal" class="modal"><div id="overtimeAlertContainer" style="width:100%; height:100%;"></div></dialog>
-  <dialog id="ddayAlertModal" class="modal"><div id="ddayAlertContainer" style="width:100%; height:100%;"></div></dialog>
   <dialog id="reminderAlertModal" class="modal"><div id="reminderAlertContainer" style="width:100%; height:100%;"></div></dialog>
   
   <dialog id="zenSelectModal" class="zen-picker-dialog"></dialog>
@@ -10184,9 +10176,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.9"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.6.0"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.5.9"></script>
+  <script src="./lib/little-note-editor.js?v=2.6.0"></script>
 
   <script>
     (function () {
@@ -10195,7 +10187,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.5.9';
+      window.APP_VERSION = 'v2.6.0';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -14396,7 +14388,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const dow = (weekStart + col) % 7;
             if (!showWeekends && (dow === 0 || dow === 6)) continue;
             const cls = dow === 0 ? 'wd-sun' : (dow === 6 ? 'wd-sat' : 'wd-normal');
-            wdHtml += `<div class="${cls}">${dayNames[dow]}<span class="wd-full">요일</span></div>`;
+            wdHtml += `<div class="${cls}">${dayNames[dow]}</div>`;
           }
           wdGrid.innerHTML = wdHtml;
         }
@@ -14561,29 +14553,32 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const doneCls = t.completed ? ' done' : '';
             const pastCls = (dimPast && !t.completed && (t.dueDate || t.startDate) < todayStr) ? ' is-past' : '';
 
+            const memoPlain = extractTaskPlainMemo(t);
+            const memoTitleAttr = memoPlain ? ` title="${esc(memoPlain)}"` : '';
+
             if (isStart && isEnd) {
-              html += `<div class="period-track-row${doneCls}${pastCls}" title="${esc(t.title)} (${t.startDate}~${t.dueDate})">
+              html += `<div class="period-track-row${doneCls}${pastCls}" data-task-id="${t.id}"${memoTitleAttr}>
                 <span class="period-track-arrow" style="color:${textColor};">&lt;</span>
                 <span class="period-track-text" style="color:${textColor};">${checkPrefix}${esc(t.title)}</span>
                 <span class="period-track-arrow" style="color:${textColor};">&gt;</span>
               </div>`;
             } else if (isStart) {
               // 초일: < + 제목 + 오른쪽 셀로 이어지는 2px 실선
-              html += `<div class="period-track-row start${doneCls}${pastCls}" title="${esc(t.title)} (${t.startDate}~${t.dueDate})">
+              html += `<div class="period-track-row start${doneCls}${pastCls}" data-task-id="${t.id}"${memoTitleAttr}>
                 <span class="period-track-arrow" style="color:${textColor};">&lt;</span>
                 <span class="period-track-text" style="color:${textColor};">${checkPrefix}[${t.dueDate.slice(5)}] ${esc(t.title)}</span>
                 <div class="period-track-line" style="background:${lineColor};"></div>
               </div>`;
             } else if (isEnd) {
               // 말일: 왼쪽 셀에서 이어지는 2px 실선 + 제목 + >
-              html += `<div class="period-track-row end${doneCls}${pastCls}" title="${esc(t.title)} (${t.startDate}~${t.dueDate})">
+              html += `<div class="period-track-row end${doneCls}${pastCls}" data-task-id="${t.id}"${memoTitleAttr}>
                 <div class="period-track-line" style="background:${lineColor};"></div>
                 <span class="period-track-text" style="color:${textColor};">${checkPrefix}${esc(t.title)}</span>
                 <span class="period-track-arrow" style="color:${textColor};">&gt;</span>
               </div>`;
             } else {
               // 중간일: 텍스트 없이 셀 전체를 꽉 채워 다음 셀과 딱 붙는 2px 실선만!
-              html += `<div class="period-track-row mid${doneCls}${pastCls}" title="${esc(t.title)} (${t.startDate}~${t.dueDate})">
+              html += `<div class="period-track-row mid${doneCls}${pastCls}" data-task-id="${t.id}"${memoTitleAttr}>
                 <div class="period-track-line" style="background:${lineColor};"></div>
               </div>`;
             }
@@ -14600,7 +14595,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const prefixTags = renderTaskPrefixTags(t);
             const dispChipColor = (!t.completed && t.titleColor) ? resolveDisplayTitleColor(t.titleColor) : '';
             const pastCls = (dimPast && !t.completed && (t.dueDate || t.startDate) < todayStr) ? ' is-past' : '';
-            html += `<div class="chip ${priClass} ${t.completed ? 'done' : ''}${pastCls}" data-action="edit" data-id="${t.id}" title="${esc(window.chipLabel(t))}" style="${dispChipColor ? `color:${dispChipColor} !important;` : ''}">${checkPrefix}${prefixTags}${esc(window.chipLabel(t))}</div>`;
+            const memoPlain = extractTaskPlainMemo(t);
+            const memoTitleAttr = memoPlain ? ` title="${esc(memoPlain)}"` : '';
+            html += `<div class="chip ${priClass} ${t.completed ? 'done' : ''}${pastCls}" data-task-id="${t.id}"${memoTitleAttr} style="${dispChipColor ? `color:${dispChipColor} !important;` : ''}">${checkPrefix}${prefixTags}${esc(window.chipLabel(t))}</div>`;
             renderedSlots++;
             shownTaskCount++;
           });
@@ -14619,24 +14616,6 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (ui.view === 'calendar') {
           const d = parseDate(ui.selected);
           $('selectedDateTitle').textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}.(${WEEK[d.getDay()]})`;
-
-          const base = today();
-          const open = getUpcomingTasks(base);
-          const ddayCounts = { ddaythree: 0, ddayfive: 0, ddayten: 0, rest: 0 };
-          open.forEach(t => {
-            const n = taskWorkdays(t, base);
-            if (n <= 3) ddayCounts.ddaythree++;
-            else if (n <= 5) ddayCounts.ddayfive++;
-            else if (n <= 10) ddayCounts.ddayten++;
-            else ddayCounts.rest++;
-          });
-
-          $('deadlineStats').innerHTML = [
-            ['ddaythree', 'D-3', ddayCounts.ddaythree],
-            ['ddayfive', 'D-5', ddayCounts.ddayfive],
-            ['ddayten', 'D-10', ddayCounts.ddayten],
-            ['rest', 'D-11~', ddayCounts.rest]
-          ].map(([k, label, n]) => `<div class="deadline-pill ${k} ${n === 0 ? 'is-zero' : 'has-count'}" data-action="ddayGroup" data-value="${k}"><span>${label}</span><strong>${n}건</strong></div>`).join('');
 
           const toggleBtn = $('toggleHideCompletedBtn');
           if (toggleBtn) {
@@ -16411,7 +16390,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
       function getAlertPreferences() {
         const allDisabled = localStorage.getItem('dday_all_popups_disabled') === 'true';
-        const overtimeEnabled = localStorage.getItem('dday_overtime_popup_enabled_v2') === 'true';
+        if (!localStorage.getItem('dday_overtime_default_on_v260')) {
+          localStorage.setItem('dday_overtime_popup_enabled_v2', 'true');
+          localStorage.setItem('dday_overtime_default_on_v260', '1');
+        }
+        const overtimeEnabled = localStorage.getItem('dday_overtime_popup_enabled_v2') !== 'false';
         let minStart = parseInt(localStorage.getItem('dday_overtime_min_start') || '20', 10);
         let minEnd = parseInt(localStorage.getItem('dday_overtime_min_end') || '40', 10);
         if (isNaN(minStart) || minStart < 0 || minStart > 59) minStart = 20;
@@ -16419,6 +16402,17 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (minStart > minEnd) { const tmp = minStart; minStart = minEnd; minEnd = tmp; }
         return { allDisabled, overtimeEnabled, minStart, minEnd };
       }
+
+      function markEarlyBootIfBefore8(refDate) {
+        try {
+          const d = refDate instanceof Date && !isNaN(refDate.getTime()) ? refDate : new Date();
+          if (d.getHours() < 8) {
+            const ds = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            localStorage.setItem('overtimeBootedBefore8_' + ds, 'true');
+          }
+        } catch (e) {}
+      }
+      markEarlyBootIfBefore8(new Date());
 
       function saveAlertPreferences(prefs) {
         const prev = getAlertPreferences();
@@ -17526,6 +17520,152 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (detBtn) detBtn.onclick = () => { closeMainQuickAddPopover(); ui.selected = targetDate; openEditor(null, targetDate); };
       }
 
+      function extractTaskPlainMemo(t) {
+        if (!t) return '';
+        let raw = '';
+        if (typeof t.memoHtml === 'string' && t.memoHtml.trim()) {
+          raw = t.memoHtml
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/(p|div|li|tr|h[1-6]|blockquote)>/gi, '\n')
+            .replace(/<[^>]+>/g, '');
+          const tmp = document.createElement('textarea');
+          tmp.innerHTML = raw;
+          raw = tmp.value;
+        } else if (typeof t.memo === 'string') {
+          raw = t.memo;
+        }
+        return raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      function toggleTaskCompletedById(tid) {
+        if (!tid) return;
+        const prevSnap = clone(data);
+        const next = clone(data);
+        const t = (next.tasks || []).find(x => String(x.id) === String(tid));
+        if (!t) return;
+        t.completed = !t.completed;
+        t.completedDate = t.completed ? today() : '';
+        if (commit(next)) {
+          render();
+          pushTaskUndoSnapshot(t.completed ? '일정을 완료 처리했습니다.' : '일정을 미완료로 되돌렸습니다.', prevSnap);
+        }
+      }
+
+      function openMainQuickRenamePopover(taskId, clientX, clientY) {
+        const pop = $('mainQuickAddPopover');
+        const task = (data.tasks || []).find(x => String(x.id) === String(taskId));
+        if (!pop || !task) return;
+        closePostitContextMenu();
+        pop.innerHTML = `
+          <div class="main-qa-head">
+            <span class="main-qa-date">일정 제목 빠르게 수정</span>
+          </div>
+          <div class="main-qa-row">
+            <input type="text" class="main-qa-input" id="mainQaInput" autocomplete="off" placeholder="제목 입력 후 Enter">
+          </div>
+          <div class="main-qa-hint">Enter 저장 · Esc 취소</div>`;
+        pop.style.visibility = 'hidden';
+        pop.style.display = 'block';
+        const pw = pop.offsetWidth || 322;
+        const ph = pop.offsetHeight || 94;
+        pop.style.visibility = '';
+        pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, (clientX || 80))) + 'px';
+        pop.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, (clientY || 80))) + 'px';
+
+        const inp = $('mainQaInput');
+        if (inp) {
+          inp.value = task.title || '';
+          inp.focus();
+          inp.select();
+          const submit = () => {
+            const trimmed = (inp.value || '').trim();
+            if (!trimmed) return;
+            const next = clone(data);
+            const t = (next.tasks || []).find(x => String(x.id) === String(taskId));
+            if (t && t.title !== trimmed) {
+              t.title = trimmed;
+              if (commit(next)) {
+                render();
+                toast('일정 제목을 수정했습니다.');
+              }
+            }
+            closeMainQuickAddPopover();
+          };
+          inp.addEventListener('keydown', (ke) => {
+            if (ke.isComposing) return;
+            if (ke.key === 'Enter') { ke.preventDefault(); submit(); }
+            else if (ke.key === 'Escape') { ke.preventDefault(); closeMainQuickAddPopover(); }
+          });
+        }
+      }
+
+      function addTaskToPostit(taskId) {
+        const task = (data.tasks || []).find(x => String(x.id) === String(taskId));
+        if (!task) return;
+        const list = getStickyMemos();
+        const gm = getPostitGridMetrics();
+        const slot = findOpenPostitSlot(list, gm.colW, gm.rowH);
+        const now = iso();
+        const metaParts = [];
+        if (task.dueDate || task.startDate) {
+          metaParts.push(task.startDate && task.dueDate && task.startDate < task.dueDate ? `${task.startDate}~${task.dueDate}` : (task.dueDate || task.startDate));
+        }
+        if (task.time) metaParts.push(task.time);
+        if (task.location) metaParts.push(task.location);
+        const plainBody = extractTaskPlainMemo(task);
+        const bodyText = [metaParts.join(' · '), plainBody].filter(Boolean).join('\n\n');
+        list.push({
+          id: 'memo_' + uid(),
+          title: String(task.title || '').trim(),
+          content: bodyText,
+          html: plainTextToPostitHtml(bodyText),
+          color: '#fff7c2',
+          pinned: false,
+          x: slot.x,
+          y: slot.y,
+          w: gm.colW,
+          h: gm.rowH,
+          z: getNextPostitZ(list),
+          fontSize: 13,
+          collapsed: false,
+          createdAt: now,
+          updatedAt: now
+        });
+        saveStickyMemos(list);
+        if (ui.view === 'memo') renderMemos();
+        toast('포스트잇에 추가했습니다.');
+      }
+
+      function addDateTasksToPostit(dateStr) {
+        if (!dateStr) return;
+        const list = getStickyMemos();
+        const gm = getPostitGridMetrics();
+        const slot = findOpenPostitSlot(list, gm.colW, gm.rowH);
+        const now = iso();
+        const dayItems = getTasksForDate(dateStr).sort(calendarTaskSort);
+        const bodyText = dayItems.map(t => `${t.completed ? '[완료] ' : ''}${t.time ? t.time + ' ' : ''}${t.title}`).join('\n');
+        list.push({
+          id: 'memo_' + uid(),
+          title: `[${dateStr}]`,
+          content: bodyText,
+          html: plainTextToPostitHtml(bodyText),
+          color: '#fff7c2',
+          pinned: false,
+          x: slot.x,
+          y: slot.y,
+          w: gm.colW,
+          h: gm.rowH,
+          z: getNextPostitZ(list),
+          fontSize: 13,
+          collapsed: false,
+          createdAt: now,
+          updatedAt: now
+        });
+        saveStickyMemos(list);
+        if (ui.view === 'memo') renderMemos();
+        toast('포스트잇에 추가했습니다.');
+      }
+
       function openZenContextMenu(ev, items) {
         const menu = $('postitContextMenu');
         if (!menu || !Array.isArray(items) || !items.length) return;
@@ -17553,6 +17693,12 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'postit-ctx-item' + (it.danger ? ' is-danger' : '');
+            if (it.disabled) {
+              btn.disabled = true;
+              btn.style.opacity = '0.42';
+              btn.style.pointerEvents = 'none';
+              btn.style.cursor = 'default';
+            }
             const left = document.createElement('span');
             left.className = 'postit-ctx-item-left';
             if (hasGutter) {
@@ -17594,6 +17740,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               }
               btn.onclick = (ce) => {
                 ce.stopPropagation();
+                if (it.disabled) return;
                 closePostitContextMenu();
                 if (typeof it.onClick === 'function') it.onClick();
               };
@@ -18885,7 +19032,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                         <span>초과근무기록 팝업</span>
                         <span id="overtimePopupStatusText" class="zen-ed-status-text${alertPrefs.overtimeEnabled ? ' is-on' : ''}">· ${alertPrefs.overtimeEnabled ? '켜짐' : '꺼짐'}</span>
                       </div>
-                      <div class="zen-ed-row-desc">평일 18~09시·휴일 종일 매 시 1회 표출 (두 분이 같으면 정시, 다르면 사이 랜덤 표출)</div>
+                      <div class="zen-ed-row-desc">평일 08시 이전 부팅 시 08~09시·저녁 18시 이후·휴일 종일 매 시 1회 표출 (두 분이 같으면 정시, 다르면 사이 랜덤 표출)</div>
                     </div>
                     <label class="zen-switch" title="초과근무기록 팝업 켜기/끄기">
                       <input type="checkbox" id="overtimePopupEnabledCheckbox" ${alertPrefs.overtimeEnabled ? 'checked' : ''}>
@@ -19201,7 +19348,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.5.9</span>
+                    <span class="zen-ver-badge">v2.6.0</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -24619,9 +24766,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.9">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.0">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.9">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -24940,7 +25087,7 @@ function getRandomAppQuote() {
       var btn = e.target.closest('[data-action]');
       if (!btn) return;
       var action = btn.getAttribute('data-action');
-      if (action === 'closeDailyBriefingModal' || action === 'closeUrgentAlertModal' || action === 'closeOvertimeAlertModal' || action === 'closeReminderAlertModal' || action === 'closeDdayAlertModal' || action === 'closeAlert' || action === 'closeAlertModal') {
+      if (action === 'closeDailyBriefingModal' || action === 'closeUrgentAlertModal' || action === 'closeOvertimeAlertModal' || action === 'closeReminderAlertModal' || action === 'closeAlert' || action === 'closeAlertModal') {
         postAlertAction('closeAlertModal');
       } else if (action === 'openDetailFromBriefing') {
         var taskId = btn.getAttribute('data-id');
@@ -25321,89 +25468,6 @@ function getRandomAppQuote() {
         } else {
           urgentAlertQueue.push({ html: cardHtml, playSound: !!playSound });
           showNextUrgentInBrowser();
-        }
-      }
-
-      function openDdayAlertModal(alerts) {
-        const modal = $('ddayAlertModal');
-        const container = $('ddayAlertContainer');
-        if (!modal || !container || !alerts || !alerts.length) return;
-
-        const periodGuideText = new Date().getHours() >= 12 ? '오후 1시 정기 안내' : '오전 9시 정기 안내';
-
-        const groups = {};
-        alerts.forEach(a => {
-          const key = `D-${a.daysLeft}`;
-          if (!groups[key]) groups[key] = { label: `${a.daysLeft}일 남은 일정`, daysLeft: a.daysLeft, list: [] };
-          groups[key].list.push(a);
-        });
-        const sortedGroups = Object.values(groups).sort((a, b) => a.daysLeft - b.daysLeft);
-
-        const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
-        container.innerHTML = `
-          <div class="modal-frame alert-card-frame">
-            <!-- 인디고/바이올렛 프리미엄 배너 -->
-            <div class="briefing-drag-header" style="background:linear-gradient(135deg, #312e81 0%, #1e1b4b 100%); padding:20px 24px 18px; color:#ffffff; flex-shrink:0; cursor:move; user-select:none;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(199, 210, 254, 0.2); border:1px solid rgba(199, 210, 254, 0.4); color:#e0e7ff; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:20px;">
-                  D-Day 사전 예고 알림
-                </span>
-                <span style="font-size:12px; color:#c7d2fe;">${periodGuideText}</span>
-              </div>
-              <h2 style="margin:0; font-size:18px; font-weight:800; color:#ffffff;">다가오는 마감 일정이 총 ${alerts.length}건 있습니다</h2>
-              <div style="margin-top:4px; font-size:12px; color:#a5b4fc;">미리 준비하여 차질 없이 일정을 진행하세요.</div>
-            </div>
-
-            <!-- 그룹별 목록 영역 -->
-            <div class="modal-body alert-briefing-body" style="padding:18px 24px; gap:16px;">
-              ${sortedGroups.map(grp => `
-                <div>
-                  <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
-                    <span style="background:#4338ca; color:#ffffff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:4px;">D-${grp.daysLeft}</span>
-                    <span class="alert-title-strong" style="font-size:13px; font-weight:700; color:#1e293b;">${grp.label} (${grp.list.length}건)</span>
-                  </div>
-                  <div style="display:flex; flex-direction:column; gap:8px;">
-                    ${grp.list.map(a => `
-                      <div class="briefing-card" data-action="openDetailFromBriefing" data-id="${a.task.id}" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; box-shadow:0 1px 3px rgba(0,0,0,0.04); cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-                        <div style="flex:1; min-width:0; padding-right:10px;">
-                          <div class="alert-title-strong" style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:3px;">${esc(a.task.title)}</div>
-                          <div class="alert-muted-text" style="font-size:11.5px; color:#64748b; display:flex; gap:10px; align-items:center;">
-                            <span>마감일: <strong>${a.task.dueDate || a.task.startDate}</strong></span>
-                            ${a.task.location ? `<span>장소: ${esc(a.task.location)}</span>` : ''}
-                          </div>
-                        </div>
-                        <button type="button" class="btn briefing-detail-btn" style="height:26px; font-size:11px; padding:0 8px; border-radius:10px; flex-shrink:0; cursor:pointer;">상세보기</button>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-
-            <!-- 하단 확인 버튼 -->
-            <div class="modal-foot alert-card-foot" style="padding:12px 24px; justify-content:flex-end;">
-              <button type="button" class="zen-ed-btn-primary" data-action="closeDdayAlertModal" style="height:34px; padding:0 22px;">확인 완료</button>
-            </div>
-          </div>
-        `;
-
-        playChimeSound();
-
-        // [V1.10.0] 데스크톱 환경에서는 1번 모니터 정중앙 독립 최상단 팝업 창으로 분리 호출
-        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
-          const fullHtml = buildIndependentAlertHtml('D-Day 사전 예고 알림', container.innerHTML, (alerts || []).map(a => a.task));
-          window.chrome.webview.postMessage(JSON.stringify({
-            type: 'openIndependentAlert',
-            alertType: 'dday',
-            title: 'D-Day 사전 예고 알림',
-            html: fullHtml,
-            width: 560,
-            height: 580,
-            isDark: isDarkTheme
-          }));
-        } else {
-          if (!modal.open) modal.showModal();
-          makeModalDraggable(modal, '.briefing-drag-header');
         }
       }
 
@@ -25923,10 +25987,12 @@ function getRandomAppQuote() {
         }
         if (typeof updateUrgentNotificationBadge === 'function') updateUrgentNotificationBadge();
 
-        // [4] [V1.0.13] 인사랑 초과근무 팝업 (ON/OFF 및 사용자 지정 분 범위 지원)
+        // [4] [V1.0.13 / V2.6.0] 인사랑 초과근무 팝업 (기본 ON, 평일 08시 이전 부팅 시 08~09시 + 18시 이후 + 휴일 종일)
         if (alertPrefs.overtimeEnabled) {
+          markEarlyBootIfBefore8(now);
           const isRestDay = isRestDayToday();
-          const isOvertimeHours = isRestDay ? true : (currentHours >= 18 || currentHours < 9);
+          const bootedBefore8 = localStorage.getItem('overtimeBootedBefore8_' + todayStr) === 'true';
+          const isOvertimeHours = isRestDay ? true : ((currentHours >= 18) || (currentHours === 8 && bootedBefore8));
 
           if (isOvertimeHours) {
             const overtimeHourKey = `overtimeTargetMin_${todayStr}_${currentHours}`;
@@ -26549,30 +26615,6 @@ function getRandomAppQuote() {
             document.activeElement.blur();
           }
         }
-        else if (a === 'notifications') {
-          showNotifications();
-        }
-        else if (a === 'openDetailFromNotificationCenter') {
-          const taskId = b.dataset.id;
-          if ($('detail') && $('detail').open) {
-            $('detail').close();
-            safeHistoryBack('detail');
-          }
-          if (taskId) openDetailReport(taskId);
-        }
-        else if (a === 'clearNotifications') {
-          if (await appConfirm({ title: '발동 기록 비우기', message: '오늘 발동된 시간 임박 알림 기록을 비우시겠습니까?\n(예정된 시간 임박 알림 목록은 유지됩니다.)', confirmText: '비우기', cancelText: '취소', isDanger: true })) {
-            saveUrgentFiredMap({});
-            const todayStr = today();
-            Object.keys(snoozedAlerts).forEach(k => {
-              if (k.startsWith('urgent_') && k.endsWith('_' + todayStr)) delete snoozedAlerts[k];
-            });
-            saveSnoozedAlerts();
-            updateUrgentNotificationBadge();
-            showNotifications();
-            toast('오늘 시간 임박 알림 발동 기록을 비웠습니다.');
-          }
-        }
         else if (a === 'addStickyMemo') {
           createNewStickyMemo();
         }
@@ -26946,35 +26988,6 @@ function getRandomAppQuote() {
             toast('데이터가 초기화되었습니다.');
           }
         }
-        else if (a === 'ddayGroup') {
-          const val = b.dataset.value;
-          const base = today();
-          const openTasks = getUpcomingTasks(base).filter(t => {
-            const n = taskWorkdays(t, base);
-            if (val === 'ddaythree') return n <= 3;
-            if (val === 'ddayfive') return n >= 4 && n <= 5;
-            if (val === 'ddayten') return n >= 6 && n <= 10;
-            return n >= 11;
-          }).sort(listTaskSort);
-
-          const titles = { ddaythree: 'D-3', ddayfive: 'D-5', ddayten: 'D-10', rest: 'D-11~' };
-          const titleText = titles[val] || '마감 일정';
-
-          $('detail').innerHTML = `
-            <div class="modal-frame">
-              <div class="modal-head">
-                <h2>${titleText}</h2>
-                <button type="button" class="btn icon" data-action="closeDetail" aria-label="닫기">${icon('close')}</button>
-              </div>
-              <div class="modal-body" style="padding:18px 24px;">
-                ${openTasks.length ? openTasks.map(t => taskRow(t, base)).join('') : '<div class="empty">해당 조건의 일정이 없습니다</div>'}
-              </div>
-            </div>
-          `;
-          $('detail').showModal();
-        safePushModalState('detail');
-        }
-        
         else if (a === 'openWeatherKma') {
           let kmaUrl = KMA_CONFIG.defaultUrl;
           if (currentKmaState.isGeo) {
@@ -27022,10 +27035,6 @@ function getRandomAppQuote() {
         }
         else if (a === 'closeReminderAlertModal') {
           if ($('reminderAlertModal') && $('reminderAlertModal').open) $('reminderAlertModal').close();
-          releaseDesktopTopmost();
-        }
-        else if (a === 'closeDdayAlertModal') {
-          if ($('ddayAlertModal') && $('ddayAlertModal').open) $('ddayAlertModal').close();
           releaseDesktopTopmost();
         }
         else if (a === 'openDailyBriefing') {
@@ -27835,27 +27844,60 @@ function getRandomAppQuote() {
             return;
           }
 
-          // 3) 캘린더 날짜 셀
+          // 3-0) 캘린더 일정 칩/기간선 우클릭 (위젯 통일 메뉴)
+          const calTaskEl = tgt.closest('.calendar-grid .chip[data-task-id], .calendar-grid .period-track-row[data-task-id]');
+          if (calTaskEl) {
+            e.preventDefault();
+            const tid = calTaskEl.getAttribute('data-task-id');
+            const task = (data.tasks || []).find(x => String(x.id) === String(tid));
+            const parentCell = calTaskEl.closest('.day[data-date]');
+            if (parentCell) {
+              const dt = parentCell.getAttribute('data-date');
+              if (dt) { ui.selected = dt; renderCalendar(); renderSide(); }
+            }
+            if (!task) return;
+            const cx = e.clientX, cy = e.clientY;
+            openZenContextMenu(e, [
+              { label: task.completed ? '미완료로 변경' : '완료로 체크', onClick: () => toggleTaskCompletedById(tid) },
+              { label: '제목 빠르게 수정', onClick: () => openMainQuickRenamePopover(tid, cx, cy) },
+              { label: task.priority === 'high' ? '중요 표시 해제' : '중요 표시', checked: task.priority === 'high', onClick: () => {
+                const next = clone(data);
+                const t = next.tasks.find(x => String(x.id) === String(tid));
+                if (t) { t.priority = t.priority === 'high' ? 'normal' : 'high'; if (commit(next)) render(); }
+              }},
+              { label: '포스트잇에 추가', onClick: () => addTaskToPostit(tid) },
+              { label: '상세 보기', onClick: () => openDetailReport(tid) },
+              { label: '편집기에서 수정', onClick: () => openEditor(task) },
+              { sep: true },
+              { label: '삭제', danger: true, onClick: async () => {
+                if (!(await appConfirm({ title: '일정 삭제', message: '일정을 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소', isDanger: true }))) return;
+                const prevSnap = clone(data);
+                const next = clone(data);
+                next.tasks = next.tasks.filter(x => String(x.id) !== String(tid));
+                if (commit(next)) { render(); pushTaskUndoSnapshot('일정을 삭제했습니다.', prevSnap); }
+              }}
+            ]);
+            return;
+          }
+
+          // 3) 캘린더 날짜 셀 빈 공간 (위젯 통일 메뉴)
           const calCell = tgt.closest('.calendar-grid .day[data-date], #calendar .day[data-date]');
           if (calCell) {
             e.preventDefault();
             const dt = calCell.getAttribute('data-date');
             if (dt) { ui.selected = dt; renderCalendar(); renderSide(); }
             const cx = e.clientX, cy = e.clientY;
+            const cellList = getTasksForDate(dt).sort(calendarTaskSort);
             openZenContextMenu(e, [
               { label: '빠른 일정 추가', onClick: () => openMainQuickAddPopover(dt, cx, cy) },
               { label: '새 일정 등록 (상세)', shortcut: 'N', onClick: () => openEditor(null, dt) },
-              { label: '오늘로 이동', shortcut: 'T', onClick: () => { const t = today(); const d = parseDate(t); ui.year = d.getFullYear(); ui.month = d.getMonth(); ui.selected = t; render(); } },
               { sep: true },
-              { label: '이 날짜 일정 복사', onClick: () => {
-                const list = getTasksForDate(dt).sort(calendarTaskSort);
-                if (!list.length) { toast('복사할 일정이 없습니다.'); return; }
-                const txt = `[${dt}]\n` + list.map(t => `${t.completed ? '[완료] ' : ''}${t.time ? t.time + ' ' : ''}${t.title}`).join('\n');
-                navigator.clipboard?.writeText(txt).then(() => toast('이 날짜 일정을 복사했습니다.')).catch(() => toast('복사하지 못했습니다.'));
+              { label: '이 날짜 일정(제목) 복사', disabled: cellList.length === 0, onClick: () => {
+                if (!cellList.length) { toast('복사할 일정이 없습니다.'); return; }
+                const txt = `[${dt}]\n` + cellList.map(t => `${t.completed ? '[완료] ' : ''}${t.time ? t.time + ' ' : ''}${t.title}`).join('\n');
+                navigator.clipboard?.writeText(txt).then(() => toast('이 날짜 일정(제목)을 복사했습니다.')).catch(() => toast('복사하지 못했습니다.'));
               }},
-              { sep: true },
-              { label: '주말 표시', checked: viewPrefs.showWeekends !== false, onClick: () => { saveViewPrefs({ showWeekends: viewPrefs.showWeekends === false }); renderCalendar(); } },
-              { label: '완료 일정 숨기기', checked: !!ui.hideCompleted, onClick: () => { ui.hideCompleted = !ui.hideCompleted; renderCalendar(); renderSide(); } }
+              { label: '포스트잇에 추가', onClick: () => addDateTasksToPostit(dt) }
             ]);
             return;
           }
@@ -27867,24 +27909,18 @@ function getRandomAppQuote() {
             const tid = taskEl.getAttribute('data-id');
             const task = (data.tasks || []).find(x => x.id === tid);
             if (!task) return;
+            const cx = e.clientX, cy = e.clientY;
             openZenContextMenu(e, [
-              { label: task.completed ? '미완료로 전환' : '완료 처리', onClick: () => {
-                const prevSnap = clone(data);
-                const next = clone(data);
-                const t = next.tasks.find(x => x.id === tid);
-                if (t) {
-                  t.completed = !t.completed;
-                  t.completedDate = t.completed ? today() : '';
-                  if (commit(next)) { render(); pushTaskUndoSnapshot(t.completed ? '일정을 완료 처리했습니다.' : '일정을 미완료로 되돌렸습니다.', prevSnap); }
-                }
-              }},
-              { label: '상세 보고서 보기', onClick: () => openDetailReport(tid) },
-              { label: '일정 수정', onClick: () => openEditor(task) },
+              { label: task.completed ? '미완료로 변경' : '완료로 체크', onClick: () => toggleTaskCompletedById(tid) },
+              { label: '제목 빠르게 수정', onClick: () => openMainQuickRenamePopover(tid, cx, cy) },
               { label: task.priority === 'high' ? '중요 표시 해제' : '중요 표시', checked: task.priority === 'high', onClick: () => {
                 const next = clone(data);
                 const t = next.tasks.find(x => x.id === tid);
                 if (t) { t.priority = t.priority === 'high' ? 'normal' : 'high'; if (commit(next)) render(); }
               }},
+              { label: '포스트잇에 추가', onClick: () => addTaskToPostit(tid) },
+              { label: '상세 보고서 보기', onClick: () => openDetailReport(tid) },
+              { label: '일정 수정', onClick: () => openEditor(task) },
               { sep: true },
               { label: '일정 내용 복사', onClick: () => {
                 const txt = `${task.time ? '[' + task.time + '] ' : ''}${task.title}${task.location ? ' (' + task.location + ')' : ''}${task.memo ? '\n' + task.memo : ''}`;
@@ -27936,7 +27972,6 @@ function getRandomAppQuote() {
             openZenContextMenu(e, [
               { label: '빠른 일정 추가', onClick: () => openMainQuickAddPopover(dt, cx, cy) },
               { label: '새 일정 등록 (상세)', shortcut: 'N', onClick: () => openEditor(null, dt) },
-              { label: '오늘로 이동', shortcut: 'T', onClick: () => { const t = today(); const d = parseDate(t); ui.year = d.getFullYear(); ui.month = d.getMonth(); ui.selected = t; render(); } },
               { sep: true },
               { label: '완료 일정 숨기기', checked: !!ui.hideCompleted, onClick: () => { ui.hideCompleted = !ui.hideCompleted; renderCalendar(); renderSide(); } }
             ]);
@@ -28340,10 +28375,6 @@ function getRandomAppQuote() {
             $('dailyBriefingModal').close();
             return;
           }
-          if ($('ddayAlertModal') && $('ddayAlertModal').open) {
-            $('ddayAlertModal').close();
-            return;
-          }
           if ($('specialCharModal') && $('specialCharModal').open) {
             $('specialCharModal').close();
             if (window.LittleNoteEditor && window.LittleNoteEditor.getActiveQuill()) {
@@ -28454,7 +28485,6 @@ function getRandomAppQuote() {
         $('urgentAlertModal')?.addEventListener('cancel', () => {});
         $('urgentAlertModal')?.addEventListener('close', () => { setTimeout(showNextUrgentInBrowser, 150); });
         $('overtimeAlertModal')?.addEventListener('cancel', () => {});
-        $('ddayAlertModal')?.addEventListener('cancel', () => {});
         $('reminderAlertModal')?.addEventListener('cancel', () => {});
         $('reminderAlertModal')?.addEventListener('close', () => { setTimeout(showNextReminderInBrowser, 150); });
 
@@ -28518,7 +28548,6 @@ function getRandomAppQuote() {
             const isUrgentOpen = $('urgentAlertModal') && $('urgentAlertModal').open;
             const isOvertimeOpen = $('overtimeAlertModal') && $('overtimeAlertModal').open;
             const isBriefingOpen = $('dailyBriefingModal') && $('dailyBriefingModal').open;
-            const isDdayAlertOpen = $('ddayAlertModal') && $('ddayAlertModal').open;
             const isReminderOpen = $('reminderAlertModal') && $('reminderAlertModal').open;
             const isStoreModalOpen = $('storeModal') && $('storeModal').open;
             const isReportModalOpen = $('reportModal') && $('reportModal').open;
@@ -28591,11 +28620,6 @@ function getRandomAppQuote() {
               $('dailyBriefingModal').close();
               return;
             }
-            if (isDdayAlertOpen) {
-              e.preventDefault();
-              $('ddayAlertModal').close();
-              return;
-            }
 
             // 2순위: 일정 입력/수정 창 닫기 (내용 작성 중이면 사용자 확인)
             if (isEditorOpen) {
@@ -28632,7 +28656,6 @@ function getRandomAppQuote() {
                                ($('urgentAlertModal') && $('urgentAlertModal').open) ||
                                ($('overtimeAlertModal') && $('overtimeAlertModal').open) ||
                                ($('dailyBriefingModal') && $('dailyBriefingModal').open) ||
-                               ($('ddayAlertModal') && $('ddayAlertModal').open) ||
                                ($('reminderAlertModal') && $('reminderAlertModal').open) ||
                                ($('storeModal') && $('storeModal').open) ||
                                ($('reportModal') && $('reportModal').open) ||
@@ -28853,7 +28876,17 @@ function getRandomAppQuote() {
           if (el.closest('.chip, .period-track-row, button, a, input, select, textarea, [data-action]:not([data-action="select"])')) return null;
           return el.closest('.day[data-date]');
         }
-        document.addEventListener('dblclick', function (e) { openNewForDay(dayOf(e)); });
+        document.addEventListener('dblclick', function (e) {
+          const taskChipEl = e.target && e.target.closest ? e.target.closest('.calendar-grid .chip[data-task-id], .calendar-grid .period-track-row[data-task-id]') : null;
+          if (taskChipEl) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (document.querySelector('dialog[open]')) return;
+            toggleTaskCompletedById(taskChipEl.getAttribute('data-task-id'));
+            return;
+          }
+          openNewForDay(dayOf(e));
+        });
         document.addEventListener('click', function (e) { if (e.detail !== 2) return; var day = dayOf(e); if (day) setTimeout(function () { openNewForDay(day); }, 0); }, true);
         document.addEventListener('pointerup', function (e) {
           if (e.pointerType !== 'touch') return;
