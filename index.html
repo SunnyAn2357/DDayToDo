@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.7">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.8">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.7">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.8">
 
 
   <style>
@@ -7688,7 +7688,7 @@
       padding: 0;
       background-color: #f4f6f9;
       background-image: radial-gradient(rgba(100, 116, 139, 0.24) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-size: 18px 18px;
     }
     [data-theme="dark"] .memo-board-wrap {
       background-color: #191d26;
@@ -8303,14 +8303,14 @@
       position: absolute;
       top: -5px;
       left: calc(100% + 2px);
-      padding-left: 4px;
+      padding-left: 5px;
       z-index: 12520;
     }
     .zen-ctx-sub-wrap.is-flip-left {
       left: auto;
       right: calc(100% + 2px);
       padding-left: 0;
-      padding-right: 4px;
+      padding-right: 5px;
     }
     .zen-ctx-item-wrap:hover > .zen-ctx-sub-wrap,
     .zen-ctx-item-wrap.is-sub-open > .zen-ctx-sub-wrap {
@@ -8334,12 +8334,12 @@
     .main-quick-add-pop {
       position: fixed;
       z-index: 12600;
-      width: 280px;
-      padding: 10px 11px;
-      border-radius: 11px;
+      width: 322px;
+      padding: 10px 12px;
+      border-radius: 12px;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.06);
+      border: 1.2px solid #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06);
       color: #1e293b;
       font-family: var(--font-sans);
     }
@@ -8359,32 +8359,36 @@
     .main-qa-date {
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--accent, #4f46e5);
+      color: inherit;
     }
     .main-qa-detail-btn {
-      border: 1px solid #cbd5e1;
+      border: 0;
       background: transparent;
-      color: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 6px;
-      padding: 2px 7px;
+      color: var(--text-muted, #64748b);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 0;
+      margin-left: auto;
       cursor: pointer;
+      text-align: right;
+      font-family: var(--font-sans);
     }
     .main-qa-detail-btn:hover {
-      background: #eef2ff;
+      color: var(--accent, #4f46e5);
+      text-decoration: underline;
     }
     [data-theme="dark"] .main-qa-detail-btn {
-      border-color: #475569;
+      color: #94a3b8;
     }
     [data-theme="dark"] .main-qa-detail-btn:hover {
-      background: #333d54;
+      color: #a5b4fc;
+      text-decoration: underline;
     }
     .main-qa-row {
       display: flex;
-      gap: 6px;
     }
     .main-qa-input {
+      width: 100%;
       flex: 1;
       min-width: 0;
       height: 31px;
@@ -10180,9 +10184,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.7"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.8"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.5.7"></script>
+  <script src="./lib/little-note-editor.js?v=2.5.8"></script>
 
   <script>
     (function () {
@@ -10191,7 +10195,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.5.7';
+      window.APP_VERSION = 'v2.5.8';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -17174,9 +17178,19 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         showPostitUndoToast(`포스트잇을 ${cols}열 격자로 칼정렬했습니다.`, snapshot);
       }
 
-      /* [V2.3.0] 포스트잇 자석 스냅 & 스마트 정렬 가이드선 헬퍼 */
+      /* [V2.3.0 / V2.5.8] 포스트잇 자석 스냅 & 스마트 정렬 가이드선 헬퍼 (기본 켜짐) */
       const MEMO_SNAP_KEY = 'todoCalendar.memoSnapEnabled';
-      let _memoSnapEnabled = localStorage.getItem(MEMO_SNAP_KEY) !== 'false';
+      const MEMO_SNAP_DEFAULT_V258_KEY = 'todoCalendar.memoSnapDefaultOn_v258';
+      let _memoSnapEnabled = true;
+      try {
+        if (!localStorage.getItem(MEMO_SNAP_DEFAULT_V258_KEY)) {
+          localStorage.setItem(MEMO_SNAP_KEY, 'true');
+          localStorage.setItem(MEMO_SNAP_DEFAULT_V258_KEY, '1');
+          _memoSnapEnabled = true;
+        } else {
+          _memoSnapEnabled = localStorage.getItem(MEMO_SNAP_KEY) !== 'false';
+        }
+      } catch (e) { _memoSnapEnabled = true; }
       const POSTIT_GRID = 20;
       const POSTIT_SNAP_DIST = 10;
       const POSTIT_CARD_GAP = 20;
@@ -17464,21 +17478,20 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         closePostitContextMenu();
         const targetDate = dateStr || ui.selected || today();
         const d = parseDate(targetDate);
-        const label = `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]}) 빠른 일정 추가`;
+        const label = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} (${WEEK[d.getDay()]})`;
         pop.innerHTML = `
           <div class="main-qa-head">
             <span class="main-qa-date">${label}</span>
-            <button type="button" class="main-qa-detail-btn" id="mainQaDetailBtn">상세</button>
+            <button type="button" class="main-qa-detail-btn" id="mainQaDetailBtn" title="편집기에서 상세 일정 작성">편집기에서 입력</button>
           </div>
           <div class="main-qa-row">
-            <input type="text" class="main-qa-input" id="mainQaInput" autocomplete="off" placeholder="예: 14:00 회의">
-            <button type="button" class="main-qa-submit" id="mainQaSubmitBtn">등록</button>
+            <input type="text" class="main-qa-input" id="mainQaInput" autocomplete="off" placeholder="제목 입력 후 Enter">
           </div>
-          <div class="main-qa-hint">Enter: 즉시 등록 · Esc: 닫기</div>`;
+          <div class="main-qa-hint">Enter 저장 · Esc 취소 · 14:00 회의 지원</div>`;
         pop.style.visibility = 'hidden';
         pop.style.display = 'block';
-        const pw = pop.offsetWidth || 280;
-        const ph = pop.offsetHeight || 104;
+        const pw = pop.offsetWidth || 322;
+        const ph = pop.offsetHeight || 100;
         pop.style.visibility = '';
         pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, (clientX || 80))) + 'px';
         pop.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, (clientY || 80))) + 'px';
@@ -17509,8 +17522,6 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             else if (ke.key === 'Escape') { ke.preventDefault(); closeMainQuickAddPopover(); }
           });
         }
-        const subBtn = $('mainQaSubmitBtn');
-        if (subBtn) subBtn.onclick = submit;
         const detBtn = $('mainQaDetailBtn');
         if (detBtn) detBtn.onclick = () => { closeMainQuickAddPopover(); ui.selected = targetDate; openEditor(null, targetDate); };
       }
@@ -19190,7 +19201,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.5.7</span>
+                    <span class="zen-ver-badge">v2.5.8</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -24608,9 +24619,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.7">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.8">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.7">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.8">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -26318,6 +26329,9 @@ function getRandomAppQuote() {
         }
         else if (a === 'select') {
           ui.selected = b.dataset.date;
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+            document.activeElement.blur();
+          }
           renderCalendar();
           renderSide();
         }
@@ -28215,6 +28229,24 @@ function getRandomAppQuote() {
           });
         }
 
+        // [V2.5.8] 날짜 셀 선택 후 Enter → 인라인 빠른 일정 추가 팝오버 오픈
+        document.addEventListener('keydown', (e) => {
+          if (e.isComposing || e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          if (ui.view !== 'calendar') return;
+          if (document.querySelector('dialog[open]')) return;
+          if ($('headerSearchWrap') && $('headerSearchWrap').classList.contains('is-open')) return;
+          const qaPop = $('mainQuickAddPopover');
+          if (qaPop && qaPop.style.display === 'block') return;
+          const ae = document.activeElement;
+          const tag = (ae && ae.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || (ae && ae.isContentEditable)) return;
+          const dt = ui.selected || today();
+          const cell = document.querySelector(`.day[data-date="${dt}"]`);
+          const rect = cell ? cell.getBoundingClientRect() : null;
+          e.preventDefault();
+          openMainQuickAddPopover(dt, rect ? rect.left : 220, rect ? rect.bottom + 4 : 200);
+        });
+
         document.addEventListener('click', handleAction);
 
         let _isClosingEditorConfirm = false;
@@ -28811,7 +28843,9 @@ function getRandomAppQuote() {
           ui.selected = day.dataset.date;
           renderCalendar();
           renderSide();
-          openEditor();
+          const freshCell = document.querySelector(`.day[data-date="${day.dataset.date}"]`) || day;
+          const r = freshCell.getBoundingClientRect();
+          openMainQuickAddPopover(day.dataset.date, r.left, r.bottom + 4);
         }
         function dayOf(e) {
           var el = e.target && e.target.closest ? e.target : null;
