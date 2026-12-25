@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.6">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.7">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.6">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.7">
 
 
   <style>
@@ -8132,25 +8132,27 @@
     [data-theme="dark"] .postit-fmt-swatch {
       border-color: rgba(255, 255, 255, 0.25);
     }
-    /* 커스텀 Zen 우클릭 컨텍스트 메뉴 */
+    /* 커스텀 Zen 우클릭 컨텍스트 메뉴 (위젯 NewZenContextMenu 스타일 통일) */
     .postit-ctx-menu {
       position: fixed;
       z-index: 12500;
-      min-width: 236px;
-      max-width: 272px;
-      padding: 6px;
-      border-radius: 12px;
+      min-width: 214px;
+      max-width: 280px;
+      padding: 5px;
+      border-radius: 10px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
       color: #1e293b;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
       user-select: none;
     }
     [data-theme="dark"] .postit-ctx-menu {
       background: #212632;
-      border-color: #333c4e;
-      color: #e2e8f0;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+      border-color: #364054;
+      color: #e8edf5;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52);
     }
     .postit-ctx-fmt-box {
       padding: 4px 4px 6px;
@@ -8230,18 +8232,22 @@
     }
     .postit-ctx-sep {
       height: 1px;
-      background: rgba(100, 116, 139, 0.18);
-      margin: 4px 2px;
+      background: #e2e8f0;
+      margin: 4px 8px;
+    }
+    [data-theme="dark"] .postit-ctx-sep {
+      background: #2e374a;
     }
     .postit-ctx-item {
       width: 100%;
       border: none;
       background: transparent;
       color: inherit;
-      padding: 7px 10px;
+      padding: 6.5px 11px;
+      min-height: 31px;
       border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 500;
+      font-size: 13.5px;
+      font-weight: 400;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -8249,14 +8255,174 @@
       cursor: pointer;
       text-align: left;
       font-family: inherit;
+      position: relative;
+      white-space: nowrap;
     }
     .postit-ctx-item:hover {
-      background: rgba(79, 70, 229, 0.10);
-      color: #4f46e5;
+      background: #eef2ff;
+      color: inherit;
     }
     [data-theme="dark"] .postit-ctx-item:hover {
-      background: rgba(129, 140, 248, 0.16);
-      color: #a5b4fc;
+      background: #333d54;
+      color: inherit;
+    }
+    .zen-ctx-item-wrap {
+      position: relative;
+    }
+    .zen-ctx-check {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent, #4f46e5);
+    }
+    .zen-ctx-check svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      fill: none;
+    }
+    .zen-ctx-sub-arrow {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      margin-left: 6px;
+    }
+    [data-theme="dark"] .zen-ctx-sub-arrow {
+      color: #94a3b8;
+    }
+    .zen-ctx-sub-wrap {
+      display: none;
+      position: absolute;
+      top: -5px;
+      left: calc(100% + 2px);
+      padding-left: 4px;
+      z-index: 12520;
+    }
+    .zen-ctx-sub-wrap.is-flip-left {
+      left: auto;
+      right: calc(100% + 2px);
+      padding-left: 0;
+      padding-right: 4px;
+    }
+    .zen-ctx-item-wrap:hover > .zen-ctx-sub-wrap,
+    .zen-ctx-item-wrap.is-sub-open > .zen-ctx-sub-wrap {
+      display: block;
+    }
+    .zen-ctx-submenu {
+      min-width: 162px;
+      padding: 5px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+      color: #1e293b;
+    }
+    [data-theme="dark"] .zen-ctx-submenu {
+      background: #212632;
+      border-color: #364054;
+      color: #e8edf5;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52);
+    }
+    .main-quick-add-pop {
+      position: fixed;
+      z-index: 12600;
+      width: 280px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.06);
+      color: #1e293b;
+      font-family: var(--font-sans);
+    }
+    [data-theme="dark"] .main-quick-add-pop {
+      background: #212632;
+      border-color: #364054;
+      color: #e8edf5;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.54);
+    }
+    .main-qa-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+    .main-qa-date {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent, #4f46e5);
+    }
+    .main-qa-detail-btn {
+      border: 1px solid #cbd5e1;
+      background: transparent;
+      color: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .main-qa-detail-btn:hover {
+      background: #eef2ff;
+    }
+    [data-theme="dark"] .main-qa-detail-btn {
+      border-color: #475569;
+    }
+    [data-theme="dark"] .main-qa-detail-btn:hover {
+      background: #333d54;
+    }
+    .main-qa-row {
+      display: flex;
+      gap: 6px;
+    }
+    .main-qa-input {
+      flex: 1;
+      min-width: 0;
+      height: 31px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 0 9px;
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    .main-qa-input:focus {
+      background: #fff;
+      border-color: var(--accent, #4f46e5);
+      box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.14);
+    }
+    [data-theme="dark"] .main-qa-input {
+      background: #191d26;
+      border-color: #475569;
+      color: #e8edf5;
+    }
+    .main-qa-submit {
+      height: 31px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 0;
+      background: var(--accent, #4f46e5);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .main-qa-hint {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--text-muted);
     }
     .postit-ctx-item.is-danger {
       color: #be123c;
@@ -8739,7 +8905,7 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      width: 158px;
+      width: 122px;
       height: 30px;
       border-radius: 9px;
       border: 1px solid #e2e8f0;
@@ -8749,7 +8915,7 @@
     }
     .header-search-box:focus-within,
     .header-search-wrap.is-open .header-search-box {
-      width: 228px;
+      width: 210px;
       background: #ffffff;
       border-color: var(--accent);
       box-shadow: 0 0 0 2.5px rgba(var(--accent-rgb), 0.14);
@@ -9303,10 +9469,19 @@
     }
 
     @media (max-width: 1120px) {
-      .header-search-box { width: 126px; }
+      .header-search-box { width: 112px; }
       .header-search-box:focus-within,
       .header-search-wrap.is-open .header-search-box { width: 185px; }
-      .header-search-kbd { display: none; }
+    }
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr 276px;
+      }
+      .header-search-box { width: 108px; }
+      .header-search-box:focus-within,
+      .header-search-wrap.is-open .header-search-box { width: 165px; }
+      .briefing-prefix-text { display: none; }
+      .clock { display: none; }
     }
     @media (max-width: 768px) {
       .header-search-wrap {
@@ -9747,7 +9922,6 @@
               <path d="m20 20-3.5-3.5" />
             </svg>
             <input id="headerSearchInput" type="search" placeholder="일정 검색" autocomplete="off" title="일정 검색 (단축키: Ctrl+F)" aria-label="일정 검색">
-            <kbd class="header-search-kbd">Ctrl+F</kbd>
             <button type="button" class="header-search-clear" id="headerSearchClearBtn" title="검색어 지우기" aria-label="검색어 지우기">&times;</button>
           </div>
           <div class="header-search-popover" id="headerSearchPopover" role="listbox" aria-label="일정 검색 결과">
@@ -9920,26 +10094,16 @@
           <div class="day-list-wrap">
             <div id="dayTasks"></div>
           </div>
-
-          <!-- [V2.2.0] QUICK ADD 1-LINE BAR -->
-          <div class="quick-add-bar" id="quickAddBar">
-            <input type="text" id="quickAddInput" autocomplete="off" placeholder="+ 빠른 일정 추가 (Enter)" title="제목 입력 후 Enter로 선택 날짜에 즉시 등록 (예: 14:00 회의)">
-          </div>
         </div>
 
         <!-- MEMO DETAIL EDITOR IN RIGHT PANEL (V1.9.0) -->
         <div id="sideMemo" class="side-panel-view" hidden>
           <div id="memoDetailContent" style="display:flex; flex-direction:column; height:100%;"></div>
         </div>
-              <!-- DESKTOP WIDGET CONTROL BAR (V1.10.0 ZEN STYLE) -->
+              <!-- DESKTOP WIDGET CONTROL BAR (V2.5.7 ZEN STYLE: 다크 모드 + 화면 밝기) -->
         <div class="desktop-widget-control-bar" id="desktopWidgetBar">
           <div class="widget-bar-left">
-            <!-- 1. 바탕화면 투명 위젯 ON/OFF 버튼 (데스크톱 앱 전용) -->
-            <button type="button" class="widget-mode-toggle-btn" id="btnWidgetModeToggle" title="바탕화면 투명 월간 달력 위젯 켜기/끄기">
-              <span id="widgetBtnIcon" style="display:inline-flex; align-items:center;"></span>
-              <span id="widgetBtnText">바탕화면 위젯</span>
-            </button>
-            <!-- 2. 다크 모드 / 화이트 모드 버튼 (86px 고정) -->
+            <!-- 다크 모드 / 화이트 모드 버튼 (86px 고정) -->
             <button type="button" class="widget-theme-toggle-btn" id="btnThemeToggle" title="다크 모드로 전환">
               <span id="themeBtnIcon" style="display:inline-flex; align-items:center;"></span>
               <span id="themeBtnText">다크 모드</span>
@@ -9983,6 +10147,7 @@
   <div id="postitColorPopover" class="postit-color-popover" role="dialog" aria-label="포스트잇 색상 선택"></div>
   <div id="postitFmtColorPopover" class="postit-color-popover postit-fmt-color-pop" role="dialog" aria-label="텍스트 색상 및 형광펜"></div>
   <div id="postitContextMenu" class="table-context-menu postit-ctx-menu" role="menu" aria-label="포스트잇 메뉴" style="display:none;"></div>
+  <div id="mainQuickAddPopover" class="main-quick-add-pop" role="dialog" aria-label="빠른 일정 추가" style="display:none;"></div>
   <div id="postitUndoToast" class="postit-undo-toast" role="status" aria-live="polite">
     <span id="postitUndoText">포스트잇을 삭제했습니다.</span>
     <button type="button" id="postitUndoBtn" class="postit-undo-btn" title="방금 작업 되돌리기 (Ctrl+Z)">되돌리기</button>
@@ -10015,9 +10180,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.6"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.7"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.5.6"></script>
+  <script src="./lib/little-note-editor.js?v=2.5.7"></script>
 
   <script>
     (function () {
@@ -10026,7 +10191,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.5.6';
+      window.APP_VERSION = 'v2.5.7';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -16792,30 +16957,47 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         toast('작업을 되돌렸습니다.');
       }
 
-      function findOpenPostitSlot(existing, w = 256, h = 224) {
+      function getPostitGridMetrics() {
         const viewEl = $('memoView');
-        const availW = Math.max(360, (viewEl && viewEl.clientWidth ? viewEl.clientWidth : 1120) - 28);
-        const gapX = 20;
-        const gapY = 20;
-        const stepX = w + gapX;
-        const stepY = h + gapY;
-        const cols = Math.max(1, Math.floor((availW + gapX) / stepX));
-        const scrollTop = viewEl ? viewEl.scrollTop : 0;
-        const startRow = Math.max(0, Math.floor(scrollTop / stepY));
+        const padX = 20;
+        const padY = 20;
+        const gap = 20;
+        const grid = 20;
+        const rowH = 220;
+        const minCardW = 240;
+        const maxCardW = 320;
+        // 세로 스크롤바 폭(20px)을 항상 고정 예약해 카드 수 증가로 cols/colW가 변하지 않게 보장
+        const outerW = (viewEl && viewEl.clientWidth > 100) ? viewEl.clientWidth : 1120;
+        const availW = Math.max(220, outerW - 20 - padX * 2);
+        const cols = Math.max(1, Math.min(6, Math.floor((availW + gap) / (minCardW + gap))));
+        const rawColW = Math.floor((availW - gap * (cols - 1)) / cols);
+        const colW = Math.max(200, Math.min(maxCardW, Math.floor(rawColW / grid) * grid));
+        return { padX, padY, gap, grid, cols, colW, rowH };
+      }
 
-        for (let r = startRow; r < startRow + 40; r++) {
-          for (let c = 0; c < cols; c++) {
-            const cx = 24 + c * stepX;
-            const cy = 24 + r * stepY;
-            const overlaps = existing.some(m => {
-              const mw = m.w || 256;
-              const mh = m.collapsed ? 34 : (m.h || 224);
-              return !(cx + w + 8 < m.x || cx > m.x + mw + 8 || cy + h + 8 < m.y || cy > m.y + mh + 8);
+      function findOpenPostitSlot(existing, w = null, h = null) {
+        const m = getPostitGridMetrics();
+        const cardW = (typeof w === 'number' && w > 0) ? w : m.colW;
+        const cardH = (typeof h === 'number' && h > 0) ? h : m.rowH;
+        const stepX = m.colW + m.gap;
+        const stepY = m.rowH + m.gap;
+
+        for (let r = 0; r < 100; r++) {
+          for (let c = 0; c < m.cols; c++) {
+            const cx = m.padX + c * stepX;
+            const cy = m.padY + r * stepY;
+            const overlaps = existing.some(item => {
+              const mw = item.w || m.colW;
+              const mh = item.collapsed ? 34 : (item.h || m.rowH);
+              return !(cx + cardW + 4 <= item.x || cx >= item.x + mw + 4 || cy + cardH + 4 <= item.y || cy >= item.y + mh + 4);
             });
-            if (!overlaps) return { x: cx, y: cy };
+            if (!overlaps) return { x: cx, y: cy, w: cardW, h: cardH };
           }
         }
-        return { x: 24 + ((existing.length * 26) % 240), y: Math.max(24, scrollTop + 28) };
+        const maxBottom = existing.length
+          ? existing.reduce((mx, item) => Math.max(mx, item.y + (item.collapsed ? 34 : (item.h || m.rowH))), m.padY)
+          : m.padY;
+        return { x: m.padX, y: maxBottom + m.gap, w: cardW, h: cardH };
       }
 
       function getNextPostitZ(list) {
@@ -16883,9 +17065,10 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
 
       function createNewStickyMemo(color = '#fff7c2', atX = null, atY = null) {
         const list = getStickyMemos();
-        const w = 256, h = 224;
+        const gm = getPostitGridMetrics();
+        const w = gm.colW, h = gm.rowH;
         let slot = (typeof atX === 'number' && typeof atY === 'number')
-          ? { x: Math.max(14, Math.round(atX - 40)), y: Math.max(14, Math.round(atY - 18)) }
+          ? { x: Math.max(gm.padX, Math.round(atX - 40)), y: Math.max(gm.padY, Math.round(atY - 18)) }
           : findOpenPostitSlot(list, w, h);
         if (typeof atX === 'number' && typeof atY === 'number' && _memoSnapEnabled) {
           const resolved = resolvePostitOverlap(slot.x, slot.y, w, h, null, false);
@@ -16964,23 +17147,16 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (!list.length) return;
         const snapshot = JSON.parse(JSON.stringify(list));
         const viewEl = $('memoView');
-        const grid = 20;
-        const gap = 20;
-        const padX = 20;
-        const padY = 20;
-        const availW = Math.max(260, (viewEl && viewEl.clientWidth ? viewEl.clientWidth : 1120) - padX * 2);
+        const { padX, padY, gap, cols, colW, rowH } = getPostitGridMetrics();
+        // 고정 우선, 같은 그룹 내에서는 현재 시각적 읽기 순서(위→아래 행, 왼→오른쪽 열, 생성 z순) 유지
         const ordered = [...list].sort((a, b) => {
           if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-          return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+          const rowA = Math.round(Math.max(0, (a.y || 0) - padY) / (rowH + gap));
+          const rowB = Math.round(Math.max(0, (b.y || 0) - padY) / (rowH + gap));
+          if (rowA !== rowB) return rowA - rowB;
+          if ((a.x || 0) !== (b.x || 0)) return (a.x || 0) - (b.x || 0);
+          return (Number(a.z) || 0) - (Number(b.z) || 0);
         });
-
-        // [V2.3.0] 진짜 오와 열 칼정렬: 균일 열 수 · 균일 너비 · 균일 행 높이(20px 격자 배수)
-        const minCardW = 240;
-        const maxCardW = 340;
-        const cols = Math.max(1, Math.min(6, Math.floor((availW + gap) / (minCardW + gap))));
-        const rawColW = Math.floor((availW - gap * (cols - 1)) / cols);
-        const colW = Math.max(200, Math.min(maxCardW, Math.floor(rawColW / grid) * grid));
-        const rowH = 220;
 
         ordered.forEach((m, idx) => {
           const col = idx % cols;
@@ -17003,7 +17179,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       let _memoSnapEnabled = localStorage.getItem(MEMO_SNAP_KEY) !== 'false';
       const POSTIT_GRID = 20;
       const POSTIT_SNAP_DIST = 10;
-      const POSTIT_CARD_GAP = 16;
+      const POSTIT_CARD_GAP = 20;
       const POSTIT_BOARD_PAD = 20;
 
       function updateMemoSnapBtnUI() {
@@ -17275,6 +17451,157 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const pop = $('postitFmtColorPopover');
         if (pop) pop.classList.remove('is-open');
         _activeFmtPopMemoId = null;
+      }
+
+      function closeMainQuickAddPopover() {
+        const pop = $('mainQuickAddPopover');
+        if (pop) pop.style.display = 'none';
+      }
+
+      function openMainQuickAddPopover(dateStr, clientX, clientY) {
+        const pop = $('mainQuickAddPopover');
+        if (!pop) return;
+        closePostitContextMenu();
+        const targetDate = dateStr || ui.selected || today();
+        const d = parseDate(targetDate);
+        const label = `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]}) 빠른 일정 추가`;
+        pop.innerHTML = `
+          <div class="main-qa-head">
+            <span class="main-qa-date">${label}</span>
+            <button type="button" class="main-qa-detail-btn" id="mainQaDetailBtn">상세</button>
+          </div>
+          <div class="main-qa-row">
+            <input type="text" class="main-qa-input" id="mainQaInput" autocomplete="off" placeholder="예: 14:00 회의">
+            <button type="button" class="main-qa-submit" id="mainQaSubmitBtn">등록</button>
+          </div>
+          <div class="main-qa-hint">Enter: 즉시 등록 · Esc: 닫기</div>`;
+        pop.style.visibility = 'hidden';
+        pop.style.display = 'block';
+        const pw = pop.offsetWidth || 280;
+        const ph = pop.offsetHeight || 104;
+        pop.style.visibility = '';
+        pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, (clientX || 80))) + 'px';
+        pop.style.top = Math.max(8, Math.min(window.innerHeight - ph - 8, (clientY || 80))) + 'px';
+
+        const inp = $('mainQaInput');
+        const submit = () => {
+          const parsed = parseQuickAddText(inp ? inp.value : '');
+          if (!parsed.title) return;
+          const newTask = makeTask(targetDate);
+          newTask.title = parsed.title;
+          newTask.time = parsed.time;
+          newTask.reminders = [];
+          newTask.hourReminders = [];
+          newTask.sameDayAlert = false;
+          const next = clone(data);
+          next.tasks.push(newTask);
+          if (commit(next)) {
+            closeMainQuickAddPopover();
+            render();
+            toast(`${targetDate}에 일정이 등록되었습니다.`);
+          }
+        };
+        if (inp) {
+          inp.focus();
+          inp.addEventListener('keydown', (ke) => {
+            if (ke.isComposing) return;
+            if (ke.key === 'Enter') { ke.preventDefault(); submit(); }
+            else if (ke.key === 'Escape') { ke.preventDefault(); closeMainQuickAddPopover(); }
+          });
+        }
+        const subBtn = $('mainQaSubmitBtn');
+        if (subBtn) subBtn.onclick = submit;
+        const detBtn = $('mainQaDetailBtn');
+        if (detBtn) detBtn.onclick = () => { closeMainQuickAddPopover(); ui.selected = targetDate; openEditor(null, targetDate); };
+      }
+
+      function openZenContextMenu(ev, items) {
+        const menu = $('postitContextMenu');
+        if (!menu || !Array.isArray(items) || !items.length) return;
+        closePostitColorPopover();
+        closePostitFmtColorPopover();
+        closeMainQuickAddPopover();
+        mountPostitOverlay(menu, false);
+        _activeCtxMenuState = { mode: 'zen', insideFullView: false };
+
+        const CHECK_SVG = '<svg viewBox="0 0 12 10"><path d="M1.5 5.2L4.5 8.2L10.5 1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const ARROW_SVG = '<svg viewBox="0 0 6 10" width="6" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4-4 4"/></svg>';
+
+        const renderMenuLevel = (list, container) => {
+          const hasGutter = list.some(it => it && (it.checked !== undefined));
+          list.forEach(it => {
+            if (!it) return;
+            if (it.sep) {
+              const sep = document.createElement('div');
+              sep.className = 'postit-ctx-sep';
+              container.appendChild(sep);
+              return;
+            }
+            const wrap = document.createElement('div');
+            wrap.className = 'zen-ctx-item-wrap';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'postit-ctx-item' + (it.danger ? ' is-danger' : '');
+            const left = document.createElement('span');
+            left.className = 'postit-ctx-item-left';
+            if (hasGutter) {
+              const chk = document.createElement('span');
+              chk.className = 'zen-ctx-check';
+              if (it.checked) chk.innerHTML = CHECK_SVG;
+              left.appendChild(chk);
+            }
+            const lbl = document.createElement('span');
+            lbl.textContent = it.label || '';
+            left.appendChild(lbl);
+            btn.appendChild(left);
+
+            if (Array.isArray(it.children) && it.children.length) {
+              const arr = document.createElement('span');
+              arr.className = 'zen-ctx-sub-arrow';
+              arr.innerHTML = ARROW_SVG;
+              btn.appendChild(arr);
+
+              const subWrap = document.createElement('div');
+              subWrap.className = 'zen-ctx-sub-wrap';
+              const subPanel = document.createElement('div');
+              subPanel.className = 'zen-ctx-submenu';
+              renderMenuLevel(it.children, subPanel);
+              subWrap.appendChild(subPanel);
+              wrap.appendChild(btn);
+              wrap.appendChild(subWrap);
+
+              wrap.addEventListener('mouseenter', () => {
+                const wr = wrap.getBoundingClientRect();
+                subWrap.classList.toggle('is-flip-left', wr.right + 185 > window.innerWidth);
+              });
+            } else {
+              if (it.shortcut) {
+                const sc = document.createElement('span');
+                sc.className = 'postit-ctx-shortcut';
+                sc.textContent = it.shortcut;
+                btn.appendChild(sc);
+              }
+              btn.onclick = (ce) => {
+                ce.stopPropagation();
+                closePostitContextMenu();
+                if (typeof it.onClick === 'function') it.onClick();
+              };
+              wrap.appendChild(btn);
+            }
+            container.appendChild(wrap);
+          });
+        };
+
+        menu.innerHTML = '';
+        menu.onmousedown = (me) => me.preventDefault();
+        renderMenuLevel(items, menu);
+        menu.style.visibility = 'hidden';
+        menu.style.display = 'block';
+        const mw = menu.offsetWidth || 220;
+        const mh = menu.offsetHeight || 240;
+        menu.style.visibility = '';
+        menu.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, ev.clientX)) + 'px';
+        menu.style.top = Math.max(8, Math.min(window.innerHeight - mh - 8, ev.clientY)) + 'px';
       }
 
       function closePostitContextMenu() {
@@ -18863,7 +19190,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.5.6</span>
+                    <span class="zen-ver-badge">v2.5.7</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -24210,28 +24537,8 @@ function getRandomAppQuote() {
       }
 
       function updateWidgetControlsUI() {
-        const btnToggle = $('btnWidgetModeToggle');
-        const btnIcon = $('widgetBtnIcon');
-        const btnText = $('widgetBtnText');
         const slider = $('desktopOpacitySlider');
         const valText = $('desktopOpacityVal');
-
-        const isDesktopEnvW = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
-        const isWidgetOn = !!(desktopWidgetState.config && desktopWidgetState.config.enabled);
-        desktopWidgetState.isWidgetMode = isWidgetOn;
-
-        if (btnToggle && btnText) {
-          if (!isDesktopEnvW) {
-            btnToggle.style.display = 'none';
-          } else {
-            btnToggle.style.display = '';
-            btnToggle.classList.toggle('active', isWidgetOn);
-            if (btnIcon) btnIcon.innerHTML = isWidgetOn ? SVG_ICON_WINDOW : SVG_ICON_WIDGET;
-            btnText.textContent = isWidgetOn ? '위젯 켜짐' : '바탕화면 위젯';
-            btnToggle.title = isWidgetOn ? '바탕화면 투명 월간 달력 위젯 끄기' : '바탕화면 투명 월간 달력 위젯 켜기';
-          }
-        }
-
         if (slider) {
           slider.value = desktopWidgetState.opacity;
         }
@@ -24242,29 +24549,8 @@ function getRandomAppQuote() {
       }
 
       function initDesktopWidgetControls() {
-        const btnToggle = $('btnWidgetModeToggle');
         const slider = $('desktopOpacitySlider');
         updateWidgetControlsUI();
-
-        if (btnToggle) {
-          btnToggle.addEventListener('click', () => {
-            const nextEnabled = !(desktopWidgetState.config && desktopWidgetState.config.enabled);
-            desktopWidgetState.config = Object.assign({}, desktopWidgetState.config || getDefaultDesktopWidgetConfig(), { enabled: nextEnabled });
-            desktopWidgetState.isWidgetMode = nextEnabled;
-            updateWidgetControlsUI();
-            if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
-              window.chrome.webview.postMessage(JSON.stringify({
-                type: 'setDesktopWidgetConfig',
-                enabled: nextEnabled
-              }));
-              if (nextEnabled) setTimeout(() => pushWidgetSnapshotNow(ui.year, ui.month), 120);
-            }
-            toast(nextEnabled
-              ? '바탕화면 투명 월간 달력 위젯을 켰습니다.'
-              : '바탕화면 위젯을 껐습니다.'
-            );
-          });
-        }
 
         const btnTheme = $('btnThemeToggle');
         if (btnTheme) {
@@ -24322,9 +24608,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.6">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.7">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.6">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.7">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -27384,31 +27670,6 @@ function getRandomAppQuote() {
           }
         });
 
-        // [V2.2.0] 우측 일별 목록 하단 빠른 일정 추가 (Enter)
-        const qaInput = $('quickAddInput');
-        if (qaInput) {
-          qaInput.addEventListener('keydown', (e) => {
-            if (e.isComposing || e.key !== 'Enter') return;
-            e.preventDefault();
-            const parsed = parseQuickAddText(qaInput.value);
-            if (!parsed.title) return;
-            const targetDate = ui.selected || today();
-            const newTask = makeTask(targetDate);
-            newTask.title = parsed.title;
-            newTask.time = parsed.time;
-            // 알림 기본 해제 원칙 유지
-            newTask.reminders = [];
-            newTask.hourReminders = [];
-            newTask.sameDayAlert = false;
-            const next = clone(data);
-            next.tasks.push(newTask);
-            if (commit(next)) {
-              qaInput.value = '';
-              render();
-              toast(`${targetDate}에 일정이 등록되었습니다.`);
-            }
-          });
-        }
         document.addEventListener('click', (e) => {
           if (_activeColorPopMemoId && !e.target.closest('#postitColorPopover') && !e.target.closest('[data-paction="color"]')) {
             closePostitColorPopover();
@@ -27419,9 +27680,15 @@ function getRandomAppQuote() {
           if (_activeCtxMenuState && !e.target.closest('#postitContextMenu')) {
             closePostitContextMenu();
           }
+          const qaPop = $('mainQuickAddPopover');
+          if (qaPop && qaPop.style.display === 'block' && !e.target.closest('#mainQuickAddPopover')) {
+            closeMainQuickAddPopover();
+          }
         });
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
+            const qaPop = $('mainQuickAddPopover');
+            if (qaPop && qaPop.style.display === 'block') { closeMainQuickAddPopover(); return; }
             if (_activeCtxMenuState) { closePostitContextMenu(); return; }
             if (_activeFmtPopMemoId) { closePostitFmtColorPopover(); return; }
             if (_activeColorPopMemoId) { closePostitColorPopover(); return; }
@@ -27485,6 +27752,182 @@ function getRandomAppQuote() {
             }
           });
         }
+
+        // [V2.5.7] 메인 창 전역 공용 Zen 우클릭 메뉴 (온라인 개인용: 위젯 항목 제외)
+        window.addEventListener('resize', () => { closePostitContextMenu(); closeMainQuickAddPopover(); }, { passive: true });
+        document.addEventListener('contextmenu', (e) => {
+          const tgt = e.target;
+          if (!tgt || !tgt.closest) return;
+          if (tgt.closest('#memoView, .little-note-scope, #table-context-menu, #postitContextMenu, #mainQuickAddPopover, dialog[open], input, textarea, [contenteditable="true"], img')) return;
+
+          const curThemeMode = viewPrefs.themeMode || localStorage.getItem('theme') || 'light';
+
+          // 1) 상단 일정표 탭
+          const storeTab = tgt.closest('.store-tab-btn[data-id]');
+          if (storeTab) {
+            e.preventDefault();
+            const sid = storeTab.dataset.id;
+            openZenContextMenu(e, [
+              { label: '일정표 이름 변경', onClick: () => { if (typeof startInlineRenameStoreTab === 'function') startInlineRenameStoreTab(storeTab); } },
+              { label: '이 일정표로 전환', onClick: () => { if (typeof switchStore === 'function') switchStore(sid); } },
+              { sep: true },
+              { label: '새 일정 등록', shortcut: 'N', onClick: () => { if (typeof switchStore === 'function') switchStore(sid); openEditor(); } }
+            ]);
+            return;
+          }
+
+          // 2) 상단 헤더 바
+          if (tgt.closest('header.topbar')) {
+            e.preventDefault();
+            const stores = typeof getStoreList === 'function' ? getStoreList() : [];
+            const activeSid = typeof getActiveStoreId === 'function' ? getActiveStoreId() : 'default';
+            const items = [
+              { label: '새 일정 등록', shortcut: 'N', onClick: () => openEditor() },
+              { label: '오늘로 이동', shortcut: 'T', onClick: () => { const t = today(); const d = parseDate(t); ui.year = d.getFullYear(); ui.month = d.getMonth(); ui.selected = t; if (ui.view !== 'calendar') setView('calendar'); else render(); } },
+              { label: '오늘 일정 브리핑', shortcut: 'B', onClick: () => openDailyBriefingModal(true) },
+              { sep: true },
+              {
+                label: '달력 표시 옵션',
+                children: [
+                  { label: '완료 일정 숨기기', checked: !!ui.hideCompleted, onClick: () => { ui.hideCompleted = !ui.hideCompleted; renderCalendar(); renderSide(); } },
+                  { label: '주말 표시', checked: viewPrefs.showWeekends !== false, onClick: () => { saveViewPrefs({ showWeekends: viewPrefs.showWeekends === false }); renderCalendar(); } },
+                  { label: '주 번호 표시', checked: !!viewPrefs.showWeekNumbers, onClick: () => { saveViewPrefs({ showWeekNumbers: !viewPrefs.showWeekNumbers }); renderCalendar(); } },
+                  { label: '지난 일정 연하게', checked: viewPrefs.dimPast !== false, onClick: () => { saveViewPrefs({ dimPast: viewPrefs.dimPast === false }); renderCalendar(); renderSide(); } },
+                  { sep: true },
+                  { label: '우측 패널 접기', checked: !!viewPrefs.sideCollapsed, onClick: () => { saveViewPrefs({ sideCollapsed: !viewPrefs.sideCollapsed }); applySideCollapsedUI(); } }
+                ]
+              },
+              {
+                label: '테마',
+                children: [
+                  { label: '라이트 모드', checked: curThemeMode === 'light', onClick: () => applyThemeMode('light', true) },
+                  { label: '다크 모드', checked: curThemeMode === 'dark', onClick: () => applyThemeMode('dark', true) },
+                  { label: '시스템 설정', checked: curThemeMode === 'system', onClick: () => applyThemeMode('system', true) }
+                ]
+              }
+            ];
+            if (stores.length > 0) {
+              items.push({
+                label: '일정표 전환',
+                children: stores.map(st => ({
+                  label: st.name,
+                  checked: String(st.id) === String(activeSid),
+                  onClick: () => { if (typeof switchStore === 'function') switchStore(st.id); }
+                }))
+              });
+            }
+            items.push({ sep: true }, { label: '설정 열기', onClick: () => openSettings() });
+            openZenContextMenu(e, items);
+            return;
+          }
+
+          // 3) 캘린더 날짜 셀
+          const calCell = tgt.closest('.calendar-grid .day[data-date], #calendar .day[data-date]');
+          if (calCell) {
+            e.preventDefault();
+            const dt = calCell.getAttribute('data-date');
+            if (dt) { ui.selected = dt; renderCalendar(); renderSide(); }
+            const cx = e.clientX, cy = e.clientY;
+            openZenContextMenu(e, [
+              { label: '빠른 일정 추가', onClick: () => openMainQuickAddPopover(dt, cx, cy) },
+              { label: '새 일정 등록 (상세)', shortcut: 'N', onClick: () => openEditor(null, dt) },
+              { label: '오늘로 이동', shortcut: 'T', onClick: () => { const t = today(); const d = parseDate(t); ui.year = d.getFullYear(); ui.month = d.getMonth(); ui.selected = t; render(); } },
+              { sep: true },
+              { label: '이 날짜 일정 복사', onClick: () => {
+                const list = getTasksForDate(dt).sort(calendarTaskSort);
+                if (!list.length) { toast('복사할 일정이 없습니다.'); return; }
+                const txt = `[${dt}]\n` + list.map(t => `${t.completed ? '[완료] ' : ''}${t.time ? t.time + ' ' : ''}${t.title}`).join('\n');
+                navigator.clipboard?.writeText(txt).then(() => toast('이 날짜 일정을 복사했습니다.')).catch(() => toast('복사하지 못했습니다.'));
+              }},
+              { sep: true },
+              { label: '주말 표시', checked: viewPrefs.showWeekends !== false, onClick: () => { saveViewPrefs({ showWeekends: viewPrefs.showWeekends === false }); renderCalendar(); } },
+              { label: '완료 일정 숨기기', checked: !!ui.hideCompleted, onClick: () => { ui.hideCompleted = !ui.hideCompleted; renderCalendar(); renderSide(); } }
+            ]);
+            return;
+          }
+
+          // 4) 우측 일정 카드
+          const taskEl = tgt.closest('#dayTasks .task-row[data-id]');
+          if (taskEl) {
+            e.preventDefault();
+            const tid = taskEl.getAttribute('data-id');
+            const task = (data.tasks || []).find(x => x.id === tid);
+            if (!task) return;
+            openZenContextMenu(e, [
+              { label: task.completed ? '미완료로 전환' : '완료 처리', onClick: () => {
+                const prevSnap = clone(data);
+                const next = clone(data);
+                const t = next.tasks.find(x => x.id === tid);
+                if (t) {
+                  t.completed = !t.completed;
+                  t.completedDate = t.completed ? today() : '';
+                  if (commit(next)) { render(); pushTaskUndoSnapshot(t.completed ? '일정을 완료 처리했습니다.' : '일정을 미완료로 되돌렸습니다.', prevSnap); }
+                }
+              }},
+              { label: '상세 보고서 보기', onClick: () => openDetailReport(tid) },
+              { label: '일정 수정', onClick: () => openEditor(task) },
+              { label: task.priority === 'high' ? '중요 표시 해제' : '중요 표시', checked: task.priority === 'high', onClick: () => {
+                const next = clone(data);
+                const t = next.tasks.find(x => x.id === tid);
+                if (t) { t.priority = t.priority === 'high' ? 'normal' : 'high'; if (commit(next)) render(); }
+              }},
+              { sep: true },
+              { label: '일정 내용 복사', onClick: () => {
+                const txt = `${task.time ? '[' + task.time + '] ' : ''}${task.title}${task.location ? ' (' + task.location + ')' : ''}${task.memo ? '\n' + task.memo : ''}`;
+                navigator.clipboard?.writeText(txt).then(() => toast('일정 내용을 복사했습니다.')).catch(() => toast('복사하지 못했습니다.'));
+              }},
+              { label: '내일로 미루기', onClick: () => {
+                const prevSnap = clone(data);
+                const next = clone(data);
+                const t = next.tasks.find(x => x.id === tid);
+                if (t) {
+                  if (t.startDate && t.dueDate && t.startDate < t.dueDate) {
+                    t.startDate = addDays(t.startDate, 1);
+                    t.dueDate = addDays(t.dueDate, 1);
+                  } else {
+                    t.dueDate = addDays(t.dueDate || ui.selected || today(), 1);
+                    if (t.startDate) t.startDate = t.dueDate;
+                  }
+                  if (commit(next)) { render(); pushTaskUndoSnapshot('일정을 내일로 미뤘습니다.', prevSnap); }
+                }
+              }},
+              { label: '일정 복제', onClick: () => {
+                const next = clone(data);
+                const dup = clone(task);
+                dup.id = 'task_' + uid();
+                dup.completed = false;
+                dup.completedDate = '';
+                dup.recurringId = null;
+                dup.title = (dup.title || '') + ' (복사)';
+                next.tasks.push(dup);
+                if (commit(next)) { render(); toast('일정을 복제했습니다.'); }
+              }},
+              { sep: true },
+              { label: '일정 삭제', danger: true, onClick: async () => {
+                if (!(await appConfirm({ title: '일정 삭제', message: '일정을 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소', isDanger: true }))) return;
+                const prevSnap = clone(data);
+                const next = clone(data);
+                next.tasks = next.tasks.filter(x => x.id !== tid);
+                if (commit(next)) { render(); pushTaskUndoSnapshot('일정을 삭제했습니다.', prevSnap); }
+              }}
+            ]);
+            return;
+          }
+
+          // 5) 우측 패널 빈 공간
+          if (tgt.closest('#dayTasks, .day-list-wrap')) {
+            e.preventDefault();
+            const dt = ui.selected || today();
+            const cx = e.clientX, cy = e.clientY;
+            openZenContextMenu(e, [
+              { label: '빠른 일정 추가', onClick: () => openMainQuickAddPopover(dt, cx, cy) },
+              { label: '새 일정 등록 (상세)', shortcut: 'N', onClick: () => openEditor(null, dt) },
+              { label: '오늘로 이동', shortcut: 'T', onClick: () => { const t = today(); const d = parseDate(t); ui.year = d.getFullYear(); ui.month = d.getMonth(); ui.selected = t; render(); } },
+              { sep: true },
+              { label: '완료 일정 숨기기', checked: !!ui.hideCompleted, onClick: () => { ui.hideCompleted = !ui.hideCompleted; renderCalendar(); renderSide(); } }
+            ]);
+          }
+        });
 
         function startInlineRenameStoreTab(btn) {
           if (!btn || !btn.dataset.id) return;
