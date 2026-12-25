@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.1">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.1">
 
 
   <style>
@@ -7670,22 +7670,71 @@
     }
     .memo-filter-dot.is-all {
       width: auto;
-      padding: 0 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      height: 22px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-subtle, #f1f5f9);
+      border: 1px solid var(--border, #cbd5e1);
+      color: var(--text-sub, #475569);
+    }
+    .memo-filter-dot.is-all:hover {
+      transform: none;
+    }
+    .memo-filter-dot.is-all.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      box-shadow: none;
+      transform: none;
+    }
+    [data-theme="dark"] .memo-filter-dot.is-all {
+      background: #29303f;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .memo-filter-dot.is-all.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      box-shadow: none;
     }
     .memo-count-badge {
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-muted);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
-      border-radius: 999px;
+      background: transparent;
+      border: none;
+      padding: 0 4px;
       white-space: nowrap;
       flex-shrink: 0;
-      margin-left: auto;
+      margin-left: 4px;
+    }
+    .cal-memo-tooltip {
+      position: fixed;
+      z-index: 12700;
+      max-width: 340px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+      pointer-events: none;
+      display: none;
+    }
+    [data-theme="dark"] .cal-memo-tooltip {
+      background: #212632;
+      border-color: #404c62;
+      color: #e8edf5;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
     .memo-board-wrap {
       overflow: auto;
@@ -9778,11 +9827,12 @@
       height: 0;
       border-top: 1.5px dashed var(--accent);
     }
-    #memoSnapToggleBtn.is-on {
+    #memoSnapToggleBtn.is-on,
+    #memoPinnedFilterBtn.is-on {
       background: var(--accent-soft);
       border-color: var(--accent-border);
       color: var(--accent);
-      font-weight: 700;
+      font-weight: 600;
     }
     .desktop-widget-control-bar .widget-mode-toggle-btn {
       width: auto !important;
@@ -10048,8 +10098,8 @@
             <button type="button" id="memoPinnedFilterBtn" class="btn" data-action="toggleMemoPinnedFilter" title="고정된 포스트잇만 강조" style="height:30px; padding:0 9px; font-size:11.5px;">고정만</button>
             <button type="button" id="memoSnapToggleBtn" class="btn is-on" data-action="toggleMemoSnap" title="카드 정렬·겹침 방어 자석 (Alt로 일시 해제)" style="height:30px; padding:0 9px; font-size:11.5px;">자석 켜짐</button>
             <button type="button" class="btn" data-action="autoArrangeMemos" title="균일한 오와 열 격자로 포스트잇 칼정렬" style="height:30px; padding:0 9px; font-size:11.5px;">자동 정렬</button>
+            <span id="memoCountBadge" class="memo-count-badge">0장</span>
           </div>
-          <span id="memoCountBadge" class="memo-count-badge">0장</span>
         </div>
 
         <!-- CALENDAR VIEW -->
@@ -10176,9 +10226,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.6.0"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.6.1"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.6.0"></script>
+  <script src="./lib/little-note-editor.js?v=2.6.1"></script>
 
   <script>
     (function () {
@@ -10187,7 +10237,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.6.0';
+      window.APP_VERSION = 'v2.6.1';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -14554,7 +14604,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const pastCls = (dimPast && !t.completed && (t.dueDate || t.startDate) < todayStr) ? ' is-past' : '';
 
             const memoPlain = extractTaskPlainMemo(t);
-            const memoTitleAttr = memoPlain ? ` title="${esc(memoPlain)}"` : '';
+            const memoTitleAttr = memoPlain ? ` data-memo-tip="${esc(memoPlain)}"` : '';
 
             if (isStart && isEnd) {
               html += `<div class="period-track-row${doneCls}${pastCls}" data-task-id="${t.id}"${memoTitleAttr}>
@@ -14596,7 +14646,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const dispChipColor = (!t.completed && t.titleColor) ? resolveDisplayTitleColor(t.titleColor) : '';
             const pastCls = (dimPast && !t.completed && (t.dueDate || t.startDate) < todayStr) ? ' is-past' : '';
             const memoPlain = extractTaskPlainMemo(t);
-            const memoTitleAttr = memoPlain ? ` title="${esc(memoPlain)}"` : '';
+            const memoTitleAttr = memoPlain ? ` data-memo-tip="${esc(memoPlain)}"` : '';
             html += `<div class="chip ${priClass} ${t.completed ? 'done' : ''}${pastCls}" data-task-id="${t.id}"${memoTitleAttr} style="${dispChipColor ? `color:${dispChipColor} !important;` : ''}">${checkPrefix}${prefixTags}${esc(window.chipLabel(t))}</div>`;
             renderedSlots++;
             shownTaskCount++;
@@ -17523,19 +17573,95 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
       function extractTaskPlainMemo(t) {
         if (!t) return '';
         let raw = '';
-        if (typeof t.memoHtml === 'string' && t.memoHtml.trim()) {
-          raw = t.memoHtml
+        if (typeof t.memoHtml === 'string' && t.memoHtml.trim()) raw = t.memoHtml;
+        else if (typeof t.memo === 'string' && t.memo.trim()) raw = t.memo;
+        if (!raw) return '';
+        if (/<[a-z/!][^>]*>/i.test(raw) || /&[a-z#0-9]+;/i.test(raw)) {
+          raw = raw
+            .replace(/<p[^>]*>\s*<br\s*\/?>\s*<\/p>/gi, '\n')
             .replace(/<br\s*\/?>/gi, '\n')
             .replace(/<\/(p|div|li|tr|h[1-6]|blockquote)>/gi, '\n')
             .replace(/<[^>]+>/g, '');
           const tmp = document.createElement('textarea');
           tmp.innerHTML = raw;
           raw = tmp.value;
-        } else if (typeof t.memo === 'string') {
-          raw = t.memo;
         }
-        return raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+        return raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
       }
+
+      (function initCalMemoTooltip() {
+        let tipEl = null;
+        let showTimer = null;
+        let activeTarget = null;
+        let lastHideAt = 0;
+
+        const ensureTip = () => {
+          if (tipEl) return tipEl;
+          tipEl = document.createElement('div');
+          tipEl.id = 'calMemoTooltip';
+          tipEl.className = 'cal-memo-tooltip';
+          document.body.appendChild(tipEl);
+          return tipEl;
+        };
+
+        const hideTip = () => {
+          if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+          if (tipEl && tipEl.style.display !== 'none') {
+            tipEl.style.display = 'none';
+            lastHideAt = Date.now();
+          }
+          activeTarget = null;
+        };
+
+        const showTipFor = (el) => {
+          const raw = el.getAttribute('data-memo-tip') || '';
+          if (!raw.trim()) { hideTip(); return; }
+          let text = raw.replace(/\r\n/g, '\n').trim();
+          const lines = text.split('\n');
+          if (lines.length > 18) text = lines.slice(0, 18).join('\n') + '\n…';
+          if (text.length > 1200) text = text.slice(0, 1200) + '…';
+
+          const tip = ensureTip();
+          tip.textContent = text;
+          tip.style.visibility = 'hidden';
+          tip.style.display = 'block';
+          const tw = tip.offsetWidth || 240;
+          const th = tip.offsetHeight || 60;
+          const r = el.getBoundingClientRect();
+          let left = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left));
+          let top = r.bottom + 6;
+          if (top + th > window.innerHeight - 8) top = Math.max(8, r.top - th - 6);
+          tip.style.left = Math.round(left) + 'px';
+          tip.style.top = Math.round(top) + 'px';
+          tip.style.visibility = '';
+        };
+
+        document.addEventListener('mouseover', (e) => {
+          const el = e.target && e.target.closest ? e.target.closest('.calendar-grid .chip[data-memo-tip], .calendar-grid .period-track-row[data-memo-tip]') : null;
+          if (!el) return;
+          if (activeTarget === el) return;
+          activeTarget = el;
+          if (showTimer) clearTimeout(showTimer);
+          const delay = (Date.now() - lastHideAt < 650) ? 0 : 220;
+          showTimer = setTimeout(() => {
+            showTimer = null;
+            if (activeTarget === el && document.body.contains(el)) showTipFor(el);
+          }, delay);
+        }, true);
+
+        document.addEventListener('mouseout', (e) => {
+          if (!activeTarget) return;
+          const rel = e.relatedTarget;
+          if (rel && activeTarget.contains(rel)) return;
+          hideTip();
+        }, true);
+
+        ['pointerdown', 'click', 'contextmenu', 'wheel'].forEach(evt => {
+          document.addEventListener(evt, hideTip, { capture: true, passive: true });
+        });
+        document.addEventListener('scroll', hideTip, { capture: true, passive: true });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); }, true);
+      })();
 
       function toggleTaskCompletedById(tid) {
         if (!tid) return;
@@ -17967,7 +18093,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           html += makeItem('pin', memo.pinned ? '상단 고정 해제' : '상단 고정');
           html += makeItem('toSchedule', '일정으로 등록');
           html += makeItem('duplicate', '포스트잇 복제');
-          html += makeItem('delete', '포스트잇 삭제', '', true);
+          html += makeItem('delete', '포스트잇 삭제', '', false);
         } else if (mode === 'title' && titleInp && memo) {
           html += makeItem('cut', '잘라내기', 'Ctrl+X');
           html += makeItem('copy', '복사', 'Ctrl+C');
@@ -17977,7 +18103,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           html += '<div class="postit-ctx-sep"></div>';
           if (!insideFullView) html += makeItem('expand', '전체 보기');
           html += makeItem('memoColor', '포스트잇 색상 변경...');
-          html += makeItem('delete', '포스트잇 삭제', '', true);
+          html += makeItem('delete', '포스트잇 삭제', '', false);
         } else if (mode === 'card' && memo) {
           html += makeItem('expand', '전체 보기');
           html += makeItem('fold', memo.collapsed ? '펼치기' : '접기');
@@ -17987,7 +18113,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           html += makeItem('duplicate', '포스트잇 복제');
           html += makeItem('toSchedule', '일정으로 등록');
           html += '<div class="postit-ctx-sep"></div>';
-          html += makeItem('delete', '포스트잇 삭제', '', true);
+          html += makeItem('delete', '포스트잇 삭제', '', false);
         } else {
           html += makeItem('newHere', '여기에 새 포스트잇 붙이기');
           html += makeItem('newFromClip', '클립보드 내용으로 만들기');
@@ -19348,7 +19474,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.6.0</span>
+                    <span class="zen-ver-badge">v2.6.1</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -24766,9 +24892,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.1">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.1">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -26394,10 +26520,11 @@ function getRandomAppQuote() {
           renderCalendar();
         }
         else if (a === 'select') {
-          ui.selected = b.dataset.date;
           if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
             document.activeElement.blur();
           }
+          if (ui.selected === b.dataset.date) return;
+          ui.selected = b.dataset.date;
           renderCalendar();
           renderSide();
         }
@@ -26632,7 +26759,7 @@ function getRandomAppQuote() {
           applyPostitSearchHighlight(true);
           const pinBtn = $('memoPinnedFilterBtn');
           if (pinBtn) {
-            pinBtn.classList.toggle('primary', !!ui.memoPinnedOnly);
+            pinBtn.classList.toggle('is-on', !!ui.memoPinnedOnly);
             pinBtn.textContent = ui.memoPinnedOnly ? '고정만 중' : '고정만';
           }
         }
@@ -27869,7 +27996,7 @@ function getRandomAppQuote() {
               { label: '상세 보기', onClick: () => openDetailReport(tid) },
               { label: '편집기에서 수정', onClick: () => openEditor(task) },
               { sep: true },
-              { label: '삭제', danger: true, onClick: async () => {
+              { label: '삭제', onClick: async () => {
                 if (!(await appConfirm({ title: '일정 삭제', message: '일정을 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소', isDanger: true }))) return;
                 const prevSnap = clone(data);
                 const next = clone(data);
@@ -27953,7 +28080,7 @@ function getRandomAppQuote() {
                 if (commit(next)) { render(); toast('일정을 복제했습니다.'); }
               }},
               { sep: true },
-              { label: '일정 삭제', danger: true, onClick: async () => {
+              { label: '일정 삭제', onClick: async () => {
                 if (!(await appConfirm({ title: '일정 삭제', message: '일정을 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소', isDanger: true }))) return;
                 const prevSnap = clone(data);
                 const next = clone(data);
@@ -28876,18 +29003,35 @@ function getRandomAppQuote() {
           if (el.closest('.chip, .period-track-row, button, a, input, select, textarea, [data-action]:not([data-action="select"])')) return null;
           return el.closest('.day[data-date]');
         }
+        let _lastChipToggleAt = 0;
         document.addEventListener('dblclick', function (e) {
           const taskChipEl = e.target && e.target.closest ? e.target.closest('.calendar-grid .chip[data-task-id], .calendar-grid .period-track-row[data-task-id]') : null;
           if (taskChipEl) {
             e.preventDefault();
             e.stopPropagation();
             if (document.querySelector('dialog[open]')) return;
+            if (Date.now() - _lastChipToggleAt < 350) return;
+            _lastChipToggleAt = Date.now();
             toggleTaskCompletedById(taskChipEl.getAttribute('data-task-id'));
             return;
           }
           openNewForDay(dayOf(e));
         });
-        document.addEventListener('click', function (e) { if (e.detail !== 2) return; var day = dayOf(e); if (day) setTimeout(function () { openNewForDay(day); }, 0); }, true);
+        document.addEventListener('click', function (e) {
+          if (e.detail !== 2) return;
+          const taskChipEl = e.target && e.target.closest ? e.target.closest('.calendar-grid .chip[data-task-id], .calendar-grid .period-track-row[data-task-id]') : null;
+          if (taskChipEl) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (document.querySelector('dialog[open]')) return;
+            if (Date.now() - _lastChipToggleAt < 350) return;
+            _lastChipToggleAt = Date.now();
+            toggleTaskCompletedById(taskChipEl.getAttribute('data-task-id'));
+            return;
+          }
+          var day = dayOf(e);
+          if (day) setTimeout(function () { openNewForDay(day); }, 0);
+        }, true);
         document.addEventListener('pointerup', function (e) {
           if (e.pointerType !== 'touch') return;
           var day = dayOf(e);
