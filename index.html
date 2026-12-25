@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.1">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.2">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.1">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.2">
 
 
   <style>
@@ -7713,7 +7713,7 @@
     }
     .cal-memo-tooltip {
       position: fixed;
-      z-index: 12700;
+      z-index: 12200;
       max-width: 340px;
       padding: 9px 11px;
       border-radius: 9px;
@@ -8192,7 +8192,7 @@
     .postit-ctx-menu {
       position: fixed;
       z-index: 12500;
-      min-width: 214px;
+      min-width: 208px;
       max-width: 280px;
       padding: 5px;
       border-radius: 10px;
@@ -8203,6 +8203,9 @@
       font-family: var(--font-sans);
       font-size: 13.5px;
       user-select: none;
+    }
+    .postit-ctx-menu.is-compact {
+      min-width: 156px;
     }
     [data-theme="dark"] .postit-ctx-menu {
       background: #212632;
@@ -10226,9 +10229,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.6.1"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.6.2"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.6.1"></script>
+  <script src="./lib/little-note-editor.js?v=2.6.2"></script>
 
   <script>
     (function () {
@@ -10237,7 +10240,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.6.1';
+      window.APP_VERSION = 'v2.6.2';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -14816,6 +14819,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           renderHeaderSearchResults();
         }
         if (typeof scheduleWidgetSnapshotPush === 'function') scheduleWidgetSnapshotPush();
+        if ($('detail') && $('detail').open && $('detail').dataset.dayMoreDate) {
+          renderDayMoreModal($('detail').dataset.dayMoreDate);
+        }
       }
 
       function setView(view) {
@@ -17594,6 +17600,17 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         let showTimer = null;
         let activeTarget = null;
         let lastHideAt = 0;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        const isOverlayBlockingTip = () => {
+          const ctx = $('postitContextMenu');
+          if (ctx && ctx.style.display === 'block') return true;
+          const qa = $('mainQuickAddPopover');
+          if (qa && qa.style.display === 'block') return true;
+          if (document.querySelector('dialog[open]')) return true;
+          return false;
+        };
 
         const ensureTip = () => {
           if (tipEl) return tipEl;
@@ -17604,18 +17621,21 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           return tipEl;
         };
 
-        const hideTip = () => {
+        const hideTip = (resetGrace = false) => {
           if (showTimer) { clearTimeout(showTimer); showTimer = null; }
           if (tipEl && tipEl.style.display !== 'none') {
             tipEl.style.display = 'none';
-            lastHideAt = Date.now();
+            lastHideAt = resetGrace ? 0 : Date.now();
+          } else if (resetGrace) {
+            lastHideAt = 0;
           }
           activeTarget = null;
         };
 
         const showTipFor = (el) => {
+          if (isOverlayBlockingTip()) { hideTip(true); return; }
           const raw = el.getAttribute('data-memo-tip') || '';
-          if (!raw.trim()) { hideTip(); return; }
+          if (!raw.trim()) { hideTip(false); return; }
           let text = raw.replace(/\r\n/g, '\n').trim();
           const lines = text.split('\n');
           if (lines.length > 18) text = lines.slice(0, 18).join('\n') + '\n…';
@@ -17627,25 +17647,35 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           tip.style.display = 'block';
           const tw = tip.offsetWidth || 240;
           const th = tip.offsetHeight || 60;
-          const r = el.getBoundingClientRect();
-          let left = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left));
-          let top = r.bottom + 6;
-          if (top + th > window.innerHeight - 8) top = Math.max(8, r.top - th - 6);
+          let left = lastMouseX + 14;
+          if (left + tw > window.innerWidth - 8) left = lastMouseX - tw - 12;
+          left = Math.max(8, Math.min(window.innerWidth - tw - 8, left));
+          let top = lastMouseY + 18;
+          if (top + th > window.innerHeight - 8) top = lastMouseY - th - 12;
+          top = Math.max(8, Math.min(window.innerHeight - th - 8, top));
           tip.style.left = Math.round(left) + 'px';
           tip.style.top = Math.round(top) + 'px';
           tip.style.visibility = '';
         };
 
+        document.addEventListener('mousemove', (e) => {
+          lastMouseX = e.clientX;
+          lastMouseY = e.clientY;
+        }, { capture: true, passive: true });
+
         document.addEventListener('mouseover', (e) => {
+          lastMouseX = e.clientX;
+          lastMouseY = e.clientY;
+          if (isOverlayBlockingTip()) { hideTip(true); return; }
           const el = e.target && e.target.closest ? e.target.closest('.calendar-grid .chip[data-memo-tip], .calendar-grid .period-track-row[data-memo-tip]') : null;
           if (!el) return;
           if (activeTarget === el) return;
           activeTarget = el;
           if (showTimer) clearTimeout(showTimer);
-          const delay = (Date.now() - lastHideAt < 650) ? 0 : 220;
+          const delay = (lastHideAt > 0 && Date.now() - lastHideAt < 650) ? 0 : 220;
           showTimer = setTimeout(() => {
             showTimer = null;
-            if (activeTarget === el && document.body.contains(el)) showTipFor(el);
+            if (activeTarget === el && document.body.contains(el) && !isOverlayBlockingTip()) showTipFor(el);
           }, delay);
         }, true);
 
@@ -17653,14 +17683,14 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           if (!activeTarget) return;
           const rel = e.relatedTarget;
           if (rel && activeTarget.contains(rel)) return;
-          hideTip();
+          hideTip(false);
         }, true);
 
         ['pointerdown', 'click', 'contextmenu', 'wheel'].forEach(evt => {
-          document.addEventListener(evt, hideTip, { capture: true, passive: true });
+          document.addEventListener(evt, () => hideTip(true), { capture: true, passive: true });
         });
-        document.addEventListener('scroll', hideTip, { capture: true, passive: true });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); }, true);
+        document.addEventListener('scroll', () => hideTip(true), { capture: true, passive: true });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(true); }, true);
       })();
 
       function toggleTaskCompletedById(tid) {
@@ -17799,6 +17829,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         closePostitFmtColorPopover();
         closeMainQuickAddPopover();
         mountPostitOverlay(menu, false);
+        const hasTopGutter = items.some(it => it && it.checked !== undefined);
+        const hasTopExtra = items.some(it => it && ((Array.isArray(it.children) && it.children.length) || it.shortcut));
+        menu.classList.toggle('is-compact', !hasTopGutter && !hasTopExtra);
         _activeCtxMenuState = { mode: 'zen', insideFullView: false };
 
         const CHECK_SVG = '<svg viewBox="0 0 12 10"><path d="M1.5 5.2L4.5 8.2L10.5 1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -18037,6 +18070,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         const { mode, memoId, editorEl, titleInp, insideFullView, canvasX, canvasY, syncFn } = opts || {};
         const fv = $('memoFullViewModal');
         mountPostitOverlay(menu, !!(insideFullView && fv && fv.open));
+        menu.classList.remove('is-compact');
 
         const memo = memoId ? getStickyMemos().find(m => m.id === String(memoId)) : null;
         const savedRange = (mode === 'body' && editorEl) ? cloneSelectionRangeIn(editorEl) : null;
@@ -19474,7 +19508,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.6.1</span>
+                    <span class="zen-ver-badge">v2.6.2</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -24892,9 +24926,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.1">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.2">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.1">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.2">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -26501,6 +26535,37 @@ function getRandomAppQuote() {
         });
       }
 
+      function renderDayMoreModal(dt) {
+        const detailEl = $('detail');
+        if (!detailEl || !dt) return;
+        const prevBody = detailEl.querySelector('.modal-body');
+        const prevScroll = prevBody ? prevBody.scrollTop : 0;
+        detailEl.dataset.dayMoreDate = dt;
+        const d = parseDate(dt);
+        const dateTitle = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]}) 전체 일정`;
+        let tasks = getTasksForDate(dt).sort(calendarTaskSort);
+        if (ui.hideCompleted) {
+          tasks = tasks.filter(t => !t.completed);
+        }
+        detailEl.innerHTML = `
+          <div class="modal-frame">
+            <div class="modal-head">
+              <h2>${dateTitle}</h2>
+              <button type="button" class="btn icon" data-action="closeDetail" aria-label="닫기">${icon('close')}</button>
+            </div>
+            <div class="modal-body" style="padding:18px 24px; max-height:450px; overflow-y:auto;">
+              ${tasks.length ? tasks.map(t => taskRow(t, today())).join('') : '<div class="empty">등록된 일정이 없습니다.</div>'}
+            </div>
+            <div class="modal-foot">
+              <div></div>
+              <button type="button" class="zen-ed-btn-primary" data-action="closeDetail">닫기</button>
+            </div>
+          </div>
+        `;
+        const nextBody = detailEl.querySelector('.modal-body');
+        if (nextBody && prevScroll > 0) nextBody.scrollTop = prevScroll;
+      }
+
       async function handleAction(e) {
         const b = e.target.closest('[data-action]');
         if (!b) return;
@@ -26601,6 +26666,7 @@ function getRandomAppQuote() {
           safeHistoryBack('editor');
         }
         else if (a === 'closeDetail') {
+          if ($('detail')) delete $('detail').dataset.dayMoreDate;
           $('detail').close();
           safeHistoryBack('detail');
         }
@@ -26677,29 +26743,11 @@ function getRandomAppQuote() {
           ui.selected = dt;
           renderCalendar();
           renderSide();
-          const d = parseDate(dt);
-          const dateTitle = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]}) 전체 일정`;
-          let tasks = getTasksForDate(dt).sort(calendarTaskSort);
-          if (ui.hideCompleted) {
-            tasks = tasks.filter(t => !t.completed);
+          renderDayMoreModal(dt);
+          if (!$('detail').open) {
+            $('detail').showModal();
+            safePushModalState('detail');
           }
-          $('detail').innerHTML = `
-            <div class="modal-frame">
-              <div class="modal-head">
-                <h2>${dateTitle}</h2>
-                <button type="button" class="btn icon" data-action="closeDetail" aria-label="닫기">${icon('close')}</button>
-              </div>
-              <div class="modal-body" style="padding:18px 24px; max-height:450px; overflow-y:auto;">
-                ${tasks.length ? tasks.map(t => taskRow(t, today())).join('') : '<div class="empty">등록된 일정이 없습니다.</div>'}
-              </div>
-              <div class="modal-foot">
-                <div></div>
-                <button type="button" class="zen-ed-btn-primary" data-action="closeDetail">닫기</button>
-              </div>
-            </div>
-          `;
-          $('detail').showModal();
-        safePushModalState('detail');
         }
         else if (a === 'prevMonthList') {
           let y = ui.filterYear === 'all' ? new Date().getFullYear() : parseInt(ui.filterYear, 10);
@@ -27987,7 +28035,7 @@ function getRandomAppQuote() {
             openZenContextMenu(e, [
               { label: task.completed ? '미완료로 변경' : '완료로 체크', onClick: () => toggleTaskCompletedById(tid) },
               { label: '제목 빠르게 수정', onClick: () => openMainQuickRenamePopover(tid, cx, cy) },
-              { label: task.priority === 'high' ? '중요 표시 해제' : '중요 표시', checked: task.priority === 'high', onClick: () => {
+              { label: task.priority === 'high' ? '중요 표시 해제' : '중요 표시', onClick: () => {
                 const next = clone(data);
                 const t = next.tasks.find(x => String(x.id) === String(tid));
                 if (t) { t.priority = t.priority === 'high' ? 'normal' : 'high'; if (commit(next)) render(); }
@@ -28040,7 +28088,7 @@ function getRandomAppQuote() {
             openZenContextMenu(e, [
               { label: task.completed ? '미완료로 변경' : '완료로 체크', onClick: () => toggleTaskCompletedById(tid) },
               { label: '제목 빠르게 수정', onClick: () => openMainQuickRenamePopover(tid, cx, cy) },
-              { label: task.priority === 'high' ? '중요 표시 해제' : '중요 표시', checked: task.priority === 'high', onClick: () => {
+              { label: task.priority === 'high' ? '중요 표시 해제' : '중요 표시', onClick: () => {
                 const next = clone(data);
                 const t = next.tasks.find(x => x.id === tid);
                 if (t) { t.priority = t.priority === 'high' ? 'normal' : 'high'; if (commit(next)) render(); }
@@ -28607,6 +28655,7 @@ function getRandomAppQuote() {
         $('detail')?.addEventListener('cancel', () => { safeHistoryBack('detail'); });
         // settingsView is a full-page panel, not a dialog
         $('reportModal')?.addEventListener('cancel', () => { safeHistoryBack('reportModal'); });
+        $('detail')?.addEventListener('close', () => { delete $('detail').dataset.dayMoreDate; });
         $('storeModal')?.addEventListener('cancel', () => { safeHistoryBack('storeModal'); });
         $('dailyBriefingModal')?.addEventListener('cancel', () => {});
         $('urgentAlertModal')?.addEventListener('cancel', () => {});
