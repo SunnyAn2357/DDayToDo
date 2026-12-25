@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.1">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.1">
 
 
   <style>
@@ -7356,20 +7356,25 @@
     .my-apps-launcher-bar {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      height: 32px;
       margin-left: 10px;
-      padding-left: 10px;
-      border-left: 1px solid #cbd5e1;
+      padding: 2px 4px;
+      border-radius: 10px;
+      background: rgba(241, 245, 249, 0.85);
+      border: 1px solid rgba(203, 213, 225, 0.78);
       flex-shrink: 0;
+      box-sizing: border-box;
     }
     [data-theme="dark"] .my-apps-launcher-bar {
-      border-left-color: rgba(226, 232, 240, 0.14);
+      background: rgba(30, 36, 48, 0.78);
+      border-color: rgba(148, 163, 184, 0.18);
     }
     .my-app-icon-btn {
-      width: 30px;
-      height: 30px;
-      min-width: 30px;
-      border-radius: 8px;
+      width: 28px;
+      height: 26px;
+      min-width: 28px;
+      border-radius: 7px;
       border: 1px solid transparent;
       background: transparent;
       color: #475569;
@@ -7378,12 +7383,61 @@
       justify-content: center;
       padding: 0;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    [data-theme="dark"] .my-app-icon-btn {
+      color: #94a3b8;
     }
     .my-app-icon-btn svg {
-      width: 16.5px;
-      height: 16.5px;
+      width: 17px;
+      height: 17px;
       display: block;
+      pointer-events: none;
+    }
+    .my-app-icon-btn:active {
+      transform: scale(0.94);
+    }
+    .my-app-icon-btn[data-app="bulletin"]:hover {
+      background: rgba(37, 99, 235, 0.10);
+      color: #2563eb;
+      border-color: rgba(37, 99, 235, 0.18);
+    }
+    [data-theme="dark"] .my-app-icon-btn[data-app="bulletin"]:hover {
+      background: rgba(96, 165, 250, 0.14);
+      color: #60a5fa;
+      border-color: rgba(96, 165, 250, 0.24);
+    }
+    .my-app-icon-btn[data-app="notes"]:hover {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.18);
+    }
+    [data-theme="dark"] .my-app-icon-btn[data-app="notes"]:hover {
+      background: rgba(129, 140, 248, 0.15);
+      color: #818cf8;
+      border-color: rgba(129, 140, 248, 0.26);
+    }
+    .my-app-icon-btn[data-app="pdf"]:hover {
+      background: rgba(225, 29, 72, 0.09);
+      color: #e11d48;
+      border-color: rgba(225, 29, 72, 0.18);
+    }
+    [data-theme="dark"] .my-app-icon-btn[data-app="pdf"]:hover {
+      background: rgba(251, 113, 133, 0.14);
+      color: #fb7185;
+      border-color: rgba(251, 113, 133, 0.25);
+    }
+    #myUtilityMenuBtn:hover,
+    #myUtilityMenuBtn[aria-expanded="true"] {
+      background: rgba(13, 148, 136, 0.10);
+      color: #0d9488;
+      border-color: rgba(13, 148, 136, 0.20);
+    }
+    [data-theme="dark"] #myUtilityMenuBtn:hover,
+    [data-theme="dark"] #myUtilityMenuBtn[aria-expanded="true"] {
+      background: rgba(45, 212, 191, 0.14);
+      color: #2dd4bf;
+      border-color: rgba(45, 212, 191, 0.26);
     }
     .my-app-icon-img {
       width: 21px;
@@ -9637,17 +9691,36 @@
         <div class="store-tabs-wrap" id="storeTabsWrap"></div>
         <div class="my-apps-launcher-bar" id="myAppsLauncherBar" aria-label="MY Apps 바로가기">
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="bulletin" title="업무 플랫폼" aria-label="업무 플랫폼">
-            <img src="./lib/icons/icon_bulletin.png?v=2.5.0" alt="업무 플랫폼" class="my-app-icon-img">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.2 12h17.6"/>
+              <path d="M12 3a13.5 13.5 0 0 0 0 18"/>
+              <path d="M12 3a13.5 13.5 0 0 1 0 18"/>
+            </svg>
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="notes" title="MY 노트" aria-label="MY 노트">
-            <img src="./lib/icons/icon_notes.png?v=2.5.0" alt="MY 노트" class="my-app-icon-img">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 3.5h9l4 4v13h-13z"/>
+              <path d="M14 3.5v4.5h4.5"/>
+              <path d="M9 12.2h6"/>
+              <path d="M9 16h4.2"/>
+            </svg>
           </button>
           <button type="button" class="my-app-icon-btn" data-action="launchMyApp" data-app="pdf" title="MY PDF" aria-label="MY PDF">
-            <img src="./lib/icons/icon_pdf.png?v=2.5.0" alt="MY PDF" class="my-app-icon-img">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3.5h9.5l4.5 4.5v12.5H5z"/>
+              <path d="M14 3.5V8.5h5"/>
+              <text x="12" y="16.4" text-anchor="middle" fill="currentColor" stroke="none" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="6.1" font-weight="800" letter-spacing="-0.2">PDF</text>
+            </svg>
           </button>
           <div class="my-utility-menu-wrap" id="myUtilityMenuWrap">
-            <button type="button" class="my-app-icon-btn" id="myUtilityMenuBtn" data-action="toggleUtilityMenu" title="MY 서클서치·캡쳐·화면보안 설정" aria-label="MY 서클서치·캡쳐·화면보안 설정" aria-haspopup="menu" aria-expanded="false">
-              <img src="./lib/icons/icon_utility.png?v=2.5.0" alt="MY 서클서치·캡쳐·화면보안 설정" class="my-app-icon-img">
+            <button type="button" class="my-app-icon-btn" id="myUtilityMenuBtn" data-action="toggleUtilityMenu" title="유틸리티 설정 (서클서치·캡처·화면보안)" aria-label="유틸리티 설정 (서클서치·캡처·화면보안)" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/>
+                <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/>
+                <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/>
+                <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>
+              </svg>
             </button>
             <div class="my-utility-popover" id="myUtilityMenuPopover" role="menu" aria-label="유틸리티 설정 메뉴">
               <button type="button" class="my-utility-popover-item" role="menuitem" data-action="launchMyApp" data-app="circle" title="MY 서클서치 환경설정 열기">
@@ -9942,9 +10015,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.0"></script>
+  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.5.1"></script>
   <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.5.0"></script>
+  <script src="./lib/little-note-editor.js?v=2.5.1"></script>
 
   <script>
     (function () {
@@ -9953,7 +10026,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.5.0';
+      window.APP_VERSION = 'v2.5.1';
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -18790,7 +18863,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.5.0</span>
+                    <span class="zen-ver-badge">v2.5.1</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -24249,9 +24322,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.0">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.5.1">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.0">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.5.1">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
