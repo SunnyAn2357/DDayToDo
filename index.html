@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.4">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.5">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.4">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.5">
 
 
   <style>
@@ -10235,7 +10235,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.6.4';
+      window.APP_VERSION = 'v2.6.5';
 
       /* =====================================================================
        * [V2.6.4] 무거운 모듈 지연 로딩 헬퍼 (체감 속도 유지 + 시작 메모리 절감)
@@ -10259,9 +10259,9 @@
         if (window.LittleNoteEditor) return Promise.resolve(window.LittleNoteEditor);
         if (_lneLoadPromise) return _lneLoadPromise;
         _lneLoadPromise = loadScriptSequential('./lib/highlight/highlight.min.js')
-          .then(() => loadScriptSequential('./lib/highlight/highlight-extra-langs.min.js?v=2.6.4'))
+          .then(() => loadScriptSequential('./lib/highlight/highlight-extra-langs.min.js?v=2.6.5'))
           .then(() => loadScriptSequential('./lib/quill/quill.js'))
-          .then(() => loadScriptSequential('./lib/little-note-editor.js?v=2.6.4'))
+          .then(() => loadScriptSequential('./lib/little-note-editor.js?v=2.6.5'))
           .then(() => window.LittleNoteEditor)
           .catch((err) => { _lneLoadPromise = null; throw err; });
         return _lneLoadPromise;
@@ -19586,7 +19586,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.6.4</span>
+                    <span class="zen-ver-badge">v2.6.5</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -25005,9 +25005,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.4">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.5">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.4">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.5">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
