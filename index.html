@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" /> -->
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.3">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.4">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.3">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.4">
 
 
   <style>
@@ -10228,11 +10228,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
-  <script src="./lib/highlight/highlight.min.js"></script>
-  <script src="./lib/highlight/highlight-extra-langs.min.js?v=2.6.3"></script>
-  <script src="./lib/quill/quill.js"></script>
-  <script src="./lib/little-note-editor.js?v=2.6.3"></script>
-
   <script>
     (function () {
       'use strict';
@@ -10240,7 +10235,48 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.6.3';
+      window.APP_VERSION = 'v2.6.4';
+
+      /* =====================================================================
+       * [V2.6.4] 무거운 모듈 지연 로딩 헬퍼 (체감 속도 유지 + 시작 메모리 절감)
+       * ===================================================================== */
+      const _lazyLoadedScripts = new Map();
+      function loadScriptSequential(src) {
+        if (_lazyLoadedScripts.has(src)) return _lazyLoadedScripts.get(src);
+        const p = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          s.onload = () => resolve();
+          s.onerror = (err) => { _lazyLoadedScripts.delete(src); reject(err); };
+          document.head.appendChild(s);
+        });
+        _lazyLoadedScripts.set(src, p);
+        return p;
+      }
+      let _lneLoadPromise = null;
+      function ensureLittleNoteEditorLoaded() {
+        if (window.LittleNoteEditor) return Promise.resolve(window.LittleNoteEditor);
+        if (_lneLoadPromise) return _lneLoadPromise;
+        _lneLoadPromise = loadScriptSequential('./lib/highlight/highlight.min.js')
+          .then(() => loadScriptSequential('./lib/highlight/highlight-extra-langs.min.js?v=2.6.4'))
+          .then(() => loadScriptSequential('./lib/quill/quill.js'))
+          .then(() => loadScriptSequential('./lib/little-note-editor.js?v=2.6.4'))
+          .then(() => window.LittleNoteEditor)
+          .catch((err) => { _lneLoadPromise = null; throw err; });
+        return _lneLoadPromise;
+      }
+      let _editorMountSeq = 0;
+      let _editorMountedSeq = 0;
+      let _recEditorMountSeq = 0;
+      let _recEditorMountedSeq = 0;
+      function stripHtmlPlainSafe(raw) {
+        if (!raw) return '';
+        if (window.LittleNoteEditor && typeof window.LittleNoteEditor.stripHtmlToPlainText === 'function') {
+          return window.LittleNoteEditor.stripHtmlToPlainText(raw);
+        }
+        return (typeof extractTaskPlainMemo === 'function') ? extractTaskPlainMemo({ memo: raw }) : String(raw || '');
+      }
 window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title); var tm = t.time ? String(t.time).trim() : ''; var loc = t.location ? String(t.location).trim() : ''; return (tm ? '[' + tm + '] ' : '') + s + (loc ? ' (' + loc + ')' : ''); };
       window.APP_MODE = 'ONLINE_PWA';
       console.log(
@@ -11931,6 +11967,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           }
         }
         storageHydrated = true;
+        try { delete window.__desktopStorageInit; } catch (e) { window.__desktopStorageInit = null; }
       }
 
       function flushToDesktopHost() {
@@ -13424,7 +13461,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         if (_headerSearchFilter === 'recurring') {
           const rules = (data.recurrings || []).filter(r => {
             if (!q) return true;
-            const plainMemo = window.LittleNoteEditor ? window.LittleNoteEditor.stripHtmlToPlainText(r.memo || '') : (r.memo || '');
+            const plainMemo = stripHtmlPlainSafe(r.memo || '');
             const hay = [r.title, r.location || '', plainMemo, ...(r.tags || [])].join(' ').toLowerCase();
             return hay.includes(q);
           });
@@ -13451,7 +13488,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           if (!isWork(t)) return false;
           if (_headerSearchFilter === 'high' && t.priority !== 'high') return false;
           if (q) {
-            const plainMemo = window.LittleNoteEditor ? window.LittleNoteEditor.stripHtmlToPlainText(t.memo || '') : (t.memo || '');
+            const plainMemo = stripHtmlPlainSafe(t.memo || '');
             const hay = [t.title, t.location || '', plainMemo, ...(t.tags || [])].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
           }
@@ -14102,7 +14139,10 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
         return info ? info.name : '';
       }
 
-      function updateClock() {
+      let _lastClockHtml = '';
+      window.__desktopMainWindowHidden = false;
+      function updateClock(force = false) {
+        if (!force && (document.hidden || window.__desktopMainWindowHidden)) return;
         const d = new Date();
         const curToday = today();
         const datePart = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}.(${WEEK[d.getDay()]})`;
@@ -14116,7 +14156,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             const cls = info.isHoliday ? 'clock-holiday' : 'clock-lunar';
             tagSpan = ` <span class="${cls}">${esc(info.name)}</span>`;
           }
-          el.innerHTML = `<span class="clock-date">${datePart}</span> <span class="clock-time">${timePart}</span>${tagSpan}`;
+          const nextHtml = `<span class="clock-date">${datePart}</span> <span class="clock-time">${timePart}</span>${tagSpan}`;
+          if (force || nextHtml !== _lastClockHtml) {
+            _lastClockHtml = nextHtml;
+            el.innerHTML = nextHtml;
+          }
         }
       }
 
@@ -15607,7 +15651,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             editTarget.completed = false;
             editTarget.completedDate = '';
           } else {
-            editTarget.memo = window.LittleNoteEditor ? window.LittleNoteEditor.getHtml() : '';
+            editTarget.memo = (window.LittleNoteEditor && _editorMountedSeq === _editorMountSeq) ? window.LittleNoteEditor.getHtml() : (editTarget.memo || '');
             editTarget.tags = ($('modalTags')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
             editTarget.priority = $('modalPriority')?.value || 'normal';
             const checkedDday = document.querySelector('input[name="modalDdayMode"]:checked');
@@ -15785,9 +15829,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           }
         });
 
-        // [V1.2.0] 리틀 MY 노트 Quill WYSIWYG 마운트
+        // [V1.2.0 / V2.6.4] 리틀 MY 노트 Quill WYSIWYG 마운트 (첫 오픈 시 지연 로딩)
         const memoWrap = $('modalMemoQuillWrap');
-        if (memoWrap && window.LittleNoteEditor) {
+        const mountSeq = ++_editorMountSeq;
+        const mountTaskEditorNow = () => {
+          if (!memoWrap || !window.LittleNoteEditor) return;
           window.LittleNoteEditor.mount(memoWrap, {
             initialValue: editTarget.memo || '',
             dialogHost: $('editor'),
@@ -15813,6 +15859,22 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           });
           const isPureHolInit = !!($('modalHoliday')?.checked && !holidayHasTask);
           window.LittleNoteEditor.setEnabled(!isPureHolInit);
+          _editorMountedSeq = mountSeq;
+        };
+        if (memoWrap) {
+          if (window.LittleNoteEditor) {
+            mountTaskEditorNow();
+          } else {
+            memoWrap.innerHTML = '<div style="padding:14px 16px; font-size:12.5px; color:var(--text-muted,#64748b);">에디터를 불러오는 중...</div>';
+            ensureLittleNoteEditorLoaded().then(() => {
+              if (mountSeq !== _editorMountSeq || !$('editor')?.open) return;
+              memoWrap.innerHTML = '';
+              mountTaskEditorNow();
+            }).catch(() => {
+              if (mountSeq !== _editorMountSeq) return;
+              memoWrap.innerHTML = '<div style="padding:14px 16px; font-size:12.5px; color:#dc2626;">에디터를 불러오지 못했습니다.</div>';
+            });
+          }
         }
 
         // [V1.5.4] 모달 헤더 인쇄 버튼 바인딩 (단일 통합 printDetailReport 호출)
@@ -15827,7 +15889,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               startDate: $('modalStartDate')?.value || editTarget.startDate || today(),
               dueDate: $('modalDueDate')?.value || editTarget.dueDate || today(),
               tags: ($('modalTags')?.value || '').split(',').map(s => s.trim()).filter(Boolean),
-              memoHtml: window.LittleNoteEditor ? window.LittleNoteEditor.getPrintHtml() : ''
+              memoHtml: (window.LittleNoteEditor && _editorMountedSeq === _editorMountSeq) ? window.LittleNoteEditor.getPrintHtml() : (editTarget.memo || '')
             });
           };
         }
@@ -16279,7 +16341,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
             r.titleColor = editingRule.titleColor || '';
             r.time = ($('recModalTime')?.value || '').trim();
             r.location = ($('recModalLocation')?.value || '').trim();
-            r.memo = window.LittleNoteEditor ? window.LittleNoteEditor.getHtml() : '';
+            r.memo = (window.LittleNoteEditor && _recEditorMountedSeq === _recEditorMountSeq) ? window.LittleNoteEditor.getHtml() : (r.memo || '');
             r.tags = $('recModalTags').value.split(',').map(s => s.trim()).filter(Boolean);
             r.startDate = startDate;
             r.endDate = endDate || '';
@@ -16358,9 +16420,11 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           }
         });
 
-        // [V1.2.0] rec 리틀 MY 노트 Quill WYSIWYG 마운트
+        // [V1.2.0 / V2.6.4] rec 리틀 MY 노트 Quill WYSIWYG 마운트 (첫 오픈 시 지연 로딩)
         const recMemoWrap = $('recModalMemoQuillWrap');
-        if (recMemoWrap && window.LittleNoteEditor) {
+        const recMountSeq = ++_recEditorMountSeq;
+        const mountRecEditorNow = () => {
+          if (!recMemoWrap || !window.LittleNoteEditor) return;
           window.LittleNoteEditor.mount(recMemoWrap, {
             initialValue: editingRule.memo || '',
             dialogHost: $('editor'),
@@ -16384,6 +16448,22 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               }
             }
           });
+          _recEditorMountedSeq = recMountSeq;
+        };
+        if (recMemoWrap) {
+          if (window.LittleNoteEditor) {
+            mountRecEditorNow();
+          } else {
+            recMemoWrap.innerHTML = '<div style="padding:14px 16px; font-size:12.5px; color:var(--text-muted,#64748b);">에디터를 불러오는 중...</div>';
+            ensureLittleNoteEditorLoaded().then(() => {
+              if (recMountSeq !== _recEditorMountSeq || !$('editor')?.open) return;
+              recMemoWrap.innerHTML = '';
+              mountRecEditorNow();
+            }).catch(() => {
+              if (recMountSeq !== _recEditorMountSeq) return;
+              recMemoWrap.innerHTML = '<div style="padding:14px 16px; font-size:12.5px; color:#dc2626;">에디터를 불러오지 못했습니다.</div>';
+            });
+          }
         }
 
         // [V1.5.4] 반복 모달 헤더 인쇄 버튼 바인딩 (단일 통합 printDetailReport 호출)
@@ -16396,7 +16476,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               startDate: $('recModalStartDate')?.value || editingRule.startDate || today(),
               dueDate: $('recModalEndDate')?.value || $('recModalStartDate')?.value || today(),
               tags: ($('recModalTags')?.value || '').split(',').map(s => s.trim()).filter(Boolean),
-              memoHtml: window.LittleNoteEditor ? window.LittleNoteEditor.getPrintHtml() : ''
+              memoHtml: (window.LittleNoteEditor && _recEditorMountedSeq === _recEditorMountSeq) ? window.LittleNoteEditor.getPrintHtml() : (editingRule.memo || '')
             });
           };
         }
@@ -19506,7 +19586,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.6.3</span>
+                    <span class="zen-ver-badge">v2.6.4</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -20107,6 +20187,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
           gain2.connect(ctx.destination);
           osc2.start(now + 0.16);
           osc2.stop(now + 0.85);
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
         } catch (e) {}
       }
 
@@ -24924,9 +25005,9 @@ function getRandomAppQuote() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.3">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.4">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.3">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.4">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -28463,7 +28544,7 @@ function getRandomAppQuote() {
           const editorEl = $('editor');
           if (!editorEl || !editorEl.open) return;
           const titleVal = ($('modalTitle') ? $('modalTitle').value.trim() : '') || ($('recModalTitle') ? $('recModalTitle').value.trim() : '');
-          const memoVal = window.LittleNoteEditor
+          const memoVal = (window.LittleNoteEditor && window.LittleNoteEditor.getActiveQuill && window.LittleNoteEditor.getActiveQuill())
             ? (window.LittleNoteEditor.getPlainText() || (window.LittleNoteEditor.hasMediaOrEmbeds() ? 'media' : ''))
             : '';
           if (titleVal || memoVal) {
@@ -28647,6 +28728,8 @@ function getRandomAppQuote() {
         });
 
         $('editor')?.addEventListener('close', () => {
+          _editorMountSeq++;
+          _recEditorMountSeq++;
           if (window.LittleNoteEditor) window.LittleNoteEditor.unmount();
         });
 
@@ -29024,7 +29107,10 @@ function getRandomAppQuote() {
         upgradeAllZenSelects(document);
         updateMemoSnapBtnUI();
         setInterval(updateClock, 1000);
-        updateClock();
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && !window.__desktopMainWindowHidden) updateClock(true);
+        });
+        updateClock(true);
         scanNotifications();
         setView('calendar');
         initDesktopWidgetControls();
