@@ -36,3 +36,9 @@ Thumbs.db
 *.crt
 *.key
 *.ads_cert
+
+# 6. 업무용 데스크톱 전용 파일 (온라인 PWA 미사용)
+lib/blackhole-portal.css
+lib/blackhole-portal.js
+lib/fonts/ui-fonts.css
+lib/pdfjs/
