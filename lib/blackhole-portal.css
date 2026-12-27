@@ -1,0 +1,3343 @@
+[lib\blackhole-portal.css] font-weight adjusted lines: 13 /* ==========================================================================
+ * MY 일정관리 V2.0.0 - 블랙홀 AI 포털 전용 스타일 (MY 노트 V1.14.8 이관)
+ * Theme Mapping: :root (Light) / [data-theme="dark"] (Soft Slate Charcoal)
+ * ========================================================================== */
+
+#zen-blackhole-portal-layer,
+#bh-privacy-settings-modal,
+#bh-prompt-modal,
+#zen-memo-title-modal,
+#bh-privacy-review-modal,
+#bh-schedule-confirm-modal {
+    --accent: var(--primary, #4f46e5);
+    --accent-contrast: #ffffff;
+    --surface-hover: #f1f5f9;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --danger: #9e5a5a;
+    --danger-soft-bg: rgba(158, 90, 90, 0.10);
+    --zen-modal-backdrop: rgba(15, 23, 42, 0.42);
+    --zen-modal-radius: 18px;
+    --zen-modal-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
+    font-family: var(--font-sans, "Pretendard", "Malgun Gothic", sans-serif);
+}
+
+[data-theme="dark"] #zen-blackhole-portal-layer,
+[data-theme="dark"] #bh-privacy-settings-modal,
+[data-theme="dark"] #bh-prompt-modal,
+[data-theme="dark"] #zen-memo-title-modal,
+[data-theme="dark"] #bh-privacy-review-modal,
+[data-theme="dark"] #bh-schedule-confirm-modal {
+    --accent: #818cf8;
+    --accent-contrast: #ffffff;
+    --surface-hover: #29303f;
+    --bg: #191d26;
+    --surface: #212632;
+    --border: #333c4e;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --danger: #c98a8a;
+    --danger-soft-bg: rgba(201, 138, 138, 0.14);
+    --zen-modal-backdrop: rgba(10, 14, 22, 0.62);
+    --zen-modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+}
+
+#zen-blackhole-portal-layer.is-open {
+    display: flex !important;
+}
+
+.bh-sts-btn-memo {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.bh-sts-btn-memo:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+#bh-schedule-confirm-modal .zen-sts-rich-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    max-height: 220px;
+    min-height: 120px;
+    overflow-y: auto;
+}
+
+#bh-schedule-confirm-modal .zen-sts-rich-editor {
+    min-height: 110px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-main);
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    caret-color: auto;
+    word-break: keep-all;
+}
+
+#bh-schedule-confirm-modal .zen-sts-rich-editor h1,
+#bh-schedule-confirm-modal .zen-sts-rich-editor h2,
+#bh-schedule-confirm-modal .zen-sts-rich-editor h3,
+#bh-schedule-confirm-modal .zen-sts-rich-editor h4 {
+    margin: 10px 0 5px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--text-main);
+}
+
+#bh-schedule-confirm-modal .zen-sts-rich-editor h1 { font-size: 15.5px; }
+#bh-schedule-confirm-modal .zen-sts-rich-editor h2 { font-size: 14.5px; }
+#bh-schedule-confirm-modal .zen-sts-rich-editor h3 { font-size: 13.5px; }
+#bh-schedule-confirm-modal .zen-sts-rich-editor > :first-child { margin-top: 0; }
+#bh-schedule-confirm-modal .zen-sts-rich-editor p { margin: 0 0 6px; }
+#bh-schedule-confirm-modal .zen-sts-rich-editor p:last-child { margin-bottom: 0; }
+#bh-schedule-confirm-modal .zen-sts-rich-editor hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 10px 0;
+}
+#bh-schedule-confirm-modal .zen-sts-rich-editor ul,
+#bh-schedule-confirm-modal .zen-sts-rich-editor ol {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+}
+#bh-schedule-confirm-modal .zen-sts-rich-editor li { margin: 2px 0; }
+#bh-schedule-confirm-modal .zen-sts-rich-editor blockquote {
+    margin: 6px 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--accent);
+    background: rgba(79, 70, 229, 0.06);
+    border-radius: 0 6px 6px 0;
+    color: var(--text-muted);
+}
+#bh-schedule-confirm-modal .zen-sts-rich-editor code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(148, 163, 184, 0.16);
+    font-size: 12px;
+}
+#bh-schedule-confirm-modal .zen-sts-rich-editor pre {
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.06);
+    overflow-x: auto;
+    font-size: 12px;
+}
+
+#bh-schedule-confirm-modal .zen-sts-rich-editor table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 6px 0;
+}
+
+#bh-schedule-confirm-modal .zen-sts-rich-editor th,
+#bh-schedule-confirm-modal .zen-sts-rich-editor td {
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+#bh-schedule-confirm-modal .zen-sts-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+}
+
+/* Override MY 일정관리 base .header-blackhole-btn active pulse */
+#headerBlackholeBtn.is-active {
+    background: rgba(212, 175, 114, 0.18);
+    color: #c79a4e;
+    border-color: rgba(212, 175, 114, 0.45);
+}
+
+[data-theme="dark"] #headerBlackholeBtn.is-active {
+    color: #f0d7a7;
+    background: rgba(240, 215, 167, 0.14);
+    border-color: rgba(240, 215, 167, 0.38);
+}
+
+/* Close button reset inside BlackHole overlays */
+#bh-privacy-settings-modal .fm-modal-header,
+#bh-privacy-review-modal .fm-modal-header,
+#bh-schedule-confirm-modal .zen-settings-header {
+    box-sizing: border-box;
+}
+
+#bh-privacy-review-modal .zen-dialog-card {
+    max-width: 560px;
+}
+
+#bh-schedule-confirm-modal {
+    z-index: 1000018;
+}
+
+#bh-privacy-review-modal {
+    z-index: 1000025;
+}
+
+/* Fix MY 노트 generic .fm-modal-overlay inside BlackHole without touching MY 일정관리 dialogs */
+#bh-privacy-settings-modal.fm-modal-overlay,
+#bh-prompt-modal.fm-modal-overlay,
+#bh-privacy-review-modal.fm-modal-overlay,
+#bh-schedule-confirm-modal.fm-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--zen-modal-backdrop);
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+/* Ensure .zen-bh-portal-layer sits above MY 일정관리 header/toolbar */
+.zen-bh-portal-layer {
+    z-index: 1000005 !important;
+}
+
+
+/* 🎯 [V1.9.0] 통합 Zen 모달 시스템 & 보안 폴더 Lock Card */
+.bh-modal-overlay-scoped {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--zen-modal-backdrop);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+#bh-privacy-review-modal .fm-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    width: 90%;
+    max-width: 400px;
+    border-radius: var(--zen-modal-radius);
+    display: flex;
+    flex-direction: column;
+    max-height: 82vh;
+    overflow: hidden;
+    box-shadow: var(--zen-modal-shadow);
+    animation: zenSettingsPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root:not([data-theme="dark"]) #bh-privacy-review-modal .fm-modal {
+    background: #ffffff;
+    border-color: #e2e8f0;
+}
+
+#bh-privacy-review-modal .fm-modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+:root:not([data-theme="dark"]) #bh-privacy-review-modal .fm-modal-header {
+    background: #f8fafc;
+}
+
+
+/* Zen 환경설정 모달 카드 - 100% 완전 불투명 솔리드 배경 */
+.zen-settings-card {
+    background: #ffffff !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border);
+    border-radius: var(--zen-modal-radius, 18px);
+    box-shadow: var(--zen-modal-shadow);
+    width: 92vw;
+    max-width: 460px;
+    max-height: 88vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: zenSettingsPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] .zen-settings-card {
+    background: #212632 !important;
+    border-color: #333c4e !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6) !important;
+}
+
+@keyframes zenSettingsPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.zen-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+}
+
+[data-theme="dark"] .zen-settings-header {
+    background: #191d26;
+}
+
+.zen-settings-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.zen-settings-icon {
+    color: var(--accent);
+    font-size: 15px;
+}
+
+.zen-settings-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.zen-settings-close-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text-main);
+}
+
+.zen-settings-body {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #ffffff;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.zen-settings-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.zen-settings-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.zen-settings-body::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.28);
+    border-radius: 999px;
+}
+
+.zen-settings-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.45);
+}
+
+[data-theme="dark"] .zen-settings-body {
+    background: #212632;
+}
+
+[data-theme="dark"] .zen-settings-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="dark"] .zen-settings-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.32);
+}
+
+.zen-settings-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 8px;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+}
+
+.zen-settings-item:hover {
+    background: var(--surface-hover);
+}
+
+.zen-settings-item-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.zen-settings-item-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 2px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.zen-settings-item-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.zen-settings-divider {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.06);
+    margin: 8px 0;
+}
+
+[data-theme="dark"] .zen-settings-divider {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.zen-settings-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    padding: 4px 8px 2px;
+    opacity: 0.85;
+}
+
+.zen-settings-reset-link {
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.zen-settings-reset-link:hover {
+    background: rgba(120, 169, 255, 0.14);
+}
+
+:root:not([data-theme="dark"]) .zen-settings-reset-link:hover {
+    background: rgba(37, 99, 235, 0.08);
+}
+
+/* Zen 토글 스위치 */
+.zen-switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.zen-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.zen-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: background-color 0.22s ease;
+    border-radius: 22px;
+}
+
+[data-theme="dark"] .zen-slider {
+    background-color: #3f3f46;
+}
+
+.zen-slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.zen-switch input:checked + .zen-slider {
+    background-color: var(--accent);
+}
+
+.zen-switch input:checked + .zen-slider:before {
+    transform: translateX(16px);
+}
+
+
+/* MY 일정관리로 보내기 모달 */
+#send-to-schedule-modal {
+    z-index: 10600;
+    user-select: none;
+    caret-color: transparent;
+}
+
+#send-to-schedule-modal input,
+#send-to-schedule-modal textarea,
+#send-to-schedule-modal select,
+#send-to-schedule-modal [contenteditable="true"],
+#send-to-schedule-modal [contenteditable="true"] * {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    caret-color: auto !important;
+}
+
+.zen-sts-card {
+    max-width: 660px !important;
+    width: calc(100vw - 28px) !important;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.zen-sts-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 16px 20px !important;
+    overflow-y: auto;
+}
+
+.zen-sts-row-top {
+    display: grid;
+    grid-template-columns: 1fr 112px;
+    gap: 8px;
+}
+
+.zen-sts-row-top.is-multi-mode {
+    grid-template-columns: 1fr;
+}
+
+.zen-sts-multi-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-hover, rgba(148, 163, 184, 0.06));
+}
+
+.zen-sts-multi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.zen-sts-multi-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.zen-sts-multi-count {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(120, 169, 255, 0.14);
+    color: var(--accent);
+}
+
+:root:not([data-theme="dark"]) .zen-sts-multi-count {
+    background: rgba(37, 99, 235, 0.1);
+}
+
+.zen-sts-multi-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.zen-sts-mini-btn {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    caret-color: transparent;
+    word-break: keep-all;
+}
+
+.zen-sts-mini-btn:hover {
+    color: var(--text-main);
+    border-color: rgba(148, 163, 184, 0.55);
+}
+
+.zen-sts-multi-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 196px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.zen-sts-event-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.zen-sts-event-row.is-unchecked {
+    opacity: 0.52;
+}
+
+.zen-sts-event-main {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.zen-sts-event-check {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--accent);
+}
+
+.zen-sts-event-title {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 8px !important;
+    font-size: 12.5px !important;
+}
+
+.zen-sts-event-date {
+    width: 138px;
+    flex-shrink: 0;
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    text-align: center;
+}
+
+.zen-sts-event-meta {
+    padding-left: 22px;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    word-break: keep-all;
+}
+
+.zen-sts-multi-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    word-break: keep-all;
+}
+
+.zen-sts-row-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr 110px;
+    gap: 8px;
+}
+
+.zen-sts-row-meta {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.zen-sts-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.zen-sts-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.sts-req-star {
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.zen-sts-input,
+.zen-sts-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+}
+
+.zen-sts-input:focus,
+.zen-sts-textarea:focus {
+    border-color: var(--accent);
+}
+
+#sts-start-date::placeholder,
+#sts-due-date::placeholder,
+#sts-time-input::placeholder,
+#sts-custom-day-rem::placeholder,
+#sts-custom-hour-rem::placeholder {
+    color: #94a3b8;
+    font-style: normal;
+    opacity: 0.82;
+}
+
+.zen-sts-date-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.zen-sts-date-input {
+    padding-right: 34px;
+}
+
+.zen-sts-date-native {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.zen-sts-date-picker-btn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    opacity: 0.78;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    user-select: none;
+    caret-color: transparent;
+    transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.zen-sts-date-picker-btn:hover,
+.zen-sts-date-picker-btn:focus-visible {
+    color: var(--text-main);
+    opacity: 1;
+    background: rgba(148, 163, 184, 0.14);
+    outline: none;
+}
+
+.zen-sts-date-picker-btn svg {
+    display: block;
+    pointer-events: none;
+}
+
+.zen-sts-textarea {
+    min-height: 240px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.zen-sts-rich-wrap.ql-container.ql-snow {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    background: var(--bg) !important;
+    color: var(--text-main) !important;
+    min-height: 240px !important;
+    max-height: 360px !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
+    -ms-overflow-style: auto !important;
+    flex: none !important;
+}
+
+.zen-sts-rich-wrap.ql-container.ql-snow:focus-within {
+    border-color: var(--accent) !important;
+}
+
+.zen-sts-rich-wrap.ql-container.ql-snow::-webkit-scrollbar {
+    display: block !important;
+    width: 6px;
+}
+
+.zen-sts-rich-wrap.ql-container.ql-snow::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45);
+    border-radius: 999px;
+}
+
+#send-to-schedule-modal #sts-memo-editor.ql-editor {
+    min-height: 238px !important;
+    height: auto !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    font-size: 14.5px !important;
+    line-height: 1.6 !important;
+    overflow-y: visible !important;
+    outline: none !important;
+}
+
+.zen-sts-rem-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+.zen-sts-rem-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.zen-sts-rem-group-day {
+    flex: 0.92 1 0;
+}
+
+.zen-sts-rem-group-time {
+    flex: 1.18 1 0;
+}
+
+.zen-sts-rem-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.zen-sts-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.zen-sts-chip input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.zen-sts-chip span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    box-sizing: border-box;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    user-select: none;
+}
+
+.zen-sts-chip:hover span {
+    border-color: rgba(148, 163, 184, 0.6);
+    color: var(--text-main);
+}
+
+.zen-sts-chip input:checked + span {
+    background: rgba(120, 169, 255, 0.16);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+:root:not([data-theme="dark"]) .zen-sts-chip input:checked + span {
+    background: rgba(37, 99, 235, 0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.zen-sts-rem-input {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 30px;
+    padding: 4px 9px;
+    font-size: 12px;
+    border-radius: 8px;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.zen-sts-rem-input.has-value {
+    border-color: var(--accent);
+    background: rgba(120, 169, 255, 0.1);
+}
+
+:root:not([data-theme="dark"]) .zen-sts-rem-input.has-value {
+    border-color: var(--accent);
+    background: rgba(37, 99, 235, 0.06);
+}
+
+@media (max-width: 640px) {
+    .zen-sts-rem-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .zen-sts-rem-group-day,
+    .zen-sts-rem-group-time {
+        flex: 1 1 100%;
+    }
+
+    .zen-sts-rem-divider {
+        display: none;
+    }
+}
+
+.zen-sts-links-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sts-link-pill {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    color: var(--text-main);
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zen-sts-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end !important;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-sizing: border-box;
+}
+
+.zen-sts-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.zen-sts-btn-cancel,
+.zen-sts-btn-primary {
+    min-width: 84px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.zen-sts-btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+}
+
+.zen-sts-btn-cancel:hover {
+    background: var(--surface-hover);
+    color: var(--text-main);
+}
+
+.zen-sts-btn-primary {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--accent-contrast, #ffffff);
+}
+
+.zen-sts-btn-primary:hover {
+    opacity: 0.92;
+}
+
+.zen-settings-secondary-btn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.zen-settings-secondary-btn:hover {
+    background: var(--surface-hover);
+}
+
+/* ============================================================================
+   [V1.6.0 / V1.6.1] NASA 골드 블랙홀 포털 오버레이 (버튼 원점 출현 -> 꿀꺽 -> 원점 복귀)
+   ============================================================================ */
+.zen-bh-portal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 10650;
+    background: rgba(6, 9, 18, 0.56);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 10px 16px 16px;
+    overflow-y: auto;
+    user-select: none;
+    caret-color: transparent;
+}
+
+.zen-bh-portal-shell {
+    width: 100%;
+    max-width: 452px;
+    min-height: 496px;
+    border-radius: 22px;
+    padding: 18px 20px 18px;
+    background: rgba(17, 20, 29, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 36px rgba(0, 0, 0, 0.25);
+    color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.zen-bh-portal-shell.is-retracting {
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.48s ease;
+}
+
+.zen-bh-portal-shell.is-origin,
+.zen-bh-portal-shell.is-retracting {
+    transform: translate(var(--bh-origin-x, -240px), var(--bh-origin-y, -200px)) scale(0.06);
+    opacity: 0;
+}
+
+.zen-bh-shell-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px;
+}
+
+.zen-bh-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.zen-bh-shell-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+    white-space: nowrap;
+}
+
+.zen-bh-title-sep {
+    width: 1px;
+    height: 11px;
+    background: rgba(255, 255, 255, 0.18);
+    flex-shrink: 0;
+}
+
+.zen-bh-title-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.zen-bh-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+.zen-bh-model-picker-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 162px;
+    max-width: 162px;
+    min-width: 0;
+}
+
+.zen-bh-model-btn {
+    width: 100%;
+    min-width: 118px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f1f5f9;
+    font-size: 11.8px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.zen-bh-model-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(226, 182, 89, 0.45);
+}
+
+.zen-bh-model-btn-label {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zen-bh-model-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.zen-bh-model-icon svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.zen-bh-model-caret {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-left: 1px;
+    flex-shrink: 0;
+}
+
+.zen-bh-model-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: auto;
+    width: 274px;
+    max-height: min(410px, 68vh);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    padding: 8px 8px 10px;
+    border-radius: 12px;
+    background: rgba(20, 24, 34, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.zen-bh-model-dropdown::-webkit-scrollbar {
+    width: 5px;
+    display: block;
+}
+
+.zen-bh-model-dropdown::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+}
+
+.zen-bh-model-section-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #94a3b8;
+    padding: 5px 8px 3px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 2px;
+}
+
+.zen-bh-model-option {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.zen-bh-model-option:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.zen-bh-model-option.is-selected {
+    background: rgba(254, 240, 138, 0.12);
+    border-color: rgba(254, 240, 138, 0.28);
+}
+
+.zen-bh-model-opt-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.zen-bh-model-opt-icon svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.zen-bh-model-opt-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.zen-bh-model-opt-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f8fafc;
+    line-height: 1.25;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zen-bh-model-option.is-selected .zen-bh-model-opt-name {
+    color: #fef9c3;
+}
+
+.zen-bh-model-opt-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.3;
+    word-break: keep-all;
+}
+
+.zen-bh-close-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zen-bh-close-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+}
+
+.zen-bh-mode-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.zen-bh-mode-btn {
+    height: 31px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.zen-bh-mode-btn.active {
+    background: rgba(254, 249, 195, 0.13);
+    color: #fef9c3;
+    border: 1px solid rgba(254, 240, 138, 0.28);
+}
+
+.zen-bh-orb-dropzone {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #171e30 0%, #0d111c 56%, #070a12 100%);
+    border: 1px solid rgba(254, 243, 199, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -18px 36px rgba(0, 0, 0, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zen-bh-orb-dropzone.is-drag-hover {
+    border-color: rgba(226, 182, 89, 0.68);
+    box-shadow: inset 0 0 42px rgba(226, 182, 89, 0.16), 0 0 0 3px rgba(226, 182, 89, 0.18);
+}
+
+.zen-bh-drag-badge {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000035;
+    pointer-events: none;
+    opacity: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(226, 182, 89, 0.68);
+    color: #fef3c7;
+    font-family: var(--font-sans, "Pretendard", "Malgun Gothic", sans-serif);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+    will-change: transform;
+    transition: opacity 0.12s ease;
+}
+
+.zen-bh-drag-badge.is-visible {
+    opacity: 1;
+}
+
+.zen-bh-canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    display: block;
+    pointer-events: none;
+}
+
+.zen-bh-minimal-footer {
+    width: 100%;
+    padding: 2px 2px 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.zen-bh-summary-toggle {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.zen-bh-footer-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.zen-bh-footer-settings-btn {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13.5px;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+#zen-bh-prompt-btn.is-has-prompt::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d4a246;
+    box-shadow: 0 0 0 1.5px #17181d;
+}
+
+:root:not([data-theme="dark"]) #zen-bh-prompt-btn.is-has-prompt::after {
+    background: #b88428;
+    box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+.zen-bh-footer-settings-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-footer-settings-btn {
+    color: #64748b;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-footer-settings-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.zen-bh-summary-copy {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.zen-bh-summary-main {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f1f5f9;
+    letter-spacing: -0.01em;
+}
+
+.zen-bh-summary-desc {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #94a3b8;
+    letter-spacing: -0.01em;
+}
+
+.zen-bh-switch-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.zen-bh-switch-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.zen-bh-switch-track {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.zen-bh-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zen-bh-switch-input:checked + .zen-bh-switch-track {
+    background: #d4a246;
+    border-color: #e2b659;
+}
+
+.zen-bh-switch-input:checked + .zen-bh-switch-track::after {
+    transform: translateX(15px);
+}
+
+.zen-bh-prompt-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.zen-bh-summary-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #cbd5e1;
+    cursor: pointer;
+    user-select: none;
+}
+
+.zen-bh-summary-check input[type="checkbox"] {
+    accent-color: #94a3b8;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.zen-bh-user-prompt {
+    width: 100%;
+    min-height: 60px;
+    max-height: 260px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    resize: vertical;
+    box-sizing: border-box;
+    padding: 8px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.45;
+    outline: none;
+    cursor: text;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    caret-color: auto !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.zen-bh-user-prompt::-webkit-scrollbar {
+    width: 5px;
+    display: block;
+}
+
+.zen-bh-user-prompt::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+}
+
+.zen-bh-user-prompt:focus {
+    border-color: rgba(96, 165, 250, 0.55);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.zen-bh-user-prompt::placeholder {
+    color: #94a3b8;
+    font-style: italic;
+    opacity: 0.85;
+}
+
+.zen-bh-status-pill {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    pointer-events: none;
+    min-height: 54px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: rgba(10, 14, 24, 0.88);
+    border: 1px solid rgba(254, 243, 199, 0.14);
+    color: #f3f0e8;
+    font-size: 11.8px;
+    font-weight: 500;
+    line-height: 1.48;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    text-align: center;
+    white-space: normal;
+    word-break: keep-all;
+    overflow: visible;
+    text-overflow: clip;
+    animation: zenBhPillGlow 3.6s ease-in-out infinite;
+    transition: opacity 0.24s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#zen-bh-status-text {
+    white-space: pre-line;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.zen-bh-status-pill.is-active-pulse {
+    border-color: rgba(226, 182, 89, 0.36);
+    background: rgba(14, 18, 31, 0.78);
+    animation-duration: 1.5s;
+}
+
+@keyframes zenBhPillGlow {
+    0%, 100% {
+        border-color: rgba(254, 243, 199, 0.13);
+        box-shadow: 0 0 0 rgba(226, 182, 89, 0);
+    }
+    50% {
+        border-color: rgba(226, 182, 89, 0.38);
+        box-shadow: 0 0 14px rgba(226, 182, 89, 0.14);
+    }
+}
+
+.zen-bh-status-pill.is-cheer-fading {
+    opacity: 0.22;
+}
+
+.zen-bh-options-divider {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 0;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.zen-bh-options-divider::before,
+.zen-bh-options-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.zen-bh-bottom-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+}
+
+.zen-bh-bottom-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+}
+
+.zen-bh-fold-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+.zen-bh-fold-check input[type="checkbox"] {
+    accent-color: #94a3b8;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.zen-bh-mode-hint {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.35;
+    padding-left: 21px;
+    word-break: keep-all;
+}
+
+.zen-bh-shell-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.zen-bh-shell-actions.is-right-only {
+    justify-content: flex-end;
+}
+
+.zen-bh-act-btn {
+    height: 31px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+
+.zen-bh-act-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.zen-bh-prompt-send-btn {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+}
+
+.zen-bh-prompt-send-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.zen-bh-prompt-send-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.zen-bh-act-btn.is-gold {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(245, 158, 11, 0.22);
+    color: #fef08a;
+}
+
+.zen-bh-act-btn.is-gold:hover {
+    background: rgba(245, 158, 11, 0.34);
+}
+
+/* ============================================================================
+   [V1.6.7] 화이트 테마 (:root:not([data-theme="dark"])) 블랙홀 포털 Zen 스타일
+   ============================================================================ */
+:root:not([data-theme="dark"]) .zen-bh-portal-layer {
+    background: rgba(15, 23, 42, 0.28);
+}
+
+:root:not([data-theme="dark"]) .zen-bh-portal-shell {
+    background: #ffffff;
+    border: 1px solid #e6e4df;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06);
+    color: #191c20;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-shell-title {
+    color: #111827;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-title-sep {
+    background: #d6d3cd;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-title-sub {
+    color: #6b7280;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-btn {
+    border: 1px solid #e0ded8;
+    background: #f9f8f6;
+    color: #1f2937;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-btn:hover {
+    background: #f2f0ec;
+    border-color: #c59338;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-caret {
+    color: #6b7280;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-orb-dropzone {
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -18px 36px rgba(0, 0, 0, 0.42);
+}
+
+:root:not([data-theme="dark"]) .zen-bh-summary-main {
+    color: #1f2937;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-summary-desc {
+    color: #6b7280;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-switch-track {
+    background: #dcd9d2;
+    border-color: #d0ccc3;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-switch-input:checked + .zen-bh-switch-track {
+    background: #c59338;
+    border-color: #b48228;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-dropdown {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.14);
+    scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-dropdown::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-section-label {
+    color: #64748b;
+    border-bottom-color: #f1f5f9;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-option {
+    color: #1e293b;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-option:hover {
+    background: #f8fafc;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-option.is-selected {
+    background: #fefce8;
+    border-color: #fde68a;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-opt-name {
+    color: #191c20;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-option.is-selected .zen-bh-model-opt-name {
+    color: #191c20;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-opt-desc {
+    color: #64748b;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-close-btn {
+    color: #64748b;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-close-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-mode-tabs {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-mode-btn {
+    color: #475569;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-mode-btn.active {
+    background: #ffffff;
+    color: #191c20;
+    border: 1px solid #d0d5dd;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+:root:not([data-theme="dark"]) .zen-bh-summary-check {
+    color: #334155;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-summary-check input[type="checkbox"] {
+    accent-color: #c59338;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-options-divider {
+    color: #64748b;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-options-divider::before,
+:root:not([data-theme="dark"]) .zen-bh-options-divider::after {
+    background: #e2e8f0;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-fold-check {
+    color: #1e293b;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-fold-check input[type="checkbox"] {
+    accent-color: #2563eb;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-mode-hint {
+    color: #64748b;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-act-btn {
+    border: 1px solid #d0d5dd;
+    background: #ffffff;
+    color: #334155;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-act-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-prompt-send-btn {
+    border: 1px solid #d0d5dd;
+    background: #ffffff;
+    color: #334155;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-prompt-send-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+:root:not([data-theme="dark"]) .zen-bh-model-icon,
+:root:not([data-theme="dark"]) .zen-bh-model-opt-icon {
+    color: #0f172a;
+}
+
+/* ============================================================================
+   [V1.8.4] 외부 밀양 메신저 쪽지 드래그 감지 글로우 & 쪽지 제목 확정 모달
+   ============================================================================ */
+.zen-bh-orb-dropzone.is-external-memo-hover {
+    border-color: rgba(251, 191, 36, 0.72) !important;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22), inset 0 0 32px rgba(251, 191, 36, 0.14);
+}
+
+#sts-memo-editor a {
+    cursor: pointer;
+    text-decoration: none !important;
+}
+
+#sts-memo-editor a:hover {
+    text-decoration: none !important;
+    opacity: 0.8;
+}
+
+.zen-mt-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10680;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(8, 10, 14, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    user-select: none;
+    caret-color: transparent;
+}
+
+.zen-mt-modal {
+    width: min(500px, calc(100vw - 32px));
+    background: rgba(24, 27, 32, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--zen-modal-radius, 18px);
+    box-shadow: var(--zen-modal-shadow);
+    color: #f3f4f6;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.zen-mt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.zen-mt-heading {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fef08a;
+}
+
+.zen-mt-close-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zen-mt-close-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.zen-mt-body {
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.zen-mt-desc {
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+
+.zen-mt-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 17, 21, 0.92);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 500;
+    outline: none;
+    user-select: text !important;
+    caret-color: auto !important;
+}
+
+.zen-mt-input:focus {
+    border-color: #facc15;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.18);
+}
+
+.zen-mt-preview-box {
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.04);
+    padding: 10px 12px;
+}
+
+.zen-mt-preview-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-bottom: 4px;
+}
+
+.zen-mt-preview-path {
+    font-size: 12.5px;
+    color: #e2e8f0;
+    word-break: break-all;
+}
+
+.zen-mt-attach-list {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    max-height: 92px;
+    overflow-y: auto;
+    line-height: 1.55;
+}
+
+.zen-mt-footer {
+    padding: 12px 20px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.zen-mt-btn-cancel,
+.zen-mt-btn-confirm {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.zen-mt-btn-cancel {
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+}
+
+.zen-mt-btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.zen-mt-btn-confirm {
+    background: rgba(37, 99, 235, 0.88);
+    border-color: rgba(59, 130, 246, 0.9);
+    color: #ffffff;
+}
+
+.zen-mt-btn-confirm:hover {
+    background: #2563eb;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-modal-overlay {
+    background: rgba(15, 23, 42, 0.28);
+}
+
+:root:not([data-theme="dark"]) .zen-mt-modal {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, 0.18);
+    color: #191c20;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-header {
+    border-bottom-color: #e2e8f0;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-heading {
+    color: #2563eb;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-close-btn {
+    color: #64748b;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-close-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-desc {
+    color: #475569;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-input {
+    border-color: #cbd5e1;
+    background: #ffffff;
+    color: #191c20;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+
+:root:not([data-theme="dark"]) .zen-mt-preview-box {
+    border-color: #e2e8f0;
+    background: #f8fafc;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-preview-label {
+    color: #64748b;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-preview-path,
+:root:not([data-theme="dark"]) .zen-mt-attach-list {
+    color: #1e293b;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-footer {
+    border-top-color: #e2e8f0;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-btn-cancel {
+    background: #ffffff;
+    border-color: #d0d5dd;
+    color: #334155;
+}
+
+:root:not([data-theme="dark"]) .zen-mt-btn-cancel:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* ============================================================================
+   [V1.8.2] 가운데 편집 창 전용 초슬림 자동 숨김 오버레이 스크롤바
+   ============================================================================ */
+.zen-center-scrollbar {
+    position: fixed;
+    right: 2px;
+    top: 72px;
+    height: calc(100vh - 80px);
+    width: 14px;
+    z-index: 950;
+    display: none;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    caret-color: transparent !important;
+}
+
+.zen-left-scrollbar {
+    z-index: 955;
+}
+
+.zen-center-scrollbar.has-overflow {
+    display: block;
+}
+
+.zen-center-scrollbar-thumb {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    width: 4px;
+    min-height: 32px;
+    border-radius: 999px;
+    background-color: rgba(148, 163, 184, 0.42);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.22s ease, width 0.16s ease, background-color 0.16s ease;
+    cursor: pointer;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    caret-color: transparent !important;
+}
+
+.zen-center-scrollbar.is-active .zen-center-scrollbar-thumb,
+.zen-center-scrollbar.is-hovered .zen-center-scrollbar-thumb,
+.zen-center-scrollbar.is-dragging .zen-center-scrollbar-thumb {
+    opacity: 1;
+}
+
+.zen-center-scrollbar.is-hovered .zen-center-scrollbar-thumb,
+.zen-center-scrollbar.is-dragging .zen-center-scrollbar-thumb {
+    width: 7px;
+    background-color: rgba(148, 163, 184, 0.72);
+}
+
+.zen-center-scrollbar.is-dragging .zen-center-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.86);
+    cursor: grabbing;
+}
+
+:root:not([data-theme="dark"]) .zen-center-scrollbar-thumb {
+    background-color: rgba(100, 116, 139, 0.36);
+}
+
+:root:not([data-theme="dark"]) .zen-center-scrollbar.is-hovered .zen-center-scrollbar-thumb,
+:root:not([data-theme="dark"]) .zen-center-scrollbar.is-dragging .zen-center-scrollbar-thumb {
+    background-color: rgba(100, 116, 139, 0.65);
+}
+
+:root:not([data-theme="dark"]) .zen-center-scrollbar.is-dragging .zen-center-scrollbar-thumb {
+    background-color: rgba(100, 116, 139, 0.80);
+}
+
+body.zen-scrollbar-dragging,
+body.zen-scrollbar-dragging * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+
+@media print {
+    .zen-center-scrollbar {
+        display: none !important;
+    }
+}
+
+body.is-pdf-exporting .zen-center-scrollbar {
+    display: none !important;
+}
+
+/* [V1.7.1] 모든 실제 입력란에서는 캐럿 커서 및 텍스트 선택 항상 보장 */
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+textarea,
+[contenteditable="true"] {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    caret-color: auto !important;
+}
+
+/* ============================================================================
+   🎯 [V1.9.2] 전역 모달/스크롤바 화살표 제거 및 통합 Zen 다이얼로그 스타일
+   ============================================================================ */
+::-webkit-scrollbar-button {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+.zen-dialog-card {
+    max-width: 392px !important;
+    width: calc(100% - 32px) !important;
+}
+
+.zen-dialog-header {
+    padding: 15px 20px;
+}
+
+.zen-dialog-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.zen-dialog-title-wrap i {
+    color: var(--accent);
+    font-size: 16px;
+}
+
+.zen-dialog-title-wrap.is-warning,
+.zen-dialog-title-wrap.is-warning i {
+    color: var(--security);
+}
+
+.zen-dialog-title-wrap.is-danger,
+.zen-dialog-title-wrap.is-danger i {
+    color: var(--danger);
+}
+
+.zen-dialog-body {
+    padding: 18px 20px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.zen-dialog-message {
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: keep-all;
+}
+
+.zen-dialog-input-wrap {
+    width: 100%;
+}
+
+.zen-dialog-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.zen-dialog-btn {
+    height: 36px;
+    min-width: 84px;
+    padding: 0 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
+}
+
+.zen-dialog-btn-cancel {
+    background: var(--surface-hover);
+    color: var(--text-main);
+    border: 1px solid var(--border) !important;
+}
+
+.zen-dialog-btn-cancel:hover {
+    filter: brightness(0.96);
+}
+
+.zen-dialog-btn-confirm {
+    background: var(--accent) !important;
+    color: var(--accent-contrast) !important;
+    font-weight: 600 !important;
+}
+
+:root:not([data-theme="dark"]) .zen-dialog-btn-confirm {
+    color: #ffffff !important;
+}
+
+.zen-dialog-btn-confirm.is-danger {
+    background: var(--danger-bg) !important;
+    color: #ffffff !important;
+}
+
+.zen-dialog-btn-confirm.is-danger:hover {
+    background: var(--danger-bg-hover) !important;
+}
+
+/* ============================================================================
+   [V1.10.0] 블랙홀 전용 개인정보·민감정보 보호 설정 & 검수 창 (웜 샴페인 골드 · GDWEB Zen 테마)
+   ============================================================================ */
+.zen-settings-card.is-blackhole-theme {
+    width: 504px !important;
+    max-width: 94vw !important;
+    max-height: 94vh !important;
+    background: #17181d !important;
+    border-color: rgba(226, 182, 89, 0.22) !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62) !important;
+}
+
+:root:not([data-theme="dark"]) .zen-settings-card.is-blackhole-theme {
+    background: #fdfcf9 !important;
+    border-color: #e6dfd1 !important;
+    box-shadow: 0 20px 50px rgba(31, 41, 55, 0.14) !important;
+}
+
+.zen-settings-card.is-blackhole-theme .zen-settings-header {
+    padding: 12px 18px;
+    background: #131419 !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+:root:not([data-theme="dark"]) .zen-settings-card.is-blackhole-theme .zen-settings-header {
+    background: #f6f3ec !important;
+    border-bottom-color: #ebe4d7 !important;
+}
+
+.zen-settings-card.is-blackhole-theme .zen-settings-icon {
+    color: #e2b659 !important;
+}
+
+:root:not([data-theme="dark"]) .zen-settings-card.is-blackhole-theme .zen-settings-icon {
+    color: #b88428 !important;
+}
+
+.zen-settings-card.is-blackhole-theme .zen-settings-body {
+    background: #17181d !important;
+    padding: 10px 18px 14px;
+    gap: 2px;
+}
+
+:root:not([data-theme="dark"]) .zen-settings-card.is-blackhole-theme .zen-settings-body {
+    background: #fdfcf9 !important;
+}
+
+.zen-settings-card.is-blackhole-theme .zen-settings-item {
+    padding: 7px 8px;
+}
+
+.zen-settings-card.is-blackhole-theme .zen-settings-section-label {
+    color: #c8a253 !important;
+    border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+    margin-top: 6px;
+    padding: 3px 8px 2px;
+}
+
+:root:not([data-theme="dark"]) .zen-settings-card.is-blackhole-theme .zen-settings-section-label {
+    color: #9e6f1e !important;
+    border-bottom-color: #ece6d9 !important;
+}
+
+.zen-settings-card.is-blackhole-theme .zen-slider {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+:root:not([data-theme="dark"]) .zen-settings-card.is-blackhole-theme .zen-slider {
+    background-color: #dcd6ca;
+}
+
+.zen-settings-card.is-blackhole-theme .zen-switch input:checked + .zen-slider {
+    background-color: #c9973b !important;
+}
+
+:root:not([data-theme="dark"]) .zen-settings-card.is-blackhole-theme .zen-switch input:checked + .zen-slider {
+    background-color: #b88428 !important;
+}
+
+.bh-priv-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: opacity 0.16s ease;
+}
+
+.bh-priv-details.is-disabled {
+    opacity: 0.42;
+    pointer-events: none;
+}
+
+.bh-priv-block-item {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+}
+
+.bh-priv-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+
+.bh-priv-example-stack {
+    height: 28px;
+    min-height: 28px;
+    flex-shrink: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.bh-priv-example {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 11.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-example {
+    background: #f5f1e8;
+    border-color: #e9e1d2;
+}
+
+.bh-priv-ex-src {
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-ex-src {
+    color: #6b7280;
+}
+
+.bh-priv-ex-arrow {
+    color: #c8a253;
+    font-size: 11px;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-ex-arrow {
+    color: #9e6f1e;
+}
+
+.bh-priv-ex-dst {
+    color: #e2b659;
+    font-weight: 600;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-ex-dst {
+    color: #8f6215;
+}
+
+.bh-priv-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bh-priv-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.bh-priv-chip:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f1f5f9;
+}
+
+.bh-priv-chip.is-active {
+    background: rgba(212, 162, 70, 0.16);
+    border-color: rgba(226, 182, 89, 0.52);
+    color: #f4d388;
+    font-weight: 600;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-chip {
+    background: #f7f4ed;
+    border-color: #e4dccd;
+    color: #6b7280;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-chip:hover {
+    background: #efe9dc;
+    color: #1f2937;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-chip.is-active {
+    background: #f7ecd6;
+    border-color: #cfa045;
+    color: #7c520d;
+}
+
+.bh-priv-words-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 3px 8px 2px;
+}
+
+.bh-priv-word-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.bh-priv-word-input {
+    flex: 1;
+    min-width: 0;
+    height: 34px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+}
+
+.zen-settings-card.is-blackhole-theme .bh-priv-word-input:focus {
+    border-color: #d4a246 !important;
+    box-shadow: 0 0 0 2px rgba(212, 162, 70, 0.18) !important;
+}
+
+.bh-priv-word-add-btn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(226, 182, 89, 0.42);
+    background: rgba(212, 162, 70, 0.16);
+    color: #f4d388;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.bh-priv-word-add-btn:hover {
+    background: rgba(212, 162, 70, 0.26);
+}
+
+:root:not([data-theme="dark"]) .bh-priv-word-add-btn {
+    background: #f5ebd5;
+    border-color: #d3a74e;
+    color: #7a500d;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-word-add-btn:hover {
+    background: #eedcb8;
+}
+
+.bh-priv-word-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 6px;
+}
+
+.bh-priv-word-empty {
+    font-size: 11.5px;
+    color: #7c8594;
+}
+
+.bh-priv-word-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e5e7eb;
+    font-size: 12px;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-word-chip {
+    background: #f4f0e6;
+    border-color: #e3dac8;
+    color: #374151;
+}
+
+.bh-priv-word-chip-del {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.bh-priv-word-chip-del:hover {
+    background: var(--danger-soft-bg);
+    color: var(--danger);
+}
+
+/* 공용 #zen-dialog-modal 확장 슬롯 · 보조 버튼 · 블랙홀 웜 골드 테마 */
+.zen-dialog-card.is-wide {
+    max-width: 468px !important;
+}
+
+.zen-dialog-custom-slot {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.zen-dialog-btn-alt {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border) !important;
+}
+
+.zen-dialog-btn-alt:hover {
+    background: var(--surface-hover);
+    color: var(--text-main);
+}
+
+#zen-dialog-modal.is-blackhole-theme .zen-dialog-card,
+#bh-privacy-review-modal.is-blackhole-theme .zen-dialog-card {
+    background: #17181d !important;
+    border: 1px solid rgba(226, 182, 89, 0.22) !important;
+}
+
+:root:not([data-theme="dark"]) #zen-dialog-modal.is-blackhole-theme .zen-dialog-card,
+:root:not([data-theme="dark"]) #bh-privacy-review-modal.is-blackhole-theme .zen-dialog-card {
+    background: #fdfcf9 !important;
+    border: 1px solid #e6dfd1 !important;
+}
+
+#zen-dialog-modal.is-blackhole-theme .zen-dialog-header,
+#bh-privacy-review-modal.is-blackhole-theme .zen-dialog-header {
+    background: #131419 !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+:root:not([data-theme="dark"]) #zen-dialog-modal.is-blackhole-theme .zen-dialog-header,
+:root:not([data-theme="dark"]) #bh-privacy-review-modal.is-blackhole-theme .zen-dialog-header {
+    background: #f6f3ec !important;
+    border-bottom-color: #ebe4d7 !important;
+}
+
+#bh-privacy-review-modal.is-blackhole-theme .zen-dialog-footer {
+    background: #131419 !important;
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+:root:not([data-theme="dark"]) #bh-privacy-review-modal.is-blackhole-theme .zen-dialog-footer {
+    background: #f6f3ec !important;
+    border-top-color: #ebe4d7 !important;
+}
+
+#zen-dialog-modal.is-blackhole-theme .zen-dialog-title-wrap i,
+#bh-privacy-review-modal.is-blackhole-theme .zen-dialog-title-wrap i {
+    color: #e2b659 !important;
+}
+
+:root:not([data-theme="dark"]) #zen-dialog-modal.is-blackhole-theme .zen-dialog-title-wrap i,
+:root:not([data-theme="dark"]) #bh-privacy-review-modal.is-blackhole-theme .zen-dialog-title-wrap i {
+    color: #b88428 !important;
+}
+
+#zen-dialog-modal.is-blackhole-theme .zen-dialog-btn-confirm,
+#bh-privacy-review-modal.is-blackhole-theme .zen-dialog-btn-confirm {
+    background: #c59338 !important;
+    color: #ffffff !important;
+    border-color: #c59338 !important;
+}
+
+#zen-dialog-modal.is-blackhole-theme .zen-dialog-btn-confirm:hover,
+#bh-privacy-review-modal.is-blackhole-theme .zen-dialog-btn-confirm:hover {
+    background: #b5832a !important;
+}
+
+#bh-privacy-review-modal.is-blackhole-theme .zen-dialog-btn-cancel {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+:root:not([data-theme="dark"]) #bh-privacy-review-modal.is-blackhole-theme .zen-dialog-btn-cancel {
+    background: #ffffff !important;
+    color: #334155 !important;
+    border-color: #d6d0c4 !important;
+}
+
+.bh-priv-review-summary {
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-review-summary {
+    color: #4b5563;
+}
+
+.bh-priv-review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 2px 2px 2px 0;
+}
+
+.bh-priv-review-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    font-size: 12.5px;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-review-item {
+    background: #f7f4ec;
+    border-color: #eae2d3;
+}
+
+.bh-priv-review-item input[type="checkbox"] {
+    accent-color: #c59338;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.bh-priv-review-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.bh-priv-review-raw {
+    color: #f1f5f9;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-review-raw {
+    color: #1f2937;
+}
+
+.bh-priv-review-token {
+    color: #e2b659;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-review-token {
+    color: #946514;
+}
+
+.bh-priv-review-meta {
+    margin-left: auto;
+    font-size: 11px;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.bh-priv-review-warning {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: rgba(212, 162, 70, 0.12);
+    border: 1px solid rgba(226, 182, 89, 0.32);
+    color: #f3d796;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+:root:not([data-theme="dark"]) .bh-priv-review-warning {
+    background: #fbf4e4;
+    border-color: #e3c88b;
+    color: #7c520d;
+}
+
+/* ============================================================================
+   [V1.11.0] 블랙홀 전용 프롬프트 · 맞춤형 요청 사항 입력 모달 (에디토리얼 웜 골드 Zen 카드)
+   ============================================================================ */
+.bh-prompt-overlay {
+    backdrop-filter: blur(5px) !important;
+    -webkit-backdrop-filter: blur(5px) !important;
+}
+
+.bh-prompt-card {
+    width: 620px;
+    max-width: 94vw;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #171922 0%, #12141b 100%);
+    border: 1px solid rgba(226, 182, 89, 0.24);
+    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-card {
+    background: linear-gradient(180deg, #fdfcf8 0%, #f9f6ee 100%);
+    border-color: #e4dccb;
+    box-shadow: 0 26px 60px rgba(30, 41, 59, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.bh-prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 20px 14px;
+    background: rgba(12, 13, 18, 0.72);
+    border-bottom: 1px solid rgba(226, 182, 89, 0.14);
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-header {
+    background: #f5f1e6;
+    border-bottom-color: #ebe3d3;
+}
+
+.bh-prompt-title-group {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.bh-prompt-head-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(212, 162, 70, 0.14);
+    border: 1px solid rgba(226, 182, 89, 0.34);
+    color: #e2b659;
+    font-size: 13.5px;
+    flex-shrink: 0;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-head-badge {
+    background: #f6ebd4;
+    border-color: #d9b060;
+    color: #9e6f1e;
+}
+
+.bh-prompt-title-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.bh-prompt-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #f8fafc;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-title {
+    color: #1e293b;
+}
+
+.bh-prompt-subtitle {
+    font-size: 11.5px;
+    color: #94a3b8;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-subtitle {
+    color: #6b7280;
+}
+
+.bh-prompt-body {
+    padding: 20px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.bh-prompt-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bh-prompt-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.bh-prompt-field-title-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.bh-prompt-field-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-field-label {
+    color: #1f2937;
+}
+
+.bh-prompt-field-sub {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #94a3b8;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-field-sub {
+    color: #6b7280;
+}
+
+.bh-prompt-field-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bh-prompt-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(212, 162, 70, 0.14);
+    border: 1px solid rgba(226, 182, 89, 0.28);
+    color: #e2b659;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-badge {
+    background: #f7ecd6;
+    border-color: #dec084;
+    color: #8f6215;
+}
+
+.bh-prompt-saved-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.bh-prompt-saved-badge.is-saved-flash {
+    background: rgba(212, 162, 70, 0.18);
+    border-color: rgba(226, 182, 89, 0.44);
+    color: #f4d388;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-saved-badge {
+    background: #f3efe4;
+    border-color: #e2d9c8;
+    color: #6b7280;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-saved-badge.is-saved-flash {
+    background: #f7ecd6;
+    border-color: #cfa045;
+    color: #7c520d;
+}
+
+.bh-prompt-count {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #94a3b8;
+}
+
+.bh-prompt-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(7, 9, 14, 0.56);
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.55;
+    resize: none;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.bh-prompt-textarea.is-oneshot {
+    min-height: 158px;
+}
+
+.bh-prompt-textarea.is-custom {
+    min-height: 118px;
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(255, 255, 255, 0.10);
+}
+
+.bh-prompt-textarea::placeholder {
+    color: #64748b;
+}
+
+.bh-prompt-textarea:focus {
+    border-color: rgba(226, 182, 89, 0.65);
+    background: rgba(7, 9, 14, 0.78);
+    box-shadow: 0 0 0 3px rgba(212, 162, 70, 0.14);
+}
+
+.bh-prompt-textarea.is-custom:focus {
+    background: rgba(255, 255, 255, 0.065);
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-textarea {
+    background: #ffffff;
+    border-color: #e2dacb;
+    color: #1f2937;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-textarea.is-custom {
+    background: #f3f0e8;
+    border-color: #dfd7c6;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-textarea::placeholder {
+    color: #9ca3af;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-textarea:focus {
+    border-color: #c9973b;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(197, 147, 56, 0.14);
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-textarea.is-custom:focus {
+    background: #f7f4ec;
+}
+
+.bh-prompt-hairline {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(226, 182, 89, 0.04) 0%, rgba(226, 182, 89, 0.24) 50%, rgba(226, 182, 89, 0.04) 100%);
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-hairline {
+    background: linear-gradient(90deg, rgba(184, 132, 40, 0.06) 0%, rgba(184, 132, 40, 0.24) 50%, rgba(184, 132, 40, 0.06) 100%);
+}
+
+.bh-prompt-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 22px 16px;
+    background: rgba(12, 13, 18, 0.72);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-footer {
+    background: #f5f1e6;
+    border-top-color: #ebe3d3;
+}
+
+.bh-prompt-attach-toggle {
+    flex: 1;
+    min-width: 0;
+}
+
+.bh-prompt-footer .zen-bh-summary-copy {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.bh-prompt-send-btn {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 9px;
+    border: 1px solid #c59338;
+    background: #c59338;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+}
+
+.bh-prompt-send-btn:hover:not(:disabled) {
+    background: #b5832a;
+    border-color: #b5832a;
+}
+
+.bh-prompt-send-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.bh-prompt-send-btn:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #94a3b8;
+}
+
+:root:not([data-theme="dark"]) .bh-prompt-send-btn:disabled {
+    opacity: 0.52;
+    background: #ece7da;
+    border-color: #d9d0be;
+    color: #9ca3af;
+}
+
+/* [V1.9.3] 데스크톱에서는 모바일 전용 로그인 버튼 숨김 */
+.zen-mobile-auth-btn {
+    display: none;
+}
