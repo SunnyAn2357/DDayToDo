@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오목 AI</title>
+<style>
+:root{--bg:#f4f6fa;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#4f46e5;}
+body.dark{--bg:#191d26;--card:#212632;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#818cf8;}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}
+body{
+  margin:0;padding:12px;font-family:"Pretendard","Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;
+}
+.bar{
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;
+  margin-bottom:8px;background:var(--card);padding:7px 11px;border-radius:11px;border:1px solid var(--border);
+}
+button,select{
+  font-family:inherit;font-size:12px;font-weight:500;padding:5px 9px;border-radius:8px;
+  border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;
+}
+button:hover:not(:disabled),select:hover{border-color:var(--accent);color:var(--accent);}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+button:disabled{opacity:.4;cursor:not-allowed;}
+button.icon-btn{padding:5px 8px;display:inline-flex;align-items:center;}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:500;}
+.eval-wrap{width:468px;max-width:100%;display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;color:var(--muted);}
+.eval-bar{flex:1;height:7px;border-radius:99px;background:#e2e8f0;overflow:hidden;display:flex;border:1px solid var(--border);}
+.eval-black{background:#1e293b;transition:width .35s ease;}
+.eval-white{background:#f8fafc;flex:1;}
+canvas{border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.24);cursor:pointer;max-width:100%;height:auto;}
+.replay-bar{display:none;gap:6px;align-items:center;margin-top:8px;}
+.replay-bar.show{display:flex;}
+.msg{margin-top:8px;font-size:13px;font-weight:500;min-height:20px;color:var(--accent);}
+.sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="diff">
+    <option value="1">AI 초급</option>
+    <option value="2" selected>AI 중급</option>
+    <option value="3">AI 고급</option>
+  </select>
+  <select id="sideSel">
+    <option value="1" selected>흑돌 선공</option>
+    <option value="2">백돌 후공</option>
+  </select>
+  <button id="renjuBtn" class="active" title="흑돌 쌍삼(3-3) 금수 규칙">3-3 금수</button>
+  <button id="numBtn" title="돌 위에 수순 번호 표시">수순</button>
+  <button id="undoBtn">무르기</button>
+  <button id="hintBtn">추천 수</button>
+  <button id="newBtn">새 대국</button>
+  <span class="stat" id="recordEl">0승 0패</span>
+  <button id="soundBtn" class="icon-btn" title="효과음"></button>
+</div>
+<div class="eval-wrap">
+  <span>흑</span>
+  <div class="eval-bar"><div class="eval-black" id="evalBlack" style="width:50%"></div><div class="eval-white"></div></div>
+  <span>백</span>
+</div>
+<canvas id="board" width="468" height="468"></canvas>
+<div class="replay-bar" id="replayBar">
+  <button id="rpFirst">&lt;&lt;</button>
+  <button id="rpPrev">&lt; 이전 수</button>
+  <span class="stat" id="rpStat">0 / 0</span>
+  <button id="rpNext">다음 수 &gt;</button>
+  <button id="rpLast">&gt;&gt;</button>
+</div>
+<div class="msg" id="msg">흑돌 차례입니다. 원하는 교차점을 클릭하세요.</div>
+<div class="sub">15×15 오목 · 형세 게이지 · 수순 표시 · 대국 종료 후 복기 지원</div>
+<script>
+if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
+
+let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||localStorage.getItem('g_muted')==='1';
+function playStoneSound(isAi){
+  if(muted)return;
+  try{
+    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const now=audioCtx.currentTime;
+    // Crisp wood-click body + short resonance
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(isAi?260:320,now);
+    o.frequency.exponentialRampToValueAtTime(95,now+0.048);
+    g.gain.setValueAtTime(0.11,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.055);
+    o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+0.06);
+  }catch(_){}
+}
+const ICON_ON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+const ICON_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+const soundBtn=document.getElementById('soundBtn');
+function renderSound(){soundBtn.innerHTML=muted?ICON_OFF:ICON_ON;}
+soundBtn.onclick=()=>{muted=!muted;localStorage.setItem('g_muted',muted?'1':'0');renderSound();};
+renderSound();
+
+const N=15,PAD=28,CELL=29.4285,SIZE=468;
+const DIRS=[[1,0],[0,1],[1,1],[1,-1]];
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+const msgEl=document.getElementById('msg'),recordEl=document.getElementById('recordEl'),undoBtn=document.getElementById('undoBtn');
+const diffSel=document.getElementById('diff'),sideSel=document.getElementById('sideSel'),renjuBtn=document.getElementById('renjuBtn'),numBtn=document.getElementById('numBtn');
+const evalBlack=document.getElementById('evalBlack'),replayBar=document.getElementById('replayBar'),rpStat=document.getElementById('rpStat');
+
+let board=[],history=[],human=1,ai=2,turn=1,over=false,aiThinking=false;
+let hover=null,hintCell=null,winLine=null,renju=true,showNums=false,replayIdx=-1,ripples=[];
+let rec=JSON.parse(localStorage.getItem('gomok_rec')||'{"w":0,"l":0}');
+function updateRec(){recordEl.textContent=`${rec.w}승 ${rec.l}패`;}
+updateRec();
+
+function inB(r,c){return r>=0&&r<N&&c>=0&&c<N;}
+function init(){
+  board=Array.from({length:N},()=>Array(N).fill(0));
+  history=[];human=Number(sideSel.value);ai=human===1?2:1;turn=1;over=false;aiThinking=false;
+  hintCell=null;winLine=null;replayIdx=-1;ripples=[];
+  replayBar.classList.remove('show');evalBlack.style.width='50%';undoBtn.disabled=true;
+  if(human===2){place(7,7,1,true);msgEl.textContent='AI가 중앙(천원)에 착수했습니다. 백돌 차례입니다.';}
+  else msgEl.textContent='흑돌 차례입니다. 원하는 교차점을 클릭하세요.';
+  draw();
+}
+function checkWin(r,c,p){
+  for(const [dr,dc] of DIRS){
+    const pts=[[r,c]];
+    for(let s=1;s<5;s++){const nr=r+dr*s,nc=c+dc*s;if(inB(nr,nc)&&board[nr][nc]===p)pts.push([nr,nc]);else break;}
+    for(let s=1;s<5;s++){const nr=r-dr*s,nc=c-dc*s;if(inB(nr,nc)&&board[nr][nc]===p)pts.unshift([nr,nc]);else break;}
+    if(pts.length>=5)return pts;
+  }
+  return null;
+}
+function isDoubleThree(r,c){
+  if(!renju||board[r][c]!==0)return false;
+  board[r][c]=1;
+  let openThrees=0;
+  for(const [dr,dc] of DIRS){
+    let line='';
+    for(let s=-4;s<=4;s++){
+      const nr=r+dr*s,nc=c+dc*s;
+      line+=inB(nr,nc)?String(board[nr][nc]):'9';
+    }
+    if(line.includes('01110')||line.includes('010110')||line.includes('011010'))openThrees++;
+  }
+  board[r][c]=0;
+  return openThrees>=2;
+}
+function updateEvalBar(){
+  let bScore=1,wScore=1;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(board[r][c]===1)bScore+=scorePoint(r,c,1)*0.15;
+    else if(board[r][c]===2)wScore+=scorePoint(r,c,2)*0.15;
+  }
+  const pct=Math.max(10,Math.min(90,Math.round(bScore/(bScore+wScore)*100)));
+  evalBlack.style.width=pct+'%';
+}
+function place(r,c,p,isAi){
+  board[r][c]=p;history.push({r,c,p});hintCell=null;
+  ripples.push({x:PAD+c*CELL,y:PAD+r*CELL,r:10,alpha:0.65});
+  playStoneSound(isAi);updateEvalBar();
+  const w=checkWin(r,c,p);
+  if(w){
+    over=true;winLine=w;replayIdx=history.length;
+    replayBar.classList.add('show');rpStat.textContent=`${replayIdx} / ${history.length}`;
+    if(p===human){rec.w++;msgEl.textContent=`승리했습니다! (${history.length}수) · 아래 버튼으로 복기할 수 있습니다.`;}
+    else{rec.l++;msgEl.textContent=`AI가 승리했습니다. (${history.length}수) · 아래 버튼으로 복기해 보세요.`;}
+    localStorage.setItem('gomok_rec',JSON.stringify(rec));updateRec();
+  }else if(history.length>=N*N){
+    over=true;msgEl.textContent='무승부입니다.';
+  }else turn=p===1?2:1;
+  undoBtn.disabled=history.length<(human===2?3:2)||aiThinking;
+  draw();
+}
+function evalLine(r,c,dr,dc,p){
+  let cnt=1,open=0,s=1;
+  while(inB(r+dr*s,c+dc*s)&&board[r+dr*s][c+dc*s]===p){cnt++;s++;}
+  if(inB(r+dr*s,c+dc*s)&&board[r+dr*s][c+dc*s]===0)open++;
+  s=1;while(inB(r-dr*s,c-dc*s)&&board[r-dr*s][c-dc*s]===p){cnt++;s++;}
+  if(inB(r-dr*s,c-dc*s)&&board[r-dr*s][c-dc*s]===0)open++;
+  if(cnt>=5)return 1000000;
+  if(cnt===4)return open===2?140000:(open===1?15000:0);
+  if(cnt===3)return open===2?12000:(open===1?900:0);
+  if(cnt===2)return open===2?550:(open===1?90:0);
+  return open===2?25:4;
+}
+function scorePoint(r,c,p){
+  let total=0;for(const [dr,dc] of DIRS)total+=evalLine(r,c,dr,dc,p);
+  return total+(14-(Math.abs(r-7)+Math.abs(c-7)));
+}
+function getCandidates(){
+  const cand=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(board[r][c]!==0)continue;
+    let near=false;
+    for(let dr=-2;dr<=2&&!near;dr++)for(let dc=-2;dc<=2&&!near;dc++){
+      if(inB(r+dr,c+dc)&&board[r+dr][c+dc]!==0)near=true;
+    }
+    if(near)cand.push([r,c]);
+  }
+  return cand.length?cand:[[7,7]];
+}
+function chooseBestMove(forPlayer,level){
+  const opp=forPlayer===1?2:1;
+  const cands=getCandidates().filter(([r,c])=>!(forPlayer===1&&isDoubleThree(r,c)));
+  if(!cands.length)return [7,7];
+  let scored=cands.map(([r,c])=>{
+    const atk=scorePoint(r,c,forPlayer),def=scorePoint(r,c,opp);
+    const wDef=level===1?0.78:(level===2?1.08:1.14);
+    const noise=level===1?Math.random()*260:Math.random()*10;
+    return {r,c,s:atk+def*wDef+noise,atk,def};
+  }).sort((a,b)=>b.s-a.s);
+  if(scored[0].atk>=1000000||scored[0].def>=1000000)return [scored[0].r,scored[0].c];
+  if(level<3)return [scored[0].r,scored[0].c];
+  const top=scored.slice(0,10);
+  let best=top[0],bestVal=-Infinity;
+  for(const m of top){
+    board[m.r][m.c]=forPlayer;
+    let worstOpp=0;
+    for(const [or,oc] of getCandidates()){
+      const os=scorePoint(or,oc,opp);if(os>worstOpp)worstOpp=os;
+    }
+    board[m.r][m.c]=0;
+    const val=m.s-worstOpp*0.95;
+    if(val>bestVal){bestVal=val;best=m;}
+  }
+  return [best.r,best.c];
+}
+function aiTurn(){
+  if(over)return;
+  aiThinking=true;msgEl.textContent='AI가 수를 계산하는 중...';
+  setTimeout(()=>{
+    const [r,c]=chooseBestMove(ai,Number(diffSel.value));
+    aiThinking=false;place(r,c,ai,true);
+    if(!over)msgEl.textContent=(human===1?'흑돌':'백돌')+' 차례입니다.';
+  },160);
+}
+function renderBoardAt(limit){
+  const grad=ctx.createLinearGradient(0,0,SIZE,SIZE);
+  grad.addColorStop(0,'#eac993');grad.addColorStop(1,'#d2a25a');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,SIZE,SIZE);
+  // Coordinate labels
+  ctx.fillStyle='rgba(74,50,20,.55)';ctx.font='400 9px Pretendard,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<N;i++){
+    const p=PAD+i*CELL;
+    ctx.fillText(String.fromCharCode(65+i),p,12);
+    ctx.fillText(String(N-i),12,p);
+  }
+  ctx.strokeStyle='#5c401d';ctx.lineWidth=1;
+  for(let i=0;i<N;i++){
+    const p=PAD+i*CELL;
+    ctx.beginPath();ctx.moveTo(PAD,p);ctx.lineTo(SIZE-PAD,p);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(p,PAD);ctx.lineTo(p,SIZE-PAD);ctx.stroke();
+  }
+  ctx.fillStyle='#4a3214';
+  for(const [r,c] of [[3,3],[3,11],[7,7],[11,3],[11,11]]){
+    ctx.beginPath();ctx.arc(PAD+c*CELL,PAD+r*CELL,3.2,0,Math.PI*2);ctx.fill();
+  }
+  if(hintCell&&!over){
+    const hx=PAD+hintCell[1]*CELL,hy=PAD+hintCell[0]*CELL;
+    ctx.strokeStyle='#10b981';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(hx,hy,11,0,Math.PI*2);ctx.stroke();
+  }
+  if(hover&&!over&&!aiThinking&&turn===human&&board[hover[0]][hover[1]]===0){
+    const hx=PAD+hover[1]*CELL,hy=PAD+hover[0]*CELL;
+    if(human===1&&isDoubleThree(hover[0],hover[1])){
+      ctx.strokeStyle='#dc2626';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(hx-6,hy-6);ctx.lineTo(hx+6,hy+6);ctx.moveTo(hx+6,hy-6);ctx.lineTo(hx-6,hy+6);ctx.stroke();
+    }else{
+      ctx.globalAlpha=0.38;ctx.fillStyle=human===1?'#0f172a':'#ffffff';
+      ctx.beginPath();ctx.arc(hx,hy,12.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    }
+  }
+  const list=limit>=0?history.slice(0,limit):history;
+  list.forEach((m,idx)=>{
+    const x=PAD+m.c*CELL,y=PAD+m.r*CELL;
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.32)';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
+    const sg=ctx.createRadialGradient(x-4,y-4,2,x,y,13);
+    if(m.p===1){sg.addColorStop(0,'#475569');sg.addColorStop(1,'#0b0f19');}
+    else{sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#cbd5e1');}
+    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(x,y,12.8,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    if(showNums){
+      ctx.fillStyle=m.p===1?'#e2e8f0':'#1e293b';ctx.font='500 9.5px Pretendard,sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(idx+1),x,y+0.5);
+    }
+  });
+  if(list.length&&!showNums){
+    const last=list[list.length-1];
+    ctx.fillStyle=last.p===1?'#fbbf24':'#ef4444';
+    ctx.beginPath();ctx.arc(PAD+last.c*CELL,PAD+last.r*CELL,3.3,0,Math.PI*2);ctx.fill();
+  }
+  if(winLine&&(!over||limit<0||limit===history.length)){
+    const a=winLine[0],b=winLine[winLine.length-1];
+    ctx.strokeStyle='#ef4444';ctx.lineWidth=3.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(PAD+a[1]*CELL,PAD+a[0]*CELL);ctx.lineTo(PAD+b[1]*CELL,PAD+b[0]*CELL);ctx.stroke();
+  }
+  for(let i=ripples.length-1;i>=0;i--){
+    const rp=ripples[i];
+    ctx.strokeStyle=`rgba(255,255,255,${rp.alpha})`;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.arc(rp.x,rp.y,rp.r,0,Math.PI*2);ctx.stroke();
+    rp.r+=1.4;rp.alpha-=0.05;
+    if(rp.alpha<=0)ripples.splice(i,1);
+  }
+  if(ripples.length)requestAnimationFrame(draw);
+}
+function draw(){renderBoardAt(over&&replayIdx>=0?replayIdx:-1);}
+function setReplay(n){
+  replayIdx=Math.max(0,Math.min(history.length,n));
+  rpStat.textContent=`${replayIdx} / ${history.length}`;draw();
+}
+function getGridPos(e){
+  const rect=canvas.getBoundingClientRect();
+  const c=Math.round(((e.clientX-rect.left)*(SIZE/rect.width)-PAD)/CELL);
+  const r=Math.round(((e.clientY-rect.top)*(SIZE/rect.height)-PAD)/CELL);
+  return inB(r,c)?[r,c]:null;
+}
+canvas.addEventListener('mousemove',e=>{hover=getGridPos(e);draw();});
+canvas.addEventListener('mouseleave',()=>{hover=null;draw();});
+canvas.addEventListener('click',e=>{
+  if(over||aiThinking||turn!==human)return;
+  const pos=getGridPos(e);if(!pos)return;
+  const [r,c]=pos;if(board[r][c]!==0)return;
+  if(human===1&&isDoubleThree(r,c)){msgEl.textContent='흑돌 3-3 쌍삼 금수 자리입니다. 다른 곳에 두세요.';return;}
+  place(r,c,human,false);
+  if(!over)aiTurn();
+});
+undoBtn.onclick=()=>{
+  if(aiThinking)return;
+  const minKeep=human===2?1:0;
+  if(history.length<minKeep+2)return;
+  over=false;winLine=null;hintCell=null;replayIdx=-1;replayBar.classList.remove('show');
+  for(let k=0;k<2;k++){const last=history.pop();if(last)board[last.r][last.c]=0;}
+  turn=human;updateEvalBar();undoBtn.disabled=history.length<minKeep+2;
+  msgEl.textContent='한 수 물렀습니다. 다시 착수하세요.';draw();
+};
+document.getElementById('hintBtn').onclick=()=>{
+  if(over||aiThinking||turn!==human)return;
+  hintCell=chooseBestMove(human,3);msgEl.textContent='초록색 원 위치가 추천 수입니다.';draw();
+};
+renjuBtn.onclick=()=>{renju=!renju;renjuBtn.classList.toggle('active',renju);draw();};
+numBtn.onclick=()=>{showNums=!showNums;numBtn.classList.toggle('active',showNums);draw();};
+document.getElementById('rpFirst').onclick=()=>setReplay(0);
+document.getElementById('rpPrev').onclick=()=>setReplay(replayIdx-1);
+document.getElementById('rpNext').onclick=()=>setReplay(replayIdx+1);
+document.getElementById('rpLast').onclick=()=>setReplay(history.length);
+document.getElementById('newBtn').onclick=init;
+sideSel.onchange=init;
+init();
+
+/*STEALTH_BRIDGE_START*/
+(function(){
+  const notifyEsc=()=>{
+    try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'stealth-escape'},'*');}catch(_){}
+    try{if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage(JSON.stringify({type:'stealth-escape'}));}catch(_){}
+  };
+  window.__stealthMute=()=>{
+    try{
+      if(typeof muted!=='undefined'){muted=true;if(typeof renderSound==='function')renderSound();}
+      if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}
+    }catch(_){}
+  };
+  window.__stealthPause=()=>{
+    try{}catch(_){}
+    try{if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}}catch(_){}
+  };
+  window.__stealthSetTheme=(dark)=>{document.body.classList.toggle('dark',!!dark);};
+  window.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape'){
+      e.preventDefault();e.stopPropagation();
+      window.__stealthPause();
+      notifyEsc();
+    }
+  },true);
+  window.addEventListener('blur',()=>{window.__stealthPause();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)window.__stealthPause();});
+  window.addEventListener('message',(e)=>{
+    const d=e.data;
+    if(!d||typeof d!=='object')return;
+    if(d.type==='stealth-pause')window.__stealthPause();
+    else if(d.type==='stealth-mute')window.__stealthMute();
+    else if(d.type==='theme')window.__stealthSetTheme(!!d.dark);
+  });
+  
+})();
+/*STEALTH_BRIDGE_END*/
+</script>
+</body>
+</html>

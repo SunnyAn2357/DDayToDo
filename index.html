@@ -26985,6 +26985,7 @@ function getRandomAppQuote() {
             bulletin: { file: 'minesweeper.html', title: '지뢰찾기' },
             notes: { file: 'freecell.html', title: '프리셀' },
             pdf: { file: '2048.html', title: '2048' },
+            filefinder: { file: 'omok.html', title: '오목' },
             circle: { file: 'sudoku.html', title: '스도쿠' },
             capture: { file: 'tetris.html', title: '테트리스' },
             screenlock: { file: 'breakout.html', title: '벽돌깨기' }
@@ -27380,6 +27381,12 @@ function getRandomAppQuote() {
           safePushModalState('miniGameModal');
         }
       }
+      window.addEventListener('message', (ev) => {
+        if (ev && ev.data && ev.data.type === 'stealth-escape') {
+          const m = $('miniGameModal');
+          if (m && m.open) { m.innerHTML = ''; m.close(); safeHistoryBack('miniGameModal'); }
+        }
+      });
 
       /* =====================================================================
        * [V2.1.5] 밀양시 BI 5연타 위장 로그인 & 다중 일정표 Firebase 클라우드 동기화 엔진
