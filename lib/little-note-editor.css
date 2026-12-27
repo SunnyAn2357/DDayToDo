@@ -1,4 +1,4 @@
-/* ============================================================================
+[lib\little-note-editor.css] font-weight adjusted lines: 17 /* ============================================================================
    Little MY Note Editor Stylesheet (Ported verbatim from MY 노트 V1.5.1)
    - Scoped to .little-note-scope, .little-note-view, and overlay portals
    - Default: Light Zen Palette | [data-theme="dark"]: Dark Zen Palette
@@ -346,17 +346,17 @@
 
 .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"] {
     font-size: 18px !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
 }
 
 .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"] {
     font-size: 15.5px !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
 }
 
 .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"] {
     font-size: 14px !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
 }
 
 .little-note-scope .ql-snow .ql-color-picker .ql-picker-options,
@@ -700,8 +700,8 @@
     margin-bottom: 6px !important;
 }
 
-.ql-editor h1 { font-size: 1.45em !important; font-weight: 800 !important; color: var(--text-main) !important; }
-.ql-editor h2 { font-size: 1.25em !important; font-weight: 800 !important; color: var(--text-main) !important; }
+.ql-editor h1 { font-size: 1.45em !important; font-weight: 700 !important; color: var(--text-main) !important; }
+.ql-editor h2 { font-size: 1.25em !important; font-weight: 700 !important; color: var(--text-main) !important; }
 .ql-editor h3 { font-size: 1.12em !important; font-weight: 700 !important; color: var(--text-main) !important; }
 .ql-editor h4 { font-size: 1.05em !important; font-weight: 600 !important; color: var(--text-main) !important; }
 .ql-editor h5 { font-size: 0.95em !important; font-weight: 600 !important; color: var(--text-main) !important; }
@@ -1015,7 +1015,7 @@
 
 .ql-editor .ql-code-block-container.is-copied::after {
     content: '\f00c' !important;
-    font-weight: 900 !important;
+    font-weight: 700 !important;
     color: #15803d !important;
     background-color: #dcfce7 !important;
     border-color: #86efac !important;
@@ -1105,7 +1105,7 @@
     color: #9a3412 !important;
 }
 
-.ql-editor .hljs-strong { font-weight: bold !important; }
+.ql-editor .hljs-strong { font-weight: 700 !important; }
 .ql-editor .hljs-emphasis { font-style: italic !important; }
 .ql-editor .hljs-deletion { background-color: rgba(200, 30, 58, 0.12) !important; color: #c81e3a !important; }
 .ql-editor .hljs-addition { background-color: rgba(22, 101, 52, 0.12) !important; color: #166534 !important; }
@@ -1293,7 +1293,7 @@
 .zen-clp-category {
     padding: 6px 8px 3px;
     font-size: 10.5px;
-    font-weight: 700;
+    font-weight: 600;
     color: #94a3b8;
     letter-spacing: 0.2px;
 }
@@ -1393,7 +1393,7 @@
 .zen-table-toolbar-menu .table-menu-item.is-active {
     background: var(--surface-hover);
     color: var(--accent);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .zen-table-toolbar-menu .table-menu-item.is-active i {
@@ -1687,7 +1687,7 @@
 .zen-img-tb-btn.active {
     background: #eef2ff;
     color: var(--accent);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 [data-theme="dark"] .zen-img-tb-btn.active {
@@ -1791,7 +1791,7 @@
 }
 
 .zen-lb-btn:hover { background: var(--surface-hover); color: var(--accent); }
-.zen-lb-zoom-label { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+.zen-lb-zoom-label { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
 
 .zen-lightbox-top-close {
     position: fixed;
@@ -1878,7 +1878,7 @@
     border: none;
     background: var(--accent);
     color: #ffffff;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 13px;
     border-radius: 9px;
     cursor: pointer;
@@ -1930,7 +1930,7 @@ dialog#markdownHelpModal::backdrop {
 
 .md-help-title {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-main);
     display: flex;
     align-items: center;
@@ -2062,7 +2062,7 @@ dialog#videoInsertModal::backdrop {
 
 .video-modal-title {
     font-size: 15.5px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-main);
     display: inline-flex;
     align-items: center;
@@ -2084,7 +2084,7 @@ dialog#videoInsertModal::backdrop {
 
 .video-modal-label {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-muted);
 }
 
@@ -2149,7 +2149,7 @@ dialog#videoInsertModal::backdrop {
     background: var(--accent);
     color: #ffffff;
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     transition: filter 0.15s ease;
 }
@@ -2245,7 +2245,7 @@ dialog#videoInsertModal::backdrop {
 .md-key-lines { display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }
 .md-key-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
 .md-key-pair { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
-.md-tb-badge { font-size: 12px; font-weight: 700; color: var(--text-muted); display: inline-block; line-height: 1; }
+.md-tb-badge { font-size: 12px; font-weight: 600; color: var(--text-muted); display: inline-block; line-height: 1; }
 
 @media (hover: none), print {
     .zen-codeblock-tooltip { display: none !important; }
