@@ -188,7 +188,7 @@
 .little-note-scope .ql-toolbar.ql-snow button.ql-strike-line::before {
     content: "N";
     text-decoration: line-through !important;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 16px;
     font-family: var(--font-family);
     color: #CCAA66 !important;
@@ -341,22 +341,22 @@
 
 .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-item {
     font-size: 13.5px !important;
-    font-weight: 500 !important;
+    font-weight: 400 !important;
 }
 
 .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"] {
     font-size: 18px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 
 .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"] {
     font-size: 15.5px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 
 .little-note-scope .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"] {
     font-size: 14px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 
 .little-note-scope .ql-snow .ql-color-picker .ql-picker-options,
@@ -489,12 +489,12 @@
     color: var(--accent-contrast, #fff) !important;
     padding: 5px 10px !important;
     border-radius: 6px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 
 .little-note-scope .ql-snow .ql-tooltip a.ql-remove::before {
     color: var(--danger) !important;
-    font-weight: 500 !important;
+    font-weight: 400 !important;
     margin-left: 8px !important;
 }
 
@@ -682,7 +682,7 @@
 
 .ql-editor th {
     background-color: var(--surface-hover) !important;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .ql-softbreak {
@@ -700,12 +700,12 @@
     margin-bottom: 6px !important;
 }
 
-.ql-editor h1 { font-size: 1.45em !important; font-weight: 700 !important; color: var(--text-main) !important; }
-.ql-editor h2 { font-size: 1.25em !important; font-weight: 700 !important; color: var(--text-main) !important; }
-.ql-editor h3 { font-size: 1.12em !important; font-weight: 700 !important; color: var(--text-main) !important; }
-.ql-editor h4 { font-size: 1.05em !important; font-weight: 600 !important; color: var(--text-main) !important; }
-.ql-editor h5 { font-size: 0.95em !important; font-weight: 600 !important; color: var(--text-main) !important; }
-.ql-editor h6 { font-size: 0.88em !important; font-weight: 600 !important; color: var(--text-muted) !important; }
+.ql-editor h1 { font-size: 1.45em !important; font-weight: 600 !important; color: var(--text-main) !important; }
+.ql-editor h2 { font-size: 1.25em !important; font-weight: 600 !important; color: var(--text-main) !important; }
+.ql-editor h3 { font-size: 1.12em !important; font-weight: 600 !important; color: var(--text-main) !important; }
+.ql-editor h4 { font-size: 1.05em !important; font-weight: 500 !important; color: var(--text-main) !important; }
+.ql-editor h5 { font-size: 0.95em !important; font-weight: 500 !important; color: var(--text-main) !important; }
+.ql-editor h6 { font-size: 0.88em !important; font-weight: 500 !important; color: var(--text-muted) !important; }
 
 .ql-editor p:last-child,
 .ql-editor h1:last-child,
@@ -947,7 +947,7 @@
     padding: 0 24px 0 10px !important;
     font-family: 'Pretendard', 'JetBrains Mono', 'Nanum Gothic', sans-serif !important;
     font-size: 12px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     text-transform: none !important;
     letter-spacing: -0.1px !important;
     cursor: pointer !important;
@@ -1015,7 +1015,7 @@
 
 .ql-editor .ql-code-block-container.is-copied::after {
     content: '\f00c' !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
     color: #15803d !important;
     background-color: #dcfce7 !important;
     border-color: #86efac !important;
@@ -1050,14 +1050,14 @@
 .ql-editor .hljs-selector-tag,
 .ql-editor .hljs-doctag {
     color: #c81e3a !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 
 .ql-editor .hljs-meta,
 .ql-editor .hljs-meta .hljs-keyword,
 .ql-editor .hljs-preprocess {
     color: #7c3aed !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 
 .ql-editor .hljs-function,
@@ -1074,7 +1074,7 @@
 .ql-editor .hljs-built_in,
 .ql-editor .hljs-class .hljs-title {
     color: #9a3412 !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 
 .ql-editor .hljs-string,
@@ -1105,7 +1105,7 @@
     color: #9a3412 !important;
 }
 
-.ql-editor .hljs-strong { font-weight: 700 !important; }
+.ql-editor .hljs-strong { font-weight: 600 !important; }
 .ql-editor .hljs-emphasis { font-style: italic !important; }
 .ql-editor .hljs-deletion { background-color: rgba(200, 30, 58, 0.12) !important; color: #c81e3a !important; }
 .ql-editor .hljs-addition { background-color: rgba(22, 101, 52, 0.12) !important; color: #166534 !important; }
@@ -1293,7 +1293,7 @@
 .zen-clp-category {
     padding: 6px 8px 3px;
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: 500;
     color: #94a3b8;
     letter-spacing: 0.2px;
 }
@@ -1305,7 +1305,7 @@
     color: #334155;
     font-family: var(--font-family);
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 400;
     padding: 6px 9px;
     border-radius: 7px;
     display: flex;
@@ -1336,7 +1336,7 @@
 .zen-clp-item.is-selected {
     background: rgba(79, 70, 229, 0.09);
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 [data-theme="dark"] .zen-clp-item.is-selected {
@@ -1393,7 +1393,7 @@
 .zen-table-toolbar-menu .table-menu-item.is-active {
     background: var(--surface-hover);
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .zen-table-toolbar-menu .table-menu-item.is-active i {
@@ -1466,7 +1466,7 @@
 
 .table-menu-item.accent-item {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .table-menu-item.accent-item i {
@@ -1496,7 +1496,7 @@
     background: transparent;
     color: var(--text-main);
     font-size: 11.5px;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -1516,7 +1516,7 @@
     background: var(--accent);
     border-color: var(--accent);
     color: #ffffff;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* ============================================================================
@@ -1619,7 +1619,7 @@
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.2px;
     box-shadow: var(--toast-shadow);
     pointer-events: none;
@@ -1665,7 +1665,7 @@
 .zen-img-tb-btn {
     padding: 5px 9px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-muted);
     background: transparent;
     border: none;
@@ -1687,7 +1687,7 @@
 .zen-img-tb-btn.active {
     background: #eef2ff;
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 [data-theme="dark"] .zen-img-tb-btn.active {
@@ -1777,7 +1777,7 @@
 .zen-lb-btn {
     padding: 7px 11px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-main);
     background: transparent;
     border: none;
@@ -1791,7 +1791,7 @@
 }
 
 .zen-lb-btn:hover { background: var(--surface-hover); color: var(--accent); }
-.zen-lb-zoom-label { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.zen-lb-zoom-label { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500; }
 
 .zen-lightbox-top-close {
     position: fixed;
@@ -1829,7 +1829,7 @@
     padding: 5px 9px;
     border-radius: 6px;
     font-size: 11.5px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.25;
     white-space: nowrap;
     pointer-events: none;
@@ -1878,7 +1878,7 @@
     border: none;
     background: var(--accent);
     color: #ffffff;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 13px;
     border-radius: 9px;
     cursor: pointer;
@@ -1930,7 +1930,7 @@ dialog#markdownHelpModal::backdrop {
 
 .md-help-title {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-main);
     display: flex;
     align-items: center;
@@ -1939,7 +1939,7 @@ dialog#markdownHelpModal::backdrop {
 
 .md-help-subtitle {
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--text-muted);
     line-height: 1.35;
 }
@@ -1976,7 +1976,7 @@ dialog#markdownHelpModal::backdrop {
     border-bottom: 1px solid var(--border);
     color: var(--text-muted);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     text-align: left;
     white-space: nowrap;
     position: sticky;
@@ -2011,7 +2011,7 @@ dialog#markdownHelpModal::backdrop {
     padding: 2px 7px;
     border-radius: 6px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     font-family: "Pretendard Variable", "Pretendard", "Nanum Gothic", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, sans-serif;
     display: inline-block;
     white-space: nowrap;
@@ -2062,7 +2062,7 @@ dialog#videoInsertModal::backdrop {
 
 .video-modal-title {
     font-size: 15.5px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-main);
     display: inline-flex;
     align-items: center;
@@ -2084,7 +2084,7 @@ dialog#videoInsertModal::backdrop {
 
 .video-modal-label {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-muted);
 }
 
@@ -2132,7 +2132,7 @@ dialog#videoInsertModal::backdrop {
     background: var(--bg);
     color: var(--text-main);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     transition: background-color 0.15s ease;
 }
@@ -2149,7 +2149,7 @@ dialog#videoInsertModal::backdrop {
     background: var(--accent);
     color: #ffffff;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     transition: filter 0.15s ease;
 }
@@ -2245,7 +2245,7 @@ dialog#videoInsertModal::backdrop {
 .md-key-lines { display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }
 .md-key-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
 .md-key-pair { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
-.md-tb-badge { font-size: 12px; font-weight: 600; color: var(--text-muted); display: inline-block; line-height: 1; }
+.md-tb-badge { font-size: 12px; font-weight: 500; color: var(--text-muted); display: inline-block; line-height: 1; }
 
 @media (hover: none), print {
     .zen-codeblock-tooltip { display: none !important; }
