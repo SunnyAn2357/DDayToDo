@@ -27,11 +27,11 @@
   <link rel="stylesheet" as="style" crossorigin
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.8">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.14">
   <link rel="stylesheet" href="./lib/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="./lib/highlight/atom-one-dark.min.css">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.8">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.14">
 
 
   <style>
@@ -10298,7 +10298,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.6.8';
+      window.APP_VERSION = 'v2.6.14';
 
       /* =====================================================================
        * [V2.6.4] 무거운 모듈 지연 로딩 헬퍼 (체감 속도 유지 + 시작 메모리 절감)
@@ -10322,9 +10322,9 @@
         if (window.LittleNoteEditor) return Promise.resolve(window.LittleNoteEditor);
         if (_lneLoadPromise) return _lneLoadPromise;
         _lneLoadPromise = loadScriptSequential('./lib/highlight/highlight.min.js')
-          .then(() => loadScriptSequential('./lib/highlight/highlight-extra-langs.min.js?v=2.6.8'))
+          .then(() => loadScriptSequential('./lib/highlight/highlight-extra-langs.min.js?v=2.6.14'))
           .then(() => loadScriptSequential('./lib/quill/quill.js'))
-          .then(() => loadScriptSequential('./lib/little-note-editor.js?v=2.6.8'))
+          .then(() => loadScriptSequential('./lib/little-note-editor.js?v=2.6.14'))
           .then(() => window.LittleNoteEditor)
           .catch((err) => { _lneLoadPromise = null; throw err; });
         return _lneLoadPromise;
@@ -15135,9 +15135,9 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
   <meta charset="utf-8">
   <title>${esc(t.title || '일정 보고서')}</title>
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=2.6.8">
+  <link rel="stylesheet" href="${esc(libBase)}lib/fonts/code-fonts.css?v=2.6.14">
   <link rel="stylesheet" href="${esc(libBase)}lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=2.6.8">
+  <link rel="stylesheet" href="${esc(libBase)}lib/little-note-editor.css?v=2.6.14">
   <style>
     @page { size: A4; margin: 20mm; }
     body {
@@ -19650,7 +19650,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.6.8</span>
+                    <span class="zen-ver-badge">v2.6.14</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     
@@ -25070,9 +25070,9 @@ function getRandomAppQuote() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.8">
+  <link rel="stylesheet" href="./lib/fonts/code-fonts.css?v=2.6.14">
   <link rel="stylesheet" href="./lib/quill/quill.snow.css">
-  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.8">
+  <link rel="stylesheet" href="./lib/little-note-editor.css?v=2.6.14">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -26985,6 +26985,7 @@ function getRandomAppQuote() {
             bulletin: { file: 'minesweeper.html', title: '지뢰찾기' },
             notes: { file: 'freecell.html', title: '프리셀' },
             pdf: { file: '2048.html', title: '2048' },
+            filefinder: { file: 'omok.html', title: '오목' },
             circle: { file: 'sudoku.html', title: '스도쿠' },
             capture: { file: 'tetris.html', title: '테트리스' },
             screenlock: { file: 'breakout.html', title: '벽돌깨기' }
@@ -27380,6 +27381,12 @@ function getRandomAppQuote() {
           safePushModalState('miniGameModal');
         }
       }
+      window.addEventListener('message', (ev) => {
+        if (ev && ev.data && ev.data.type === 'stealth-escape') {
+          const m = $('miniGameModal');
+          if (m && m.open) { m.innerHTML = ''; m.close(); safeHistoryBack('miniGameModal'); }
+        }
+      });
 
       /* =====================================================================
        * [V2.1.5] 밀양시 BI 5연타 위장 로그인 & 다중 일정표 Firebase 클라우드 동기화 엔진
