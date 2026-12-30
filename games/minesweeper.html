@@ -35,7 +35,7 @@ button.icon-btn{padding:6px 8px;display:inline-flex;align-items:center;justify-c
   background:var(--open);border:1px solid var(--border);min-width:64px;text-align:center;font-variant-numeric:tabular-nums;
 }
 .board-wrap{position:relative;max-width:100%;overflow:auto;padding:3px;}
-.board{
+.board{border:1px solid var(--border);
   display:grid;gap:2px;background:var(--border);padding:4px;border-radius:10px;
   box-shadow:0 10px 26px rgba(15,23,42,.1);transition:transform 60ms;
 }
@@ -47,7 +47,7 @@ button.icon-btn{padding:6px 8px;display:inline-flex;align-items:center;justify-c
   box-shadow:inset 1.5px 1.5px 0 var(--cell-top),inset -1.5px -1.5px 0 var(--cell-bot);
   transition:background-color .08s;
 }
-.cell:hover:not(.open){background:var(--cell-hi);}
+.cell:hover:not(.open){background:var(--cell-hi);transform:translateY(-1px);box-shadow:inset 1.5px 1.5px 0 var(--cell-top),inset -1.5px -1.5px 0 var(--cell-bot),0 2px 5px rgba(15,23,42,.12);}
 .cell.open{background:var(--open);box-shadow:none;cursor:default;animation:cellPop .12s ease-out;}
 .cell.open.num{cursor:pointer;}
 @keyframes cellPop{0%{transform:scale(.88);opacity:.65;}100%{transform:scale(1);opacity:1;}}

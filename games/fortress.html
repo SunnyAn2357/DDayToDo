@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포트리스</title>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#ea580c;--p1:#2563eb;--p2:#ea580c;--hp-bg:#e2e8f0;}
+body.dark{--bg:#121620;--card:#1b2130;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#fb923c;--p1:#60a5fa;--p2:#fb923c;--hp-bg:rgba(148,163,184,.2);}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:8px 10px;font-family:"Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;}
+.top-bar{width:624px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px 10px;font-size:11.5px;box-shadow:0 2px 8px rgba(15,23,42,.06);}
+.p-box{display:flex;align-items:center;gap:6px;min-width:176px;}
+.p-box.right{justify-content:flex-end;}
+.p-name{font-weight:700;font-size:11.5px;white-space:nowrap;}
+.p-name.p1{color:var(--p1);}.p-name.p2{color:var(--p2);}
+.hp-wrap{width:84px;height:8px;border-radius:99px;background:var(--hp-bg);overflow:hidden;}
+.hp-fill{height:100%;transition:width .25s ease;}
+.hp-fill.p1{background:linear-gradient(90deg,#2563eb,#60a5fa);}.hp-fill.p2{background:linear-gradient(90deg,#f97316,#dc2626);}
+.hp-num{font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);min-width:24px;}
+.wind-box{display:flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;background:rgba(234,88,12,.12);border:1px solid rgba(234,88,12,.28);font-size:11px;font-weight:600;}
+canvas{display:block;border-radius:12px;border:1px solid rgba(100,116,139,.4);box-shadow:0 10px 26px rgba(15,23,42,.24);background:#0f172a;cursor:crosshair;}
+.ctrl-bar{width:624px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 9px;font-size:11px;}
+.grp{display:flex;align-items:center;gap:5px;}
+select,button{font-family:inherit;font-size:11px;font-weight:500;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:4px 8px;cursor:pointer;outline:none;}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+button.fire{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700;padding:4px 12px;}
+button.fire:hover:not(:disabled){background:#b91c1c;color:#fff;}
+button:disabled{opacity:.45;cursor:not-allowed;}
+.pwr-wrap{width:110px;height:14px;border-radius:7px;background:var(--hp-bg);position:relative;overflow:hidden;border:1px solid var(--border);}
+.pwr-fill{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);}
+.pwr-prev{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 2px #000;display:none;}
+.stat-line{width:624px;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);padding:0 2px;}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="p-box">
+    <span class="p-name p1" id="p1Label">P1 캐논</span>
+    <div class="hp-wrap"><div class="hp-fill p1" id="hp1Fill" style="width:100%"></div></div>
+    <span class="hp-num" id="hp1Txt">100</span>
+  </div>
+  <div class="wind-box" id="windBox">바람 0</div>
+  <div class="p-box right">
+    <span class="hp-num" id="hp2Txt">100</span>
+    <div class="hp-wrap"><div class="hp-fill p2" id="hp2Fill" style="width:100%"></div></div>
+    <span class="p-name p2" id="p2Label">AI 멀티</span>
+  </div>
+</div>
+<canvas id="cv"></canvas>
+<div class="ctrl-bar">
+  <div class="grp">
+    <select id="tankSel" title="탱크 선택">
+      <option value="cannon">캐논 (빨콩)</option>
+      <option value="multi">멀티 (3발)</option>
+      <option value="catapult">투석기 (분열)</option>
+      <option value="missile">미사일 (유도)</option>
+    </select>
+    <button id="wpn1Btn" class="active">1번탄</button>
+    <button id="wpn2Btn">2번탄</button>
+  </div>
+  <div class="grp">
+    <span style="font-size:10.5px;color:var(--muted);">파워</span>
+    <div class="pwr-wrap"><div class="pwr-fill" id="pwrFill"></div><div class="pwr-prev" id="pwrPrev"></div></div>
+    <button id="fireBtn" class="fire">발사 (Space)</button>
+  </div>
+  <div class="grp">
+    <button id="newBtn">새 게임</button>
+    <button id="muteBtn">음소거</button>
+  </div>
+</div>
+<div class="stat-line">
+  <span id="statusTxt">마우스 드래그로 궤적 조준·발사 · 또는 ←/→ 이동 · ↑/↓ 각도 · Space 꾹 눌러 발사</span>
+  <span id="infoTxt">각도 45° · 연료 100%</span>
+</div>
+
+<script src="./lan_client.js"></script>
+<script src="./game_kit.js"></script>
+<script>
+GameKit.initTheme();
+GameKit.Audio.bindButton(document.getElementById('muteBtn'));
+
+const W = 624, H = 342, GRAV = 0.16;
+const cv = document.getElementById('cv');
+const { ctx } = GameKit.setupHiDPI(cv, W, H);
+const parts = GameKit.Juice.createParticles();
+const floats = GameKit.Juice.createFloats();
+const cam = GameKit.Juice.createCamera();
+const input = GameKit.createInput();
+
+const terrCv = document.createElement('canvas');
+terrCv.width = W; terrCv.height = H;
+const tctx = terrCv.getContext('2d');
+let terrMask = new Uint8Array(W * H);
+
+const TANKS = {
+  cannon:   { name:'캐논',   hp:100, w1:'고폭탄',   w2:'빨콩',     r1:26, d1:25, r2:36, d2:42, cd2:2 },
+  multi:    { name:'멀티',   hp:95,  w1:'3발 확산', w2:'2연발',    r1:18, d1:14, r2:22, d2:22, cd2:1 },
+  catapult: { name:'투석기', hp:105, w1:'거대바위', w2:'분열자갈', r1:38, d1:28, r2:18, d2:14, cd2:2 },
+  missile:  { name:'미사일', hp:95,  w1:'로켓탄',   w2:'유도미사일', r1:24, d1:23, r2:26, d2:30, cd2:2 }
+};
+
+const isLan = LanGame.isLan;
+const myIdx = isLan ? (LanGame.role === 'host' ? 0 : 1) : 0;
+if (isLan) LanGame.mountBar({ roleLabel: myIdx === 0 ? 'P1 파랑' : 'P2 주황' });
+
+const clouds = Array.from({ length: 6 }, () => ({ x: Math.random() * W, y: 28 + Math.random() * 68, w: 54 + Math.random() * 46, sp: 0.25 + Math.random() * 0.25 }));
+const windStreaks = Array.from({ length: 18 }, () => ({ x: Math.random() * W, y: 18 + Math.random() * 200 }));
+
+let rng = LanGame.rng(LanGame.seed);
+let players = [], turn = 0, wind = 0, phase = 'aim';
+let projectiles = [], turnSec = 28, turnTick = 0, charge = 0, chargeDir = 1, lastMoveSend = 0, aiTimer = null, winner = -1, tick = 0;
+let dragAim = null;
+
+const p1Label = document.getElementById('p1Label'), p2Label = document.getElementById('p2Label');
+const hp1Fill = document.getElementById('hp1Fill'), hp2Fill = document.getElementById('hp2Fill');
+const hp1Txt = document.getElementById('hp1Txt'), hp2Txt = document.getElementById('hp2Txt');
+const windBox = document.getElementById('windBox'), tankSel = document.getElementById('tankSel');
+const wpn1Btn = document.getElementById('wpn1Btn'), wpn2Btn = document.getElementById('wpn2Btn');
+const pwrFill = document.getElementById('pwrFill'), pwrPrev = document.getElementById('pwrPrev');
+const fireBtn = document.getElementById('fireBtn'), newBtn = document.getElementById('newBtn');
+const statusTxt = document.getElementById('statusTxt'), infoTxt = document.getElementById('infoTxt');
+if (isLan) newBtn.style.display = 'none';
+
+function buildTerrain(seedVal) {
+  rng = LanGame.rng(seedVal);
+  terrMask.fill(0); tctx.clearRect(0, 0, W, H);
+  const mode = Math.floor(rng() * 3), p1 = rng() * Math.PI * 2, p2 = rng() * Math.PI * 2;
+  const heights = new Int32Array(W);
+  for (let x = 0; x < W; x++) {
+    const nx = x / W;
+    let h = 215;
+    if (mode === 0) h = 198 + Math.sin(nx * Math.PI) * 52 + Math.sin(nx * 10 + p1) * 18 + Math.cos(nx * 23 + p2) * 8;
+    else if (mode === 1) h = 228 - Math.sin(nx * Math.PI) * 62 + Math.sin(nx * 12 + p1) * 20 + Math.cos(nx * 27 + p2) * 7;
+    else h = 208 - Math.sin(nx * Math.PI * 2) * 36 + Math.sin(nx * 9 + p1) * 22 + Math.cos(nx * 19 + p2) * 9;
+    if (x < 22 || x > W - 22) h += 34;
+    heights[x] = Math.max(122, Math.min(H - 36, Math.round(h)));
+  }
+  const grad = tctx.createLinearGradient(0, 115, 0, H);
+  grad.addColorStop(0, '#65a30d'); grad.addColorStop(0.14, '#7c5c3e'); grad.addColorStop(0.55, '#4b3b2e'); grad.addColorStop(1, '#26201d');
+  tctx.fillStyle = grad; tctx.beginPath(); tctx.moveTo(0, H);
+  for (let x = 0; x < W; x++) tctx.lineTo(x, heights[x]);
+  tctx.lineTo(W, H); tctx.closePath(); tctx.fill();
+  // Grass highlight rim
+  tctx.strokeStyle = '#84cc16'; tctx.lineWidth = 4.5; tctx.beginPath();
+  for (let x = 0; x < W; x++) { if (x === 0) tctx.moveTo(x, heights[x] + 1); else tctx.lineTo(x, heights[x] + 1); }
+  tctx.stroke();
+  for (let x = 0; x < W; x++) for (let y = heights[x]; y < H; y++) terrMask[y * W + x] = 1;
+}
+
+function groundYAt(x, sy) {
+  const ix = Math.max(0, Math.min(W - 1, Math.round(x)));
+  for (let y = Math.max(0, Math.min(H - 1, Math.round(sy))); y < H; y++) if (terrMask[y * W + ix]) return y;
+  return H + 40;
+}
+function isSolid(x, y) {
+  const ix = Math.round(x), iy = Math.round(y);
+  if (ix < 0 || ix >= W || iy < 0 || iy >= H) return false;
+  return terrMask[iy * W + ix] === 1;
+}
+function carveCrater(cx, cy, r) {
+  const r2 = r * r;
+  for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(H - 1, Math.ceil(cy + r)); y++) {
+    for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, Math.ceil(cx + r)); x++) {
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r2) terrMask[y * W + x] = 0;
+    }
+  }
+  tctx.save();
+  tctx.globalCompositeOperation = 'source-atop';
+  tctx.strokeStyle = 'rgba(15,23,42,0.72)'; tctx.lineWidth = 6;
+  tctx.beginPath(); tctx.arc(cx, cy, r + 2, 0, Math.PI * 2); tctx.stroke();
+  tctx.globalCompositeOperation = 'destination-out';
+  tctx.beginPath(); tctx.arc(cx, cy, r, 0, Math.PI * 2); tctx.fill();
+  tctx.restore();
+}
+
+function nextWind() { wind = Math.round((rng() * 18 - 9) * 10) / 10; updateWindUI(); }
+function updateWindUI() {
+  const abs = Math.abs(wind).toFixed(1);
+  windBox.textContent = (Math.abs(wind) < 0.3 ? '무풍 0.0' : ((wind > 0 ? '바람 → ' : '← 바람 ') + abs)) + ' · ' + turnSec + 's';
+}
+
+function makePlayer(idx, x, tankKey) {
+  const spec = TANKS[tankKey] || TANKS.cannon;
+  return { idx, x, y: groundYAt(x, 0), vy: 0, facing: idx === 0 ? 1 : -1, angle: 45, hp: spec.hp, maxHp: spec.hp, tank: tankKey, weapon: 1, cd2: 0, fuel: 100, prevPower: 0, alive: true, recoil: 0 };
+}
+
+function startGame(seedVal) {
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+  buildTerrain(seedVal || Math.floor(Math.random() * 900000 + 10000));
+  const myTank = tankSel.value || 'cannon';
+  const aiTanks = ['cannon', 'multi', 'catapult', 'missile'];
+  const x1 = 76 + Math.floor(rng() * 55), x2 = W - 76 - Math.floor(rng() * 55);
+  players = [
+    makePlayer(0, x1, myIdx === 0 ? myTank : 'cannon'),
+    makePlayer(1, x2, myIdx === 1 ? myTank : (isLan ? 'cannon' : aiTanks[Math.floor(rng() * aiTanks.length)]))
+  ];
+  turn = 0; phase = 'aim'; projectiles = []; parts.clear(); floats.clear();
+  turnSec = 28; turnTick = 0; charge = 0; winner = -1; dragAim = null;
+  nextWind();
+  if (isLan) LanGame.send({ t:'tank', idx:myIdx, tank:myTank });
+  syncUI();
+}
+
+function syncUI() {
+  const p1 = players[0], p2 = players[1];
+  if (!p1 || !p2) return;
+  p1Label.textContent = (isLan ? (myIdx === 0 ? '나 · ' : '상대 · ') : '나 · ') + TANKS[p1.tank].name;
+  p2Label.textContent = (isLan ? (myIdx === 1 ? '나 · ' : '상대 · ') : 'AI · ') + TANKS[p2.tank].name;
+  hp1Fill.style.width = Math.max(0, (p1.hp / p1.maxHp) * 100) + '%';
+  hp2Fill.style.width = Math.max(0, (p2.hp / p2.maxHp) * 100) + '%';
+  hp1Txt.textContent = Math.max(0, Math.round(p1.hp));
+  hp2Txt.textContent = Math.max(0, Math.round(p2.hp));
+  const me = players[myIdx], spec = TANKS[me.tank];
+  wpn1Btn.textContent = '1. ' + spec.w1;
+  wpn2Btn.textContent = '2. ' + spec.w2 + (me.cd2 > 0 ? ' (' + me.cd2 + ')' : '');
+  wpn1Btn.classList.toggle('active', me.weapon === 1);
+  wpn2Btn.classList.toggle('active', me.weapon === 2);
+  wpn2Btn.disabled = me.cd2 > 0;
+  fireBtn.disabled = !(turn === myIdx && (phase === 'aim' || phase === 'charge'));
+  if (me.prevPower > 0) { pwrPrev.style.display = 'block'; pwrPrev.style.left = Math.min(98, me.prevPower) + '%'; }
+  else pwrPrev.style.display = 'none';
+  infoTxt.textContent = '각도 ' + Math.round(me.angle) + '° · 연료 ' + Math.round(me.fuel) + '%';
+  if (phase === 'over') {
+    statusTxt.textContent = winner === myIdx ? '승리했습니다! 멋지게 명중시켰어요.' : (winner === -2 ? '무승부!' : '패배했습니다! 다시 도전해보세요.');
+  } else if (turn === myIdx) statusTxt.textContent = '내 턴 — 캔버스 드래그로 궤적 조준·발사 · 또는 ←/→ 이동 · ↑/↓ 각도 · Space';
+  else statusTxt.textContent = isLan ? '상대방 조준 중...' : 'AI가 포격 각도를 계산 중...';
+}
+
+function fireWeapon(p, power) {
+  const spec = TANKS[p.tank], rad = (p.angle * Math.PI) / 180;
+  const speed = 2.6 + (power / 100) * 9.8;
+  const sx = p.x + p.facing * 13, sy = p.y - 13, wpn = p.weapon;
+  p.prevPower = power; p.recoil = 6;
+  if (wpn === 2) p.cd2 = spec.cd2 + 1;
+  parts.burst(sx, sy, '#fde047', 8, { speed: 2.8, life: 12 });
+  const spawn = (angOff, spdSc, r, dmg, color, split = false, homing = false) => {
+    const a = rad + angOff;
+    projectiles.push({ x:sx, y:sy, vx:Math.cos(a)*speed*spdSc*p.facing, vy:-Math.sin(a)*speed*spdSc, r, dmg, color, owner:p.idx, split, splitDone:false, homing, age:0 });
+  };
+  if (p.tank === 'cannon') spawn(0, wpn === 1 ? 1 : 1.03, wpn === 1 ? spec.r1 : spec.r2, wpn === 1 ? spec.d1 : spec.d2, wpn === 1 ? '#facc15' : '#ef4444');
+  else if (p.tank === 'multi') {
+    if (wpn === 1) { spawn(-0.075,0.96,spec.r1,spec.d1,'#38bdf8'); spawn(0,1,spec.r1,spec.d1,'#38bdf8'); spawn(0.075,1.04,spec.r1,spec.d1,'#38bdf8'); }
+    else { spawn(-0.025,0.98,spec.r2,spec.d2,'#a855f7'); spawn(0.025,1.02,spec.r2,spec.d2,'#a855f7'); }
+  } else if (p.tank === 'missile') {
+    spawn(0, 1, wpn === 1 ? spec.r1 : spec.r2, wpn === 1 ? spec.d1 : spec.d2, wpn === 1 ? '#2dd4bf' : '#e879f9', false, wpn === 2);
+  } else spawn(0, wpn === 1 ? 0.96 : 1, wpn === 1 ? spec.r1 : spec.r2, wpn === 1 ? spec.d1 : spec.d2, wpn === 1 ? '#d97706' : '#f59e0b', wpn === 2);
+
+  GameKit.Audio.shoot('cannon');
+  phase = 'flight'; charge = 0; pwrFill.style.width = '0%'; syncUI();
+}
+
+function explode(cx, cy, r, dmg) {
+  carveCrater(cx, cy, r);
+  cam.shake(r > 30 ? 9 : 6);
+  GameKit.Audio.explosion();
+  parts.ring(cx, cy, '#fde047', r * 1.4, 18);
+  parts.burst(cx, cy, '#fb923c', 20, { speed: 4.4, life: 28 });
+  parts.burst(cx, cy, '#64748b', 10, { speed: 2.2, life: 36, gravity: -0.05 });
+  players.forEach(pl => {
+    if (!pl.alive) return;
+    const dist = Math.hypot(pl.x - cx, (pl.y - 8) - cy), hitR = r + 15;
+    if (dist < hitR) {
+      const dealt = Math.max(4, Math.round(dmg * (1 - (dist / hitR) * 0.7)));
+      pl.hp = Math.max(0, pl.hp - dealt);
+      floats.add(pl.x, pl.y - 28, (dist < 14 ? '직격 -' : '-') + dealt, dist < 14 ? '#fb7185' : '#fde047', dist < 14 ? 14 : 12);
+      if (pl.hp <= 0) pl.alive = false;
+    }
+  });
+}
+
+function finishTurn() {
+  const shooterIdx = turn;
+  players.forEach(pl => { if (pl.y > H + 12 && pl.alive) { pl.hp = 0; pl.alive = false; floats.add(pl.x, H - 24, '번지!', '#f97316', 14); } });
+  if (!players[0].alive && !players[1].alive) { phase = 'over'; winner = -2; }
+  else if (!players[0].alive) { phase = 'over'; winner = 1; }
+  else if (!players[1].alive) { phase = 'over'; winner = 0; }
+  else {
+    turn = 1 - turn; const nxt = players[turn];
+    nxt.fuel = 100; if (nxt.cd2 > 0) nxt.cd2--; if (nxt.weapon === 2 && nxt.cd2 > 0) nxt.weapon = 1;
+    turnSec = 28; turnTick = 0; nextWind(); phase = 'aim';
+  }
+  if (phase === 'over') {
+    GameKit.Audio[winner === myIdx ? 'clearFanfare' : 'gameOver']();
+    if (winner === myIdx) parts.confetti(W, 48);
+  }
+  if (isLan && shooterIdx === myIdx) {
+    LanGame.send({ t:'sync', p0:{ x:players[0].x, y:players[0].y, hp:players[0].hp, alive:players[0].alive }, p1:{ x:players[1].x, y:players[1].y, hp:players[1].hp, alive:players[1].alive }, turn, wind, phase, winner });
+  }
+  syncUI();
+  if (!isLan && phase === 'aim' && turn === 1) scheduleAI();
+}
+
+function scheduleAI() {
+  if (aiTimer) clearTimeout(aiTimer);
+  aiTimer = setTimeout(() => {
+    if (phase !== 'aim' || turn !== 1) return;
+    const ai = players[1], tgt = players[0];
+    ai.facing = tgt.x < ai.x ? -1 : 1;
+    ai.weapon = (ai.cd2 === 0 && Math.random() < 0.45) ? 2 : 1;
+    let bestErr = 1e9, bestAng = 50, bestPwr = 55;
+    for (let ang = 28; ang <= 76; ang += 6) {
+      for (let pwr = 22; pwr <= 96; pwr += 4) {
+        const rad = ang * Math.PI / 180, spd = 2.6 + (pwr / 100) * 9.8;
+        let x = ai.x + ai.facing * 13, y = ai.y - 13, vx = Math.cos(rad) * spd * ai.facing, vy = -Math.sin(rad) * spd;
+        for (let st = 0; st < 260; st++) {
+          vx += wind * 0.0045; vy += GRAV; x += vx; y += vy;
+          if (x < 0 || x >= W || y >= H) break;
+          if (isSolid(x, y) || Math.hypot(x - tgt.x, y - (tgt.y - 8)) < 14) {
+            const err = Math.hypot(x - tgt.x, y - (tgt.y - 8));
+            if (err < bestErr) { bestErr = err; bestAng = ang; bestPwr = pwr; }
+            break;
+          }
+        }
+      }
+    }
+    ai.angle = Math.max(15, Math.min(82, bestAng + (Math.random() * 6 - 3)));
+    fireWeapon(ai, Math.max(18, Math.min(98, bestPwr + (Math.random() * 10 - 5))));
+  }, 620);
+}
+
+// Mouse Drag Slingshot Aim on Canvas!
+cv.addEventListener('pointerdown', e => {
+  if (turn !== myIdx || phase !== 'aim') return;
+  const r = cv.getBoundingClientRect();
+  dragAim = { sx: (e.clientX - r.left) * (W / r.width), sy: (e.clientY - r.top) * (H / r.height), cx: (e.clientX - r.left) * (W / r.width), cy: (e.clientY - r.top) * (H / r.height) };
+});
+cv.addEventListener('pointermove', e => {
+  if (!dragAim || turn !== myIdx || phase !== 'aim') return;
+  const r = cv.getBoundingClientRect();
+  dragAim.cx = (e.clientX - r.left) * (W / r.width);
+  dragAim.cy = (e.clientY - r.top) * (H / r.height);
+  const dx = dragAim.cx - dragAim.sx, dy = dragAim.sy - dragAim.cy;
+  const me = players[myIdx];
+  const dist = Math.hypot(dx, dy);
+  if (dist > 10) {
+    me.facing = dx >= 0 ? 1 : -1;
+    me.angle = Math.max(10, Math.min(85, Math.round(Math.atan2(Math.max(4, dy), Math.abs(dx)) * 180 / Math.PI)));
+    charge = Math.max(10, Math.min(100, Math.round(dist * 0.72)));
+    pwrFill.style.width = charge + '%';
+    infoTxt.textContent = '각도 ' + me.angle + '° · 파워 ' + charge + '%';
+  }
+});
+window.addEventListener('pointerup', () => {
+  if (!dragAim) return;
+  const dist = Math.hypot(dragAim.cx - dragAim.sx, dragAim.cy - dragAim.sy);
+  dragAim = null;
+  if (dist > 16 && turn === myIdx && phase === 'aim') {
+    const p = players[myIdx], pwr = Math.max(12, Math.min(100, Math.round(charge)));
+    if (isLan) LanGame.send({ t:'fire', idx:myIdx, x:p.x, y:p.y, facing:p.facing, angle:p.angle, weapon:p.weapon, power:pwr, tank:p.tank });
+    fireWeapon(p, pwr);
+  }
+});
+
+tankSel.onchange = () => {
+  const me = players[myIdx]; if (!me) return;
+  if (!isLan) startGame();
+  else { me.tank = tankSel.value; me.maxHp = TANKS[me.tank].hp; me.hp = Math.min(me.hp, me.maxHp); LanGame.send({ t:'tank', idx:myIdx, tank:me.tank }); syncUI(); }
+};
+wpn1Btn.onclick = () => { if (turn === myIdx && phase === 'aim') { players[myIdx].weapon = 1; syncUI(); } };
+wpn2Btn.onclick = () => { if (turn === myIdx && phase === 'aim' && players[myIdx].cd2 === 0) { players[myIdx].weapon = 2; syncUI(); } };
+newBtn.onclick = () => startGame();
+
+function beginCharge() { if (turn === myIdx && phase === 'aim') { phase = 'charge'; charge = 8; chargeDir = 1; } }
+function releaseCharge() {
+  if (turn !== myIdx || phase !== 'charge') return;
+  const p = players[myIdx], pwr = Math.max(10, Math.min(100, Math.round(charge)));
+  if (isLan) LanGame.send({ t:'fire', idx:myIdx, x:p.x, y:p.y, facing:p.facing, angle:p.angle, weapon:p.weapon, power:pwr, tank:p.tank });
+  fireWeapon(p, pwr);
+}
+fireBtn.addEventListener('mousedown', beginCharge);
+window.addEventListener('mouseup', () => { if (phase === 'charge') releaseCharge(); });
+window.addEventListener('keydown', e => {
+  if (e.code === 'Digit1') wpn1Btn.click();
+  else if (e.code === 'Digit2') wpn2Btn.click();
+  else if (e.code === 'Space' && !e.repeat) beginCharge();
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space' && phase === 'charge') releaseCharge(); });
+
+LanGame.onMessage(msg => {
+  if (!msg) return;
+  if (msg.t === 'tank' && players[msg.idx]) { players[msg.idx].tank = msg.tank; players[msg.idx].maxHp = TANKS[msg.tank].hp; players[msg.idx].hp = players[msg.idx].maxHp; syncUI(); }
+  else if (msg.t === 'move' && players[msg.idx]) Object.assign(players[msg.idx], { x:msg.x, y:msg.y, facing:msg.facing, angle:msg.angle, fuel:msg.fuel });
+  else if (msg.t === 'fire' && players[msg.idx]) { const pl = players[msg.idx]; Object.assign(pl, { x:msg.x, y:msg.y, facing:msg.facing, angle:msg.angle, weapon:msg.weapon, tank:msg.tank }); fireWeapon(pl, msg.power); }
+  else if (msg.t === 'sync' && players[0] && players[1]) {
+    Object.assign(players[0], msg.p0); Object.assign(players[1], msg.p1);
+    turn = msg.turn; wind = msg.wind; phase = msg.phase; winner = msg.winner; turnSec = 28; turnTick = 0; updateWindUI(); syncUI();
+  }
+});
+LanGame.onSystem(ev => { if (ev.type === 'lan-rematch-start') startGame(ev.seed); });
+
+function update() {
+  tick++; cam.update(); parts.update(); floats.update();
+  clouds.forEach(c => { c.x += c.sp + wind * 0.04; if (c.x > W + 70) c.x = -70; if (c.x < -70) c.x = W + 70; });
+  windStreaks.forEach(s => { s.x += wind * 0.55; if (s.x > W) s.x = 0; if (s.x < 0) s.x = W; });
+  players.forEach(pl => { if (pl.recoil > 0) pl.recoil *= 0.78; });
+  if (LanGame.isPeerPaused) return;
+
+  if (phase === 'aim') {
+    turnTick++;
+    if (turnTick >= 60) {
+      turnTick = 0; if (turnSec > 0) { turnSec--; updateWindUI(); }
+      if (turnSec <= 0 && turn === myIdx) { floats.add(players[myIdx].x, players[myIdx].y - 26, '시간 초과', '#cbd5e1'); finishTurn(); return; }
+    }
+    if (turn === myIdx) {
+      const me = players[myIdx]; let moved = false;
+      if (input.down('ArrowLeft', 'KeyA') && me.fuel > 0) {
+        me.facing = -1; const nx = Math.max(12, me.x - 1.5), ny = groundYAt(nx, me.y - 8);
+        if (ny <= me.y + 12) { me.x = nx; me.y = ny; me.fuel = Math.max(0, me.fuel - 1.1); moved = true; }
+      }
+      if (input.down('ArrowRight', 'KeyD') && me.fuel > 0) {
+        me.facing = 1; const nx = Math.min(W - 12, me.x + 1.5), ny = groundYAt(nx, me.y - 8);
+        if (ny <= me.y + 12) { me.x = nx; me.y = ny; me.fuel = Math.max(0, me.fuel - 1.1); moved = true; }
+      }
+      if (input.down('ArrowUp', 'KeyW')) { me.angle = Math.min(85, me.angle + 0.9); moved = true; }
+      if (input.down('ArrowDown', 'KeyS')) { me.angle = Math.max(10, me.angle - 0.9); moved = true; }
+      if (moved) {
+        infoTxt.textContent = '각도 ' + Math.round(me.angle) + '° · 연료 ' + Math.round(me.fuel) + '%';
+        const now = performance.now();
+        if (isLan && now - lastMoveSend > 65) { lastMoveSend = now; LanGame.send({ t:'move', idx:myIdx, x:me.x, y:me.y, facing:me.facing, angle:me.angle, fuel:me.fuel }); }
+      }
+    }
+  }
+  if (phase === 'charge') {
+    charge += chargeDir * 1.45;
+    if (charge >= 100) { charge = 100; chargeDir = -1; } else if (charge <= 8) { charge = 8; chargeDir = 1; }
+    pwrFill.style.width = charge + '%';
+  }
+  let anyFalling = false;
+  players.forEach(pl => {
+    if (!pl.alive) return;
+    if (!isSolid(pl.x, pl.y + 1)) {
+      pl.vy = Math.min(8, pl.vy + 0.25); pl.y += pl.vy;
+      if (isSolid(pl.x, pl.y)) { while (pl.y > 0 && isSolid(pl.x, pl.y - 1)) pl.y--; pl.vy = 0; }
+      if (pl.y <= H + 15) anyFalling = true; else { pl.hp = 0; pl.alive = false; }
+    } else pl.vy = 0;
+  });
+  if (phase === 'flight') {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i]; pr.age++;
+      if (pr.homing && pr.age > 18) {
+        const tgt = players[1 - pr.owner];
+        if (tgt && tgt.alive) {
+          const dx = tgt.x - pr.x, dy = (tgt.y - 10) - pr.y, d = Math.hypot(dx, dy) || 1;
+          pr.vx += (dx / d) * 0.14; pr.vy += (dy / d) * 0.12;
+        }
+      }
+      pr.vx += wind * 0.0045; pr.vy += GRAV; pr.x += pr.vx; pr.y += pr.vy;
+      if (tick % 2 === 0) parts.burst(pr.x, pr.y, pr.color, 1, { speed: 0.3, life: 12, size: 2.2, gravity: 0 });
+      if (pr.split && !pr.splitDone && pr.vy > 0 && pr.age > 12) {
+        pr.splitDone = true; projectiles.splice(i, 1);
+        for (let k = -2; k <= 2; k++) projectiles.push({ x:pr.x, y:pr.y, vx:pr.vx+k*0.75, vy:pr.vy-0.8+Math.abs(k)*0.2, r:pr.r, dmg:pr.dmg, color:'#fbbf24', owner:pr.owner, split:false, splitDone:true, homing:false, age:0 });
+        GameKit.Audio.coin(1); continue;
+      }
+      if (pr.x < -30 || pr.x > W + 30 || pr.y > H + 30) { projectiles.splice(i, 1); continue; }
+      let hit = isSolid(pr.x, pr.y);
+      if (!hit && pr.age > 5) for (const pl of players) if (pl.alive && Math.hypot(pr.x - pl.x, pr.y - (pl.y - 8)) < 13) { hit = true; break; }
+      if (hit) { explode(pr.x, pr.y, pr.r, pr.dmg); projectiles.splice(i, 1); }
+    }
+    if (projectiles.length === 0 && !anyFalling) finishTurn();
+  }
+  input.endFrame();
+}
+
+function drawAimGuide(pl) {
+  const rad = pl.angle * Math.PI / 180;
+  const pwr = (phase === 'charge' || dragAim) ? charge : (pl.prevPower || 52);
+  const spd = 2.6 + (pwr / 100) * 9.8;
+  let x = pl.x + pl.facing * 13, y = pl.y - 13;
+  let vx = Math.cos(rad) * spd * pl.facing, vy = -Math.sin(rad) * spd;
+  for (let i = 0; i < 20; i++) {
+    vx += wind * 0.0045; vy += GRAV; x += vx; y += vy;
+    if (i % 2 === 0) {
+      const a = (1 - i / 20) * 0.85;
+      ctx.fillStyle = `rgba(254,240,138,${a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+function drawTank(pl, isTurn) {
+  if (!pl.alive) return;
+  const col = pl.idx === 0 ? '#3b82f6' : '#f97316', dark = pl.idx === 0 ? '#1d4ed8' : '#c2410c';
+  ctx.save(); ctx.translate(pl.x, pl.y);
+  if (isTurn && phase !== 'over') {
+    const bob = Math.sin(tick * 0.1) * 3;
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.moveTo(0, -28 + bob); ctx.lineTo(-5, -36 + bob); ctx.lineTo(5, -36 + bob); ctx.closePath(); ctx.fill();
+  }
+  // Barrel with recoil
+  ctx.save(); ctx.translate(0, -11);
+  const rad = (pl.angle * Math.PI) / 180;
+  ctx.rotate(pl.facing === 1 ? -rad : -(Math.PI - rad));
+  ctx.fillStyle = '#cbd5e1'; GameKit.roundRectPath(ctx, -pl.recoil, -2.5, 19, 5, 2); ctx.fill();
+  ctx.restore();
+  // Hull & treads
+  ctx.fillStyle = dark; GameKit.roundRectPath(ctx, -12, -13, 24, 10, 4); ctx.fill();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -12, 7.5, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#1e293b'; GameKit.roundRectPath(ctx, -14, -5, 28, 6, 3); ctx.fill();
+  ctx.fillStyle = '#94a3b8';
+  for (let wx = -10; wx <= 10; wx += 5) { ctx.beginPath(); ctx.arc(wx, -2, 1.8, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+
+function render() {
+  ctx.save(); cam.apply(ctx);
+  // Crisp twilight sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#1e3a5f'); sky.addColorStop(0.55, '#3b6ea5'); sky.addColorStop(1, '#cbd5e1');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // Clouds
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  clouds.forEach(c => { ctx.beginPath(); ctx.ellipse(c.x, c.y, c.w * 0.5, 14, 0, 0, Math.PI * 2); ctx.fill(); });
+  // Wind streaks
+  if (Math.abs(wind) > 0.8) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.2;
+    windStreaks.forEach(s => { ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + wind * 2.2, s.y); ctx.stroke(); });
+  }
+  ctx.drawImage(terrCv, 0, 0);
+  if (players[myIdx] && players[myIdx].alive && turn === myIdx && (phase === 'aim' || phase === 'charge')) {
+    drawAimGuide(players[myIdx]);
+  }
+  drawTank(players[0], turn === 0);
+  drawTank(players[1], turn === 1);
+  projectiles.forEach(pr => {
+    ctx.fillStyle = pr.color; ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.homing ? 5.2 : 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr.x - 1, pr.y - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+  });
+  parts.draw(ctx); floats.draw(ctx);
+  if (phase === 'over') {
+    ctx.fillStyle = 'rgba(15,23,42,0.82)'; GameKit.roundRectPath(ctx, W/2-120, H/2-28, 240, 56, 12); ctx.fill();
+    ctx.fillStyle = winner === myIdx ? '#4ade80' : '#fb7185';
+    ctx.font = '700 20px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(winner === myIdx ? '포격 승리!' : (winner === -2 ? '무승부!' : '패배'), W / 2, H / 2 + 7);
+  }
+  ctx.restore();
+}
+
+function loop() { update(); render(); requestAnimationFrame(loop); }
+startGame();
+loop();
+</script>
+</body>
+</html>

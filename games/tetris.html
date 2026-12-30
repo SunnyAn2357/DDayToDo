@@ -258,10 +258,19 @@ function doHold(){
   canHold=false;lockAcc=0;beep(440,0.04,'sine',0.045);
 }
 function drawCell(c2,x,y,sz,col,alpha=1){
-  c2.globalAlpha=alpha;c2.fillStyle=col;
-  c2.beginPath();c2.roundRect(x+1,y+1,sz-2,sz-2,3.5);c2.fill();
-  c2.fillStyle='rgba(255,255,255,.22)';c2.fillRect(x+3,y+2,sz-6,3);
-  c2.globalAlpha=1;
+  c2.save();c2.globalAlpha=alpha;
+  const g=c2.createLinearGradient(x,y,x+sz,y+sz);
+  g.addColorStop(0,col);g.addColorStop(1,'#0f172a');
+  c2.fillStyle=alpha<0.4?'transparent':g;
+  c2.beginPath();c2.roundRect(x+1,y+1,sz-2,sz-2,4);
+  if(alpha<0.4){c2.strokeStyle=col;c2.lineWidth=1.5;c2.stroke();}
+  else{
+    c2.fill();
+    c2.fillStyle=col;c2.beginPath();c2.roundRect(x+2,y+2,sz-4,sz-5,3);c2.fill();
+    c2.fillStyle='rgba(255,255,255,.32)';c2.beginPath();c2.roundRect(x+3,y+2.5,sz-6,4,2);c2.fill();
+    c2.strokeStyle='rgba(255,255,255,.18)';c2.lineWidth=1;c2.strokeRect(x+1.5,y+1.5,sz-3,sz-3);
+  }
+  c2.restore();
 }
 function drawMini(){
   holdCtx.clearRect(0,0,92,60);
@@ -304,7 +313,7 @@ function draw(){
   }
   if(cur&&!over){
     let gy=cur.y;while(!collide(cur,0,gy-cur.y+1))gy++;
-    cur.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&gy+y>=0)drawCell(ctx,(cur.x+x)*S,(gy+y)*S,S,cur.c,0.18);}));
+    cur.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&gy+y>=0)drawCell(ctx,(cur.x+x)*S,(gy+y)*S,S,cur.c,0.34);}));
     cur.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&cur.y+y>=0)drawCell(ctx,(cur.x+x)*S,(cur.y+y)*S,S,cur.c,1);}));
   }
   for(let i=particles.length-1;i>=0;i--){

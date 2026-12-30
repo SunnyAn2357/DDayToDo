@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>너구리</title>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#d97706;}
+body.dark{--bg:#121620;--card:#1b2130;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#fbbf24;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:8px 10px;font-family:"Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;}
+.bar{width:544px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:12px;box-shadow:0 2px 8px rgba(15,23,42,.06);}
+.stats{display:flex;align-items:center;gap:10px;font-weight:600;font-variant-numeric:tabular-nums;}
+.pill{padding:2px 7px;border-radius:99px;font-size:11px;font-weight:600;}
+.time-bar{width:544px;height:5px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden;}
+.time-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .12s linear;}
+button{font-family:inherit;font-size:11px;font-weight:500;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:3px 9px;cursor:pointer;outline:none;transition:all .12s;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+canvas{display:block;border-radius:12px;border:1px solid rgba(100,116,139,.38);box-shadow:0 10px 26px rgba(15,23,42,.24);background:#0d1426;}
+.hint{width:544px;text-align:center;font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="stats">
+    <span class="pill" style="background:rgba(245,158,11,.16);color:#f59e0b;" id="stLbl">ST 1 · 달빛 숲</span>
+    <span style="color:#16a34a;" id="scLbl">0점</span>
+    <span style="color:#ef4444;" id="lifeLbl">목숨 3</span>
+    <span style="font-size:11px;color:var(--muted);" id="bestLbl">최고 0</span>
+  </div>
+  <div style="display:flex;gap:5px;">
+    <button id="newBtn">새 게임</button>
+    <button id="muteBtn">음소거</button>
+  </div>
+</div>
+<div class="time-bar"><div class="time-fill" id="timeFill" style="width:100%"></div></div>
+<canvas id="cv"></canvas>
+<div class="hint" id="hintEl">←/→(A/D) 이동 · ↑/↓(W/S) 사다리 · Space 점프(낮고 안전한 저점프) · P 일시정지</div>
+
+<script src="./lan_client.js"></script>
+<script src="./game_kit.js"></script>
+<script>
+GameKit.initTheme();
+GameKit.Audio.bindButton(document.getElementById('muteBtn'));
+
+const W = 544, H = 372;
+const { ctx } = GameKit.setupHiDPI(document.getElementById('cv'), W, H);
+const parts = GameKit.Juice.createParticles();
+const floats = GameKit.Juice.createFloats();
+const cam = GameKit.Juice.createCamera();
+const input = GameKit.createInput();
+
+const FLOORS = [328, 254, 180, 106]; // Floor gap = 74px
+const JUMP_VY = -5.75;               // Peak height = 5.75^2 / (2*0.44) = 37.6px (half of 74px!)
+const GRAVITY = 0.44;
+const isLan = LanGame.isLan;
+const BEST_KEY = 'my_neoguri_best_v2';
+if (isLan) LanGame.mountBar({ roleLabel: '점수 대결', showProgress: false });
+
+const THEMES = [
+  { name:'달빛 숲', sky1:'#0c1529', sky2:'#1a2d4c', hill1:'#13243b', hill2:'#0f1d30', plat:'#475569', top:'#65a30d', moon:'#fef08a', star:true },
+  { name:'가을 단풍', sky1:'#241321', sky2:'#4c2432', hill1:'#361b26', hill2:'#27121b', plat:'#57423a', top:'#ea580c', moon:'#fed7aa', star:false },
+  { name:'겨울 설원', sky1:'#0d1c33', sky2:'#1f3a5f', hill1:'#2a476b', hill2:'#1b314d', plat:'#475569', top:'#e2e8f0', moon:'#f8fafc', star:true },
+  { name:'황금 사원', sky1:'#1a1628', sky2:'#3b2e4d', hill1:'#2d2238', hill2:'#1f1729', plat:'#5c4d3c', top:'#eab308', moon:'#fde047', star:true }
+];
+
+const STARS = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: 12 + Math.random() * 210, r: 0.7 + Math.random() * 1.4, ph: Math.random() * 6 }));
+const FIREFLIES = Array.from({ length: 12 }, () => ({ x: Math.random() * W, y: 60 + Math.random() * 260, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.3, ph: Math.random() * 6 }));
+
+let stage = 1, score = 0, lives = 3, over = false, clearT = 0, tick = 0;
+let best = parseInt(window.__safeStorage.get(BEST_KEY) || '0', 10) || 0;
+let timeLeft = 90, combo = 0, comboT = 0;
+let ladders = [], apples = [], pins = [], enemies = [], jars = [], gaps = [];
+let player = { x: 40, y: FLOORS[0], vx: 0, vy: 0, onLadder: false, onGround: true, face: 1, inv: 0, walk: 0, coyote: 0, squash: 1 };
+let lastLanSend = 0;
+
+function inGap(fi, x) {
+  for (const g of gaps) {
+    if (g.fi === fi && x > g.x1 + 6 && x < g.x2 - 6) return true;
+  }
+  return false;
+}
+
+function buildStage(st) {
+  ladders = [
+    { x: 108, y1: FLOORS[1], y2: FLOORS[0] },
+    { x: 312, y1: FLOORS[1], y2: FLOORS[0] },
+    { x: 484, y1: FLOORS[1], y2: FLOORS[0] },
+    { x: 64,  y1: FLOORS[2], y2: FLOORS[1] },
+    { x: 248, y1: FLOORS[2], y2: FLOORS[1] },
+    { x: 432, y1: FLOORS[2], y2: FLOORS[1] },
+    { x: 156, y1: FLOORS[3], y2: FLOORS[2] },
+    { x: 364, y1: FLOORS[3], y2: FLOORS[2] }
+  ];
+
+  // Clear, fair jump gaps (width ~34px)
+  gaps = [
+    { fi: 1, x1: 168, x2: 202 },
+    { fi: 2, x1: 316, x2: 350 }
+  ];
+  if (st >= 2) gaps.push({ fi: 3, x1: 238, x2: 272 });
+
+  apples = [];
+  FLOORS.forEach((fy, fi) => {
+    const xs = fi === 0 ? [156, 260, 396]
+             : fi === 1 ? [130, 224, 370, 456]
+             : fi === 2 ? [102, 286, 394, 480]
+             : [86, 200, 314, 452];
+    xs.forEach((x, idx) => {
+      if (!inGap(fi, x)) {
+        apples.push({ x, y: fy - 14, got: false, bonus: (fi === 3 && idx === 2), ph: Math.random() * 6 });
+      }
+    });
+  });
+
+  // Mystery Jars with safe shake warning before snake pops out!
+  jars = [
+    { x: 356, y: FLOORS[0], state: 'closed', warnT: 0, hasSnake: (st % 2 === 0) },
+    { x: 404, y: FLOORS[1], state: 'closed', warnT: 0, hasSnake: (st % 2 === 1) },
+    { x: 192, y: FLOORS[2], state: 'closed', warnT: 0, hasSnake: true },
+    { x: 410, y: FLOORS[3], state: 'closed', warnT: 0, hasSnake: false }
+  ];
+
+  // Pins safely positioned away from ladders and below safe jump zone
+  pins = [
+    { x: 214, y: FLOORS[0] },
+    { x: 278, y: FLOORS[1] },
+    { x: 136, y: FLOORS[2] },
+    { x: 118, y: FLOORS[3] }
+  ];
+  if (st >= 2) pins.push({ x: 440, y: FLOORS[0] }, { x: 454, y: FLOORS[2] });
+
+  enemies = [
+    { x: 388, y: FLOORS[1], fi: 1, dir: -1, spd: 1.15 + Math.min(1.4, st * 0.18), minX: 208, maxX: W - 26, warn: 0 },
+    { x: 146, y: FLOORS[2], fi: 2, dir: 1,  spd: 1.2 + Math.min(1.4, st * 0.18), minX: 26, maxX: 308, warn: 0 }
+  ];
+  if (st >= 2) enemies.push({ x: 432, y: FLOORS[3], fi: 3, dir: -1, spd: 1.35 + Math.min(1.3, st * 0.16), minX: 278, maxX: W - 26, warn: 0 });
+  if (st >= 3) enemies.push({ x: 468, y: FLOORS[0], fi: 0, dir: -1, spd: 1.35 + Math.min(1.2, st * 0.15), minX: 120, maxX: W - 26, warn: 0 });
+
+  timeLeft = 90;
+  combo = 0; comboT = 0;
+  parts.clear(); floats.clear();
+  resetPlayerPos();
+}
+
+function resetPlayerPos() {
+  player.x = 40; player.y = FLOORS[0]; player.vx = 0; player.vy = 0;
+  player.onLadder = false; player.onGround = true; player.face = 1;
+  player.inv = 85; player.coyote = 0; player.squash = 1;
+}
+
+function newGame() {
+  stage = 1; score = 0; lives = 3; over = false; clearT = 0;
+  document.getElementById('hintEl').textContent = '←/→(A/D) 이동 · ↑/↓(W/S) 사다리 · Space 점프(낮고 안전한 저점프) · P 일시정지';
+  buildStage(1);
+  syncHud();
+}
+
+function syncHud() {
+  if (score > best) { best = score; window.__safeStorage.set(BEST_KEY, String(best)); }
+  const th = THEMES[(stage - 1) % THEMES.length];
+  document.getElementById('stLbl').textContent = 'ST ' + stage + ' · ' + th.name;
+  document.getElementById('scLbl').textContent = score.toLocaleString() + '점';
+  document.getElementById('lifeLbl').textContent = '목숨 ' + lives;
+  document.getElementById('bestLbl').textContent = '최고 ' + best.toLocaleString();
+  document.getElementById('timeFill').style.width = Math.max(0, (timeLeft / 90) * 100) + '%';
+  if (isLan) {
+    const now = performance.now();
+    if (now - lastLanSend > 200 || over) {
+      lastLanSend = now;
+      LanGame.send({ t: 'sc', score, stage, lives, over });
+    }
+  }
+}
+
+function hitPlayer(reason) {
+  if (player.inv > 0 || over) return;
+  lives--;
+  combo = 0; comboT = 0;
+  GameKit.Audio.hit(true);
+  cam.shake(7);
+  cam.hitStop(5);
+  parts.burst(player.x, player.y - 12, '#ef4444', 18, { speed: 4.2 });
+  floats.add(player.x, player.y - 28, reason || '피격!', '#fb7185', 13);
+  if (lives <= 0) {
+    over = true;
+    GameKit.Audio.gameOver();
+    document.getElementById('hintEl').textContent = '게임 오버! 최종 점수 ' + score.toLocaleString() + '점';
+  } else {
+    resetPlayerPos();
+  }
+  syncHud();
+}
+
+function step() {
+  cam.update();
+  parts.update();
+  floats.update();
+  if (over || LanGame.isPeerPaused) return;
+  if (cam.consumeStop()) return;
+
+  tick++;
+  if (clearT > 0) {
+    clearT--;
+    if (clearT === 0) { stage++; buildStage(stage); syncHud(); }
+    return;
+  }
+
+  if (tick % 60 === 0 && timeLeft > 0) {
+    timeLeft--;
+    syncHud();
+    if (timeLeft <= 0) { hitPlayer('시간 초과!'); timeLeft = 30; }
+  }
+  if (comboT > 0) { comboT--; if (comboT === 0) combo = 0; }
+  if (player.inv > 0) player.inv--;
+  player.squash += (1 - player.squash) * 0.22;
+
+  FIREFLIES.forEach(f => {
+    f.x += f.vx + Math.sin(tick * 0.02 + f.ph) * 0.18;
+    f.y += f.vy + Math.cos(tick * 0.025 + f.ph) * 0.12;
+    if (f.x < 10) f.x = W - 10; if (f.x > W - 10) f.x = 10;
+    if (f.y < 30) f.y = H - 30; if (f.y > H - 30) f.y = 30;
+  });
+
+  const left = input.down('ArrowLeft', 'KeyA');
+  const right = input.down('ArrowRight', 'KeyD');
+  const up = input.down('ArrowUp', 'KeyW');
+  const down = input.down('ArrowDown', 'KeyS');
+  const wantJump = input.buffered('Space');
+
+  // Generous ±20px ladder magnet snap
+  const lad = ladders.find(l => Math.abs(player.x - l.x) < 20 && player.y >= l.y1 - 6 && player.y <= l.y2 + 8);
+  if (lad && !player.onLadder && (up || down)) {
+    if (up && player.y > lad.y1 + 2) { player.onLadder = true; player.x = lad.x; player.vy = 0; }
+    else if (down && player.y < lad.y2 - 2) { player.onLadder = true; player.x = lad.x; player.vy = 0; }
+  }
+
+  if (player.onLadder) {
+    player.vy = 0;
+    player.x += (lad ? (lad.x - player.x) * 0.3 : 0);
+    if (up) { player.y -= 2.75; player.walk++; }
+    if (down) { player.y += 2.75; player.walk++; }
+    if (!lad || (player.y <= lad.y1 && up)) {
+      if (lad && player.y <= lad.y1) player.y = lad.y1;
+      player.onLadder = false; player.onGround = true; player.coyote = 6;
+    } else if (lad && player.y >= lad.y2 && down) {
+      player.y = lad.y2; player.onLadder = false; player.onGround = true; player.coyote = 6;
+    }
+    if ((left || right) && FLOORS.some(fy => Math.abs(player.y - fy) < 8)) {
+      player.y = FLOORS.find(fy => Math.abs(player.y - fy) < 8);
+      player.onLadder = false; player.onGround = true;
+    }
+  } else {
+    const prevY = player.y;
+    const moveSpd = 2.95;
+    if (left) { player.x -= moveSpd; player.face = -1; player.walk++; }
+    if (right) { player.x += moveSpd; player.face = 1; player.walk++; }
+    player.x = Math.max(18, Math.min(W - 18, player.x));
+
+    if (player.onGround) player.coyote = 7; // ~115ms coyote time
+    else if (player.coyote > 0) player.coyote--;
+
+    if (wantJump && player.coyote > 0) {
+      player.vy = JUMP_VY;
+      player.onGround = false;
+      player.coyote = 0;
+      player.squash = 1.24;
+      input.consumeBuffer('Space');
+      GameKit.Audio.jump();
+      parts.burst(player.x, player.y, 'rgba(226,232,240,0.75)', 5, { speed: 1.5, life: 14, gravity: 0.04, vyBias: -0.2 });
+    }
+
+    player.vy = Math.min(8.2, player.vy + GRAVITY);
+    player.y += player.vy;
+
+    // Hard safety guard: never pierce the floor directly above while jumping!
+    let curFloorIdx = -1;
+    for (let fi = 0; fi < FLOORS.length; fi++) {
+      if (prevY <= FLOORS[fi] + 4) curFloorIdx = fi;
+    }
+    if (curFloorIdx >= 0 && curFloorIdx < FLOORS.length - 1 && player.vy < 0) {
+      const ceilLimit = FLOORS[curFloorIdx + 1] + 24;
+      if (player.y < ceilLimit) { player.y = ceilLimit; player.vy = 0; }
+    }
+
+    player.onGround = false;
+    if (player.vy >= 0) {
+      for (let fi = 0; fi < FLOORS.length; fi++) {
+        const fy = FLOORS[fi];
+        if (prevY <= fy + 4 && player.y >= fy && !inGap(fi, player.x)) {
+          if (player.vy > 3.2) {
+            player.squash = 0.78;
+            parts.burst(player.x, fy, 'rgba(226,232,240,0.6)', 4, { speed: 1.2, life: 10, gravity: 0.02 });
+          }
+          player.y = fy; player.vy = 0; player.onGround = true; break;
+        }
+      }
+    }
+    if (player.y > FLOORS[0]) { player.y = FLOORS[0]; player.vy = 0; player.onGround = true; }
+  }
+
+  // Mystery Jars (with 0.6s shake warning before snake pops!)
+  for (const j of jars) {
+    if (j.state === 'open') continue;
+    if (j.state === 'closed' && Math.abs(player.x - j.x) < 18 && Math.abs(player.y - j.y) < 16) {
+      if (j.hasSnake) {
+        j.state = 'warn';
+        j.warnT = 38;
+        GameKit.Audio.tone(280, 420, 0.14, 'sawtooth', 0.05);
+        floats.add(j.x, j.y - 26, '주의! 흔들림', '#c084fc', 11.5);
+      } else {
+        j.state = 'open';
+        const bonus = 300 + stage * 50;
+        score += bonus;
+        GameKit.Audio.powerup();
+        parts.burst(j.x, j.y - 10, '#facc15', 14, { speed: 3.4 });
+        parts.ring(j.x, j.y - 10, '#fde047', 28, 16);
+        floats.add(j.x, j.y - 28, '+' + bonus + ' 보물!', '#fde047', 12.5);
+        syncHud();
+      }
+    } else if (j.state === 'warn') {
+      j.warnT--;
+      if (j.warnT <= 0) {
+        j.state = 'open';
+        parts.burst(j.x, j.y - 10, '#a855f7', 12, { speed: 2.8 });
+        GameKit.Audio.hit(false);
+        enemies.push({
+          x: j.x, y: j.y, fi: FLOORS.indexOf(j.y), dir: player.x < j.x ? 1 : -1,
+          spd: 1.25 + Math.min(1.1, stage * 0.15), minX: 26, maxX: W - 26, warn: 32
+        });
+      }
+    }
+  }
+
+  // Apples + Combo multiplier
+  let leftCount = 0;
+  for (const a of apples) {
+    if (a.got) continue;
+    if (Math.hypot(player.x - a.x, (player.y - 12) - a.y) < 20) {
+      a.got = true;
+      combo++; comboT = 150;
+      const mult = Math.min(4, 1 + Math.floor((combo - 1) / 3));
+      const pts = (a.bonus ? 250 : 100) * mult;
+      score += pts;
+      GameKit.Audio.coin(combo);
+      parts.burst(a.x, a.y, a.bonus ? '#facc15' : '#4ade80', 10, { speed: 2.6, life: 18 });
+      floats.add(a.x, a.y - 10, (mult > 1 ? '×' + mult + ' ' : '+') + pts, a.bonus ? '#facc15' : '#4ade80', a.bonus ? 13 : 11.5);
+      syncHud();
+    } else leftCount++;
+  }
+  if (leftCount === 0) {
+    const tBonus = timeLeft * 10;
+    score += 300 + tBonus;
+    clearT = 65;
+    GameKit.Audio.clearFanfare();
+    parts.confetti(W, 48);
+    floats.add(W / 2, H / 2 - 42, '시간 보너스 +' + tBonus, '#4ade80', 14);
+    syncHud();
+  }
+
+  // Pins hazard: ONLY check when player feet are on the SAME floor as the pin!
+  for (const p of pins) {
+    if (Math.abs(player.y - p.y) < 6 && Math.abs(player.x - p.x) < 10) {
+      hitPlayer('가시!');
+    }
+  }
+
+  // Enemies
+  for (const e of enemies) {
+    if (e.warn > 0) { e.warn--; continue; }
+    const nx = e.x + e.dir * e.spd;
+    if (nx < e.minX || nx > e.maxX || (e.fi > 0 && inGap(e.fi, nx))) e.dir *= -1;
+    else e.x = nx;
+    if (Math.abs(player.y - e.y) < 14 && Math.abs(player.x - e.x) < 15) hitPlayer('뱀!');
+  }
+
+  input.endFrame();
+}
+
+function render() {
+  const th = THEMES[(stage - 1) % THEMES.length];
+  ctx.save();
+  cam.apply(ctx);
+
+  // Sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, th.sky1);
+  sky.addColorStop(1, th.sky2);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Stars
+  if (th.star) {
+    STARS.forEach(s => {
+      const a = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 0.04 + s.ph));
+      ctx.fillStyle = `rgba(241,245,249,${a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  // Moon with glow
+  const mg = ctx.createRadialGradient(452, 54, 8, 452, 54, 56);
+  mg.addColorStop(0, th.moon + '88');
+  mg.addColorStop(1, th.moon + '00');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(452, 54, 56, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = th.moon;
+  ctx.beginPath(); ctx.arc(452, 54, 20, 0, Math.PI * 2); ctx.fill();
+
+  // Parallax hills
+  ctx.fillStyle = th.hill1;
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 28) ctx.lineTo(x, 260 + Math.sin(x * 0.014) * 28 + Math.cos(x * 0.03) * 10);
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = th.hill2;
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 24) ctx.lineTo(x, 295 + Math.sin(x * 0.02 + 1.5) * 20);
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+  // Ambient fireflies
+  FIREFLIES.forEach(f => {
+    const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 0.09 + f.ph));
+    ctx.fillStyle = `rgba(253,224,71,${a.toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(f.x, f.y, 1.8, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Platforms with wood/stone texture + mossy top trim
+  FLOORS.forEach((fy, fi) => {
+    const fGaps = gaps.filter(g => g.fi === fi).sort((a, b) => a.x1 - b.x1);
+    let sx = 10;
+    const drawSeg = (x1, x2) => {
+      if (x2 <= x1) return;
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(x1, fy + 10, x2 - x1, 4);
+      const pg = ctx.createLinearGradient(0, fy, 0, fy + 12);
+      pg.addColorStop(0, th.plat);
+      pg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = pg;
+      GameKit.roundRectPath(ctx, x1, fy, x2 - x1, 12, 3);
+      ctx.fill();
+      // Brick/plank lines
+      ctx.strokeStyle = 'rgba(15,23,42,0.38)';
+      ctx.lineWidth = 1;
+      for (let bx = x1 + 22; bx < x2 - 6; bx += 22) {
+        ctx.beginPath(); ctx.moveTo(bx, fy + 3); ctx.lineTo(bx, fy + 12); ctx.stroke();
+      }
+      ctx.fillStyle = th.top;
+      GameKit.roundRectPath(ctx, x1, fy, x2 - x1, 4, 2);
+      ctx.fill();
+    };
+    for (const g of fGaps) { drawSeg(sx, g.x1); sx = g.x2; }
+    drawSeg(sx, W - 10);
+  });
+
+  // Ladders with golden rivets
+  ladders.forEach(l => {
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(l.x - 10, l.y1); ctx.lineTo(l.x - 10, l.y2); ctx.moveTo(l.x + 10, l.y1); ctx.lineTo(l.x + 10, l.y2); ctx.stroke();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(l.x - 10, l.y1); ctx.lineTo(l.x - 10, l.y2); ctx.moveTo(l.x + 10, l.y1); ctx.lineTo(l.x + 10, l.y2); ctx.stroke();
+    for (let y = l.y1 + 10; y < l.y2 - 2; y += 12) {
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(l.x - 10, y); ctx.lineTo(l.x + 10, y); ctx.stroke();
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(l.x - 8, y - 0.5); ctx.lineTo(l.x + 8, y - 0.5); ctx.stroke();
+    }
+  });
+
+  // Glazed Mystery Jars
+  jars.forEach(j => {
+    if (j.state === 'open') {
+      ctx.fillStyle = 'rgba(120,53,15,0.45)';
+      ctx.beginPath(); ctx.ellipse(j.x, j.y - 3, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
+    const sx = j.state === 'warn' ? Math.sin(tick * 1.9) * 3 : 0;
+    const jg = ctx.createRadialGradient(j.x - 3 + sx, j.y - 12, 1, j.x + sx, j.y - 9, 12);
+    jg.addColorStop(0, j.state === 'warn' ? '#e879f9' : '#f59e0b');
+    jg.addColorStop(1, j.state === 'warn' ? '#6b21a8' : '#78350f');
+    ctx.fillStyle = jg;
+    ctx.beginPath(); ctx.ellipse(j.x + sx, j.y - 9, 10, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a';
+    GameKit.roundRectPath(ctx, j.x - 7 + sx, j.y - 18, 14, 4, 2); ctx.fill();
+    ctx.fillStyle = '#fffbeb';
+    ctx.font = '700 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(j.state === 'warn' ? '!' : '?', j.x + sx, j.y - 5.5);
+  });
+
+  // Metallic Pins
+  pins.forEach(p => {
+    const pg = ctx.createLinearGradient(p.x - 6, p.y - 12, p.x + 6, p.y);
+    pg.addColorStop(0, '#f8fafc'); pg.addColorStop(1, '#64748b');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - 12); ctx.lineTo(p.x - 6, p.y); ctx.lineTo(p.x + 6, p.y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(p.x - 6, p.y - 2.5, 12, 2.5);
+  });
+
+  // Apples / Golden Fruit with soft halo
+  apples.forEach(a => {
+    if (a.got) return;
+    const bob = Math.sin(tick * 0.08 + a.ph) * 2;
+    const r = a.bonus ? 9 : 7.2;
+    const halo = ctx.createRadialGradient(a.x, a.y + bob, 1, a.x, a.y + bob, r * 2);
+    halo.addColorStop(0, a.bonus ? 'rgba(250,204,21,0.42)' : 'rgba(239,68,68,0.32)');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(a.x, a.y + bob, r * 2, 0, Math.PI * 2); ctx.fill();
+
+    const ag = ctx.createRadialGradient(a.x - 2.5, a.y + bob - 2.5, 1, a.x, a.y + bob, r);
+    ag.addColorStop(0, a.bonus ? '#fef08a' : '#fca5a5');
+    ag.addColorStop(1, a.bonus ? '#d97706' : '#dc2626');
+    ctx.fillStyle = ag;
+    ctx.beginPath(); ctx.arc(a.x, a.y + bob, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath(); ctx.ellipse(a.x + 2, a.y + bob - r - 1, 3.5, 1.8, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath(); ctx.arc(a.x - 2.5, a.y + bob - 2.5, 1.8, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Detailed undulating snakes
+  enemies.forEach(e => {
+    if (e.warn > 0 && Math.floor(e.warn / 4) % 2 === 0) return;
+    for (let seg = 3; seg >= 0; seg--) {
+      const wave = Math.sin(tick * 0.24 - seg * 0.9) * 2.4;
+      const sx = e.x - e.dir * seg * 5.2;
+      const sy = e.y - 6.5 - (seg === 0 ? 2 : 0) + (seg > 0 ? wave : 0);
+      const rad = seg === 0 ? 7.8 : 6.2 - seg * 0.9;
+      ctx.fillStyle = seg % 2 === 0 ? '#9333ea' : '#c084fc';
+      ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(e.x + e.dir * 3, e.y - 10, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 1.6;
+    const flick = Math.sin(tick * 0.5) > 0 ? 6 : 3;
+    ctx.beginPath(); ctx.moveTo(e.x + e.dir * 7, e.y - 7); ctx.lineTo(e.x + e.dir * (7 + flick), e.y - 7); ctx.stroke();
+  });
+
+  // Detailed Raccoon (striped tail, ears, mask, squash & stretch)
+  if (!(player.inv > 0 && Math.floor(player.inv / 4) % 2 === 0)) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    const sx = 1 / Math.sqrt(Math.max(0.6, player.squash));
+    const sy = player.squash;
+    ctx.scale(player.face * sx, sy);
+
+    // Shadow
+    if (player.onGround) {
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 1, 11, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    const wag = Math.sin(player.walk * 0.35) * 3;
+    // Striped fluffy tail
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6.5;
+    ctx.beginPath(); ctx.moveTo(-6, -6); ctx.quadraticCurveTo(-14, -9 + wag * 0.5, -18, -14 + wag); ctx.stroke();
+    ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(-11, -8 + wag * 0.3); ctx.lineTo(-14, -10.5 + wag * 0.55); ctx.stroke();
+    // Legs
+    const step = player.onGround || player.onLadder ? Math.sin(player.walk * 0.45) * 3.5 : 2;
+    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3.6;
+    ctx.beginPath(); ctx.moveTo(-3.5, -5); ctx.lineTo(-3.5 - step, 0); ctx.moveTo(3.5, -5); ctx.lineTo(3.5 + step, 0); ctx.stroke();
+    // Body
+    const bg = ctx.createRadialGradient(-2, -14, 2, 0, -11, 12);
+    bg.addColorStop(0, '#b45309'); bg.addColorStop(1, '#78350f');
+    ctx.fillStyle = bg;
+    GameKit.roundRectPath(ctx, -9.5, -21, 19, 17, 7); ctx.fill();
+    // Ears
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.arc(-6, -21, 3.8, 0, Math.PI * 2); ctx.arc(6, -21, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath(); ctx.arc(-6, -21, 1.8, 0, Math.PI * 2); ctx.arc(6, -21, 1.8, 0, Math.PI * 2); ctx.fill();
+    // Face cream patch & raccoon mask
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.ellipse(2, -15, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    GameKit.roundRectPath(ctx, -4.5, -18, 12.5, 4.8, 2.2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(4, -15.6, 1.5, 0, Math.PI * 2); ctx.arc(-1, -15.6, 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(8.5, -13, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  parts.draw(ctx);
+  floats.draw(ctx);
+
+  if (clearT > 0) {
+    ctx.fillStyle = 'rgba(10,15,28,0.72)';
+    GameKit.roundRectPath(ctx, W / 2 - 122, H / 2 - 30, 244, 60, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(250,204,21,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.font = '700 20px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('STAGE ' + stage + ' CLEAR!', W / 2, H / 2 + 7);
+  } else if (over) {
+    ctx.fillStyle = 'rgba(10,15,28,0.82)';
+    GameKit.roundRectPath(ctx, W / 2 - 126, H / 2 - 30, 252, 60, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(248,113,113,0.65)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#fb7185'; ctx.font = '700 19px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('GAME OVER · ' + score.toLocaleString() + '점', W / 2, H / 2 + 7);
+  }
+  ctx.restore();
+}
+
+LanGame.onMessage(msg => {
+  if (msg && msg.t === 'sc') LanGame.setPeerStatus('상대 ST' + msg.stage + ' · ' + msg.score.toLocaleString() + '점' + (msg.over ? ' (종료)' : ''));
+});
+LanGame.onSystem(ev => { if (ev.type === 'lan-rematch-start') newGame(); });
+
+document.getElementById('newBtn').onclick = newGame;
+function loop() { step(); render(); requestAnimationFrame(loop); }
+newGame();
+loop();
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@ button.icon-btn{padding:5px 8px;display:inline-flex;align-items:center;}
 .cell.fixed{color:var(--text);font-weight:600;}
 .cell.user{color:var(--accent);}
 .cell.peer{background:var(--peer);}
-.cell.same{background:var(--same);}
+.cell.same{background:var(--same);font-weight:700;color:var(--accent);}
 .cell.sel{background:var(--sel);outline:2px solid var(--accent);outline-offset:-2px;z-index:2;}
 .cell.err{background:var(--err);color:var(--errText);}
 .cell.flash{animation:unitFlash .55s ease-out;}
@@ -56,7 +56,7 @@ button.icon-btn{padding:5px 8px;display:inline-flex;align-items:center;}
 }
 .pause-veil.show{display:flex;}
 .nums{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;justify-content:center;}
-.num-btn{width:37px;height:43px;padding:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+.num-btn{width:38px;height:44px;box-shadow:0 2px 5px rgba(15,23,42,.06);transition:transform .08s,border-color .12s;padding:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
 .num-btn .n-main{font-size:14.5px;font-weight:600;line-height:1;}
 .num-btn .n-left{font-size:9.5px;color:var(--muted);line-height:1;}
 .num-btn.done{opacity:.35;}
