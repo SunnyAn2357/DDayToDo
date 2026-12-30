@@ -50,11 +50,12 @@ canvas{
   <span class="pill"><span class="dot" style="background:#34d399"></span>+ 생명</span>
   <span>· 폭탄벽돌(T) 연쇄폭발 · P 일시정지</span>
 </div>
+<script src="./lan_client.js"></script>
 <script>
 if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
 
-let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||localStorage.getItem('g_muted')==='1';
+let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||window.__safeStorage.get('g_muted')==='1';
 function beep(f,d=0.05,t='sine',v=0.06){
   if(muted)return;
   try{
@@ -69,7 +70,7 @@ const ICON_ON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const ICON_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 const soundBtn=document.getElementById('soundBtn');
 function renderSound(){soundBtn.innerHTML=muted?ICON_OFF:ICON_ON;}
-soundBtn.onclick=()=>{muted=!muted;localStorage.setItem('g_muted',muted?'1':'0');renderSound();};
+soundBtn.onclick=()=>{muted=!muted;window.__safeStorage.set('g_muted',muted?'1':'0');renderSound();};
 renderSound();
 
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
@@ -86,7 +87,7 @@ const STAGES=[
   {name:'파이널 코어',map:['3333T3333','322111223','X2T333T2X','221232122','2111T1112','112212211']}
 ];
 
-let stage=0,score=0,best=Number(localStorage.getItem('gbreak_best')||0),lives=3,combo=0;
+let stage=0,score=0,best=Number(window.__safeStorage.get('gbreak_best')||0),lives=3,combo=0;
 let px=216,pw=90,pwT=0,fireT=0,laserT=0,slowT=0,laserCd=0;
 let shake=0,stageBannerT=0,paused=false,over=false,win=false,launched=false;
 let bricks=[],balls=[],items=[],lasers=[],particles=[],floats=[],raf=0,keys={l:false,r:false};
@@ -121,8 +122,11 @@ function spawnParticles(x,y,col,n=10){
   }
 }
 function addFloat(x,y,text,col='#fff'){floats.push({x,y,text,col,life:1});}
+const IS_LAN=!!(window.LanGame&&LanGame.isLan);
+let lanRng=Math.random,lanWon=false,lanTick=0;
 function maybeDrop(x,y){
-  if(Math.random()>0.25)return;
+  const rnd=IS_LAN?lanRng:Math.random;
+  if(rnd()>0.25)return;
   const pool=[
     {type:'W',col:'#38bdf8',lbl:'W'},
     {type:'M',col:'#a78bfa',lbl:'M'},
@@ -131,7 +135,7 @@ function maybeDrop(x,y){
     {type:'S',col:'#facc15',lbl:'S'},
     {type:'+',col:'#34d399',lbl:'+'}
   ];
-  items.push({x,y,vy:2.1,...pool[Math.floor(Math.random()*pool.length)]});
+  items.push({x,y,vy:2.1,...pool[Math.floor(rnd()*pool.length)]});
 }
 function applyItem(it){
   beep(700,0.09,'triangle',0.07);
@@ -153,7 +157,7 @@ function damageBrick(br,dmg){
   combo++;
   const mult=Math.min(6,1+Math.floor(combo/4));
   const pts=10*mult;
-  score+=pts;if(score>best){best=score;localStorage.setItem('gbreak_best',best);}
+  score+=pts;if(score>best){best=score;window.__safeStorage.set('gbreak_best',best);}
   spawnParticles(br.x+BW/2,br.y+BH/2,br.col,br.hp<=0?12:5);
   beep(360+Math.min(440,combo*28),0.045,'triangle',0.06);
   if(combo>=4&&combo%4===0)addFloat(br.x+BW/2,br.y,`x${mult} COMBO!`,'#fde047');
@@ -171,9 +175,11 @@ function damageBrick(br,dmg){
   }
 }
 function start(){
-  stage=0;score=0;lives=3;over=false;win=false;paused=false;px=215;
+  if(IS_LAN)lanRng=LanGame.rng(LanGame.seed);
+  stage=0;score=0;lives=3;over=false;win=false;lanWon=false;paused=false;px=215;lanTick=0;
   document.getElementById('pauseBtn').textContent='일시정지';
   loadStage(0);cancelAnimationFrame(raf);loop();
+  if(IS_LAN)LanGame.setPeerStatus('상대: ST 1 · 0점 · 기회 3');
 }
 function update(){
   if(keys.l)px=Math.max(0,px-7);
@@ -225,7 +231,8 @@ function update(){
     }
     if(balls.length===0){
       lives--;shake=7;beep(150,0.2,'sawtooth',0.06);
-      if(lives<=0)over=true;else resetBall();
+      if(lives<=0){over=true;if(IS_LAN)LanGame.send({act:'over',win:false,score,stage:stage+1});}
+      else{resetBall();if(IS_LAN)LanGame.send({act:'state',stage:stage+1,score,lives});}
     }
   }
   for(let i=lasers.length-1;i>=0;i--){
@@ -252,9 +259,10 @@ function update(){
   }
   if(bricks.every(b=>b.hp<=0||b.type==='steel')){
     stage++;
-    if(stage>=STAGES.length){win=true;over=true;beep(780,0.24,'triangle',0.08);}
-    else{beep(660,0.14,'triangle',0.07);loadStage(stage);}
+    if(stage>=STAGES.length){win=true;over=true;beep(780,0.24,'triangle',0.08);if(IS_LAN)LanGame.send({act:'over',win:true,score,stage:STAGES.length});}
+    else{beep(660,0.14,'triangle',0.07);loadStage(stage);if(IS_LAN)LanGame.send({act:'state',stage:stage+1,score,lives});}
   }
+  if(IS_LAN&&!over){lanTick++;if(lanTick>=28){lanTick=0;LanGame.send({act:'state',stage:stage+1,score,lives});}}
 }
 function draw(){
   ctx.save();
@@ -331,13 +339,13 @@ function draw(){
   if(over){
     ctx.fillStyle='rgba(15,23,42,.74)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#fff';ctx.font='600 22px Pretendard,Malgun Gothic,sans-serif';ctx.textAlign='center';
-    ctx.fillText(win?'전 스테이지 완전 정복!':'게임 종료',W/2,H/2-12);
+    ctx.fillText(lanWon?'LAN 서바이벌 승리!':(win?'전 스테이지 완전 정복!':'게임 종료'),W/2,H/2-12);
     ctx.fillStyle='#cbd5e1';ctx.font='400 13px Pretendard,Malgun Gothic,sans-serif';
     ctx.fillText(`최종 점수 ${score.toLocaleString()}점 (최고 ${best.toLocaleString()}점)`,W/2,H/2+18);
   }
   ctx.restore();
 }
-function loop(){if(!paused&&!over)update();draw();raf=requestAnimationFrame(loop);}
+function loop(){if(!paused&&!over&&(!IS_LAN||!LanGame.isPeerPaused))update();draw();raf=requestAnimationFrame(loop);}
 canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();px=Math.max(0,Math.min(W-pw,(e.clientX-r.left)*(W/r.width)-pw/2));});
 canvas.addEventListener('touchmove',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();px=Math.max(0,Math.min(W-pw,(e.touches[0].clientX-r.left)*(W/r.width)-pw/2));},{passive:false});
 canvas.addEventListener('click',()=>{if(!over&&!paused&&!launched)launched=true;});
@@ -350,6 +358,19 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>{if(e.code==='ArrowLeft')keys.l=false;if(e.code==='ArrowRight')keys.r=false;});
 document.getElementById('pauseBtn').onclick=()=>{if(over)return;paused=!paused;document.getElementById('pauseBtn').textContent=paused?'계속하기':'일시정지';};
 document.getElementById('restart').onclick=start;
+if(IS_LAN){
+  document.getElementById('restart').style.display='none';
+  LanGame.mountBar({roleLabel:'서바이벌'});
+  LanGame.onMessage(p=>{
+    if(!p)return;
+    if(p.act==='state')LanGame.setPeerStatus('상대: ST '+(p.stage||1)+' · '+(p.score||0).toLocaleString()+'점 · 기회 '+(p.lives??0));
+    else if(p.act==='over'&&!over){
+      if(p.win){over=true;lanWon=false;LanGame.setPeerStatus('상대 전 스테이지 클리어!',true);}
+      else{over=true;lanWon=true;beep(780,0.2,'triangle',0.08);LanGame.setPeerStatus('상대 탈락 · 승리!');}
+    }
+  });
+  LanGame.onSystem(ev=>{if(ev.type==='lan-rematch-start')start();});
+}
 start();
 
 /*STEALTH_BRIDGE_START*/

@@ -93,11 +93,12 @@ button.icon-btn{padding:5px 8px;display:inline-flex;align-items:center;}
 <div class="nums" id="nums"></div>
 <div class="msg" id="msg"></div>
 <div class="sub">방향키 이동 · 1~9 입력 · N 메모 모드 · Z 무르기 · 행/열/박스 완성 시 축하 효과</div>
+<script src="./lan_client.js"></script>
 <script>
 if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
 
-let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||localStorage.getItem('g_muted')==='1';
+let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||window.__safeStorage.get('g_muted')==='1';
 function beep(f,d=0.05,t='sine',v=0.05){
   if(muted)return;
   try{
@@ -112,7 +113,7 @@ const ICON_ON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const ICON_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 const soundBtn=document.getElementById('soundBtn');
 function renderSound(){soundBtn.innerHTML=muted?ICON_OFF:ICON_ON;}
-soundBtn.onclick=()=>{muted=!muted;localStorage.setItem('g_muted',muted?'1':'0');renderSound();};
+soundBtn.onclick=()=>{muted=!muted;window.__safeStorage.set('g_muted',muted?'1':'0');renderSound();};
 renderSound();
 
 let sol=[],board=[],fixed=[],notes=[],hist=[],sel=-1,noteMode=false,hints=3,mistakes=0,sec=0,tId=null,won=false,paused=false;
@@ -121,8 +122,10 @@ const gridEl=document.getElementById('grid'),numsEl=document.getElementById('num
 const diffSel=document.getElementById('diff'),noteBtn=document.getElementById('noteBtn'),undoBtn=document.getElementById('undoBtn'),hintBtn=document.getElementById('hintBtn'),errEl=document.getElementById('errEl'),timeEl=document.getElementById('timeEl'),bestEl=document.getElementById('bestEl'),pauseVeil=document.getElementById('pauseVeil');
 
 function bestKey(){return 'gsudoku_best_'+diffSel.value;}
-function showBest(){const b=localStorage.getItem(bestKey());bestEl.textContent=b?`최고 ${b}초`:'최고 -';}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const IS_LAN=!!(window.LanGame&&LanGame.isLan);
+let lanRng=Math.random,lanTotalBlanks=46;
+function showBest(){const b=window.__safeStorage.get(bestKey());bestEl.textContent=b?`최고 ${b}초`:'최고 -';}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor((IS_LAN?lanRng():Math.random())*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // True backtracking full Sudoku board generator
 function generateSolved(){
@@ -151,15 +154,21 @@ function undo(){
   const p=hist.pop();board=p.b;notes=p.n.map(a=>new Set(a));beep(300,0.04);render();
 }
 function makePuzzle(){
+  if(IS_LAN){
+    const d=(LanGame.opts&&LanGame.opts.diff)||'med';
+    diffSel.value=d==='easy'?'36':(d==='hard'?'54':'46');
+    lanRng=LanGame.rng(LanGame.seed);
+  }
   sol=generateSolved();
-  board=[...sol];const remove=Number(diffSel.value);
+  board=[...sol];const remove=Number(diffSel.value);lanTotalBlanks=remove;
   const idx=shuffle(Array.from({length:81},(_,i)=>i));
   for(let k=0;k<remove;k++)board[idx[k]]=0;
   fixed=board.map(v=>v!==0);notes=Array.from({length:81},()=>new Set());
   hist=[];sel=-1;hints=3;mistakes=0;sec=0;won=false;paused=false;flashCells.clear();
   pauseVeil.classList.remove('show');
-  clearInterval(tId);tId=setInterval(()=>{if(!won&&!paused){sec++;timeEl.textContent=sec+'초';}},1000);
+  clearInterval(tId);tId=setInterval(()=>{if(!won&&!paused&&(!IS_LAN||!LanGame.isPeerPaused)){sec++;timeEl.textContent=sec+'초';}},1000);
   timeEl.textContent='0초';msgEl.textContent='';showBest();render();
+  if(IS_LAN){LanGame.setPeerProgress(0);LanGame.setPeerStatus('상대: 0% · 동일 퍼즐 시작!');}
 }
 function sameUnit(a,b){
   const r1=Math.floor(a/9),c1=a%9,r2=Math.floor(b/9),c2=b%9;
@@ -196,11 +205,22 @@ function setNum(n){
     if(n>0)checkUnitComplete(sel);
   }
   render();
+  if(IS_LAN){
+    let filled=0;for(let i=0;i<81;i++)if(!fixed[i]&&board[i]===sol[i])filled++;
+    const pct=Math.round((filled/Math.max(1,lanTotalBlanks))*100);
+    LanGame.send({act:'prog',pct,mistakes,sec});
+  }
   if(board.every((v,i)=>v===sol[i])){
     won=true;clearInterval(tId);
-    const prev=localStorage.getItem(bestKey());
-    if(!prev||sec<Number(prev)){localStorage.setItem(bestKey(),String(sec));showBest();msgEl.textContent=`스도쿠 완성! 신기록 달성 (${sec}초 · 실수 ${mistakes}회)`;}
-    else msgEl.textContent=`스도쿠를 완성했습니다! (${sec}초 · 실수 ${mistakes}회)`;
+    if(IS_LAN){
+      LanGame.send({act:'win',sec,mistakes});
+      msgEl.textContent=`LAN 승리! (${sec}초 · 실수 ${mistakes}회)`;
+      LanGame.setPeerStatus('내 승리! ('+sec+'초)');
+    }else{
+      const prev=window.__safeStorage.get(bestKey());
+      if(!prev||sec<Number(prev)){window.__safeStorage.set(bestKey(),String(sec));showBest();msgEl.textContent=`스도쿠 완성! 신기록 달성 (${sec}초 · 실수 ${mistakes}회)`;}
+      else msgEl.textContent=`스도쿠를 완성했습니다! (${sec}초 · 실수 ${mistakes}회)`;
+    }
     beep(660,0.1,'triangle',0.07);setTimeout(()=>beep(880,0.18,'triangle',0.07),110);
   }
 }
@@ -283,6 +303,22 @@ document.getElementById('pauseBtn').onclick=()=>{if(won)return;paused=!paused;pa
 document.getElementById('resumeBtn').onclick=()=>{paused=false;pauseVeil.classList.remove('show');};
 document.getElementById('newBtn').onclick=makePuzzle;
 diffSel.onchange=makePuzzle;
+if(IS_LAN){
+  diffSel.style.display='none';document.getElementById('newBtn').style.display='none';hintBtn.style.display='none';
+  LanGame.mountBar({roleLabel:'레이스',showProgress:true});
+  LanGame.onMessage(p=>{
+    if(!p)return;
+    if(p.act==='prog'){
+      LanGame.setPeerProgress(p.pct||0);
+      LanGame.setPeerStatus('상대: '+(p.pct||0)+'% · 실수 '+(p.mistakes||0));
+    }else if(p.act==='win'&&!won){
+      won=true;clearInterval(tId);LanGame.setPeerProgress(100);
+      msgEl.textContent='상대방이 먼저 완성했습니다! ('+(p.sec||0)+'초)';
+      LanGame.setPeerStatus('상대 승리 ('+(p.sec||0)+'초)',true);
+    }
+  });
+  LanGame.onSystem(ev=>{if(ev.type==='lan-rematch-start')makePuzzle();});
+}
 makePuzzle();
 
 /*STEALTH_BRIDGE_START*/

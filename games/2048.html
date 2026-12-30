@@ -126,11 +126,12 @@ canvas.fx{position:absolute;inset:0;pointer-events:none;z-index:8;border-radius:
   </div>
 </div>
 <div class="footer">방향키 · WASD · 마우스/터치 스와이프 · Z 무르기</div>
+<script src="./lan_client.js"></script>
 <script>
 if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
 
-let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||localStorage.getItem('g_muted')==='1';
+let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||window.__safeStorage.get('g_muted')==='1';
 function playChord(val,combo){
   if(muted)return;
   try{
@@ -159,7 +160,7 @@ const ICON_ON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const ICON_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 const soundBtn=document.getElementById('soundBtn');
 function renderSound(){soundBtn.innerHTML=muted?ICON_OFF:ICON_ON;}
-soundBtn.onclick=()=>{muted=!muted;localStorage.setItem('g_muted',muted?'1':'0');renderSound();};
+soundBtn.onclick=()=>{muted=!muted;window.__safeStorage.set('g_muted',muted?'1':'0');renderSound();};
 renderSound();
 
 const boardBg=document.getElementById('boardBg'),tileLayer=document.getElementById('tileLayer');
@@ -173,8 +174,8 @@ let grid=[],tiles=new Map(),score=0,moves=0,combo=0,hist=[],won2048=false,keepPl
 let sparks=[],fxRaf=0;
 
 function bestKey(){return 'g2048_best_'+N;}
-function getBest(){return Number(localStorage.getItem(bestKey())||0);}
-function setBest(v){localStorage.setItem(bestKey(),String(v));}
+function getBest(){return Number(window.__safeStorage.get(bestKey())||0);}
+function setBest(v){window.__safeStorage.set(bestKey(),String(v));}
 function posPx(rc){return rc*(CELL+GAP);}
 function fontFor(v){
   const base=N===4?26:21;
@@ -234,20 +235,25 @@ function showPop(val){
   const el=document.createElement('span');el.className='score-pop';el.textContent='+'+val;
   scoreBox.appendChild(el);setTimeout(()=>el.remove(),700);
 }
+const IS_LAN=!!(window.LanGame&&LanGame.isLan);
+let lanRng=Math.random,lanPeerOver=false,lanPeerScore=0,lanLocalOver=false;
 function addRandom(){
   const empty=[];
   for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!grid[r][c])empty.push([r,c]);
   if(!empty.length)return;
-  const [r,c]=empty[Math.floor(Math.random()*empty.length)];
-  const t={id:nextId++,v:Math.random()<0.9?2:4,r,c,el:null};
+  const rnd=IS_LAN?lanRng:Math.random;
+  const [r,c]=empty[Math.floor(rnd()*empty.length)];
+  const t={id:nextId++,v:rnd()<0.9?2:4,r,c,el:null};
   grid[r][c]=t;tiles.set(t.id,t);createTileEl(t,true,false);
 }
 function init(){
+  if(IS_LAN){sizeSel.value='4';lanRng=LanGame.rng(LanGame.seed);lanPeerOver=false;lanPeerScore=0;lanLocalOver=false;}
   N=Number(sizeSel.value);buildGridBg();
   grid=Array.from({length:N},()=>Array(N).fill(null));
   tiles.clear();tileLayer.innerHTML='';score=0;moves=0;combo=0;hist=[];won2048=false;keepPlaying=false;busy=false;
   overlay.classList.remove('show');
   addRandom();addRandom();updateStats();
+  if(IS_LAN)LanGame.setPeerStatus('상대: 0점 (최대 2)');
 }
 function snapshot(){
   const mat=grid.map(row=>row.map(t=>t?t.v:0));
@@ -267,7 +273,7 @@ function restoreSnapshot(s){
 }
 function undo(){if(!hist.length||busy)return;restoreSnapshot(hist.pop());playTick();}
 
-function move(dr,dc){
+function move(dr,dc){if(window.LanGame&&LanGame.isPaused)return;
   if(busy||overlay.classList.contains('show'))return;
   const rows=[...Array(N).keys()],cols=[...Array(N).keys()];
   if(dr===1)rows.reverse();
@@ -323,13 +329,34 @@ function move(dr,dc){
     toRemove.forEach(t=>{if(t.el)t.el.remove();tiles.delete(t.id);});
     toCreate.forEach(t=>{tiles.set(t.id,t);createTileEl(t,false,true);if(t.v>=16)spawnSpark(t.r,t.c,t.v);});
     addRandom();updateStats();busy=false;
+    const mx=Number(maxTileEl.textContent)||2;
+    if(IS_LAN)LanGame.send({act:'prog',score,maxTile:mx,moves});
 
     if(!won2048&&!keepPlaying&&grid.flat().some(t=>t&&t.v>=2048)){
       won2048=true;playChord(2048,3);
-      ovTitle.textContent='2048 달성!';ovSub.textContent=`${moves}수 · ${score.toLocaleString()}점 — 계속 도전해 4096을 노려보세요.`;
-      contBtn.style.display='inline-block';overlay.classList.add('show');
+      if(IS_LAN){
+        LanGame.send({act:'win2048',score,moves});
+        ovTitle.textContent='2048 LAN 승리!';ovSub.textContent=`${moves}수 · ${score.toLocaleString()}점으로 먼저 2048을 달성했습니다!`;
+        contBtn.style.display='none';overlay.classList.add('show');
+        LanGame.setPeerStatus('내 승리! (2048 달성)');
+      }else{
+        ovTitle.textContent='2048 달성!';ovSub.textContent=`${moves}수 · ${score.toLocaleString()}점 — 계속 도전해 4096을 노려보세요.`;
+        contBtn.style.display='inline-block';overlay.classList.add('show');
+      }
     }else if(isOver()){
-      ovTitle.textContent='게임 종료';ovSub.textContent=`최종 점수 ${score.toLocaleString()}점 · 최대 타일 ${maxTileEl.textContent}`;
+      lanLocalOver=true;
+      if(IS_LAN){
+        LanGame.send({act:'over',score,maxTile:mx});
+        if(lanPeerOver){
+          const win=score>=lanPeerScore;
+          ovTitle.textContent=win?'LAN 승리!':'LAN 패배';
+          ovSub.textContent=`내 점수 ${score.toLocaleString()} vs 상대 ${lanPeerScore.toLocaleString()}`;
+        }else{
+          ovTitle.textContent='게임 종료';ovSub.textContent=`최종 ${score.toLocaleString()}점 · 상대 결과 대기 중...`;
+        }
+      }else{
+        ovTitle.textContent='게임 종료';ovSub.textContent=`최종 점수 ${score.toLocaleString()}점 · 최대 타일 ${maxTileEl.textContent}`;
+      }
       contBtn.style.display='none';overlay.classList.add('show');
     }
   },120);
@@ -362,6 +389,31 @@ sizeSel.onchange=init;undoBtn.onclick=undo;
 document.getElementById('newBtn').onclick=init;
 document.getElementById('ovNewBtn').onclick=init;
 contBtn.onclick=()=>{keepPlaying=true;overlay.classList.remove('show');};
+if(IS_LAN){
+  sizeSel.style.display='none';undoBtn.style.display='none';
+  document.getElementById('newBtn').style.display='none';document.getElementById('ovNewBtn').style.display='none';
+  LanGame.mountBar({roleLabel:'배틀'});
+  LanGame.onMessage(p=>{
+    if(!p)return;
+    if(p.act==='prog'){
+      lanPeerScore=p.score||0;
+      LanGame.setPeerStatus('상대: '+lanPeerScore.toLocaleString()+'점 (최대 '+(p.maxTile||2)+')');
+    }else if(p.act==='win2048'&&!won2048){
+      ovTitle.textContent='상대방 2048 달성';ovSub.textContent='상대가 먼저 2048을 완성했습니다. ('+(p.score||0).toLocaleString()+'점)';
+      contBtn.style.display='none';overlay.classList.add('show');
+      LanGame.setPeerStatus('상대 승리 (2048)',true);
+    }else if(p.act==='over'){
+      lanPeerOver=true;lanPeerScore=p.score||0;
+      LanGame.setPeerStatus('상대 종료: '+lanPeerScore.toLocaleString()+'점');
+      if(lanLocalOver){
+        const win=score>=lanPeerScore;
+        ovTitle.textContent=win?'LAN 승리!':'LAN 패배';
+        ovSub.textContent=`내 점수 ${score.toLocaleString()} vs 상대 ${lanPeerScore.toLocaleString()}`;
+      }
+    }
+  });
+  LanGame.onSystem(ev=>{if(ev.type==='lan-rematch-start')init();});LanGame.onPause(()=>{});
+}
 init();
 
 /*STEALTH_BRIDGE_START*/

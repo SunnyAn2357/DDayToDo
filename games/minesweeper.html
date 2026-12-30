@@ -84,11 +84,12 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:200;}
 <div id="msg" class="msg"></div>
 <div class="hint">좌클릭: 열기 · 우클릭: 깃발 · 열린 숫자 클릭: 주변 자동 열기(코드)</div>
 <canvas class="confetti" id="confettiC"></canvas>
+<script src="./lan_client.js"></script>
 <script>
 if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
 
-let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||localStorage.getItem('g_muted')==='1';
+let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||window.__safeStorage.get('g_muted')==='1';
 function beep(f,d=0.05,t='sine',v=0.05){
   if(muted)return;
   try{
@@ -110,7 +111,7 @@ const ICON_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stro
 
 const soundBtn=document.getElementById('soundBtn'),faceBtn=document.getElementById('faceBtn');
 function renderSound(){soundBtn.innerHTML=muted?ICON_OFF:ICON_ON;}
-soundBtn.onclick=()=>{muted=!muted;localStorage.setItem('g_muted',muted?'1':'0');renderSound();};
+soundBtn.onclick=()=>{muted=!muted;window.__safeStorage.set('g_muted',muted?'1':'0');renderSound();};
 renderSound();
 
 let cols=9,rows=9,mines=10,grid=[],started=false,over=false,sec=0,tId=null,flagged=0,opened=0,flagMode=false,qMode=false;
@@ -118,7 +119,7 @@ const board=document.getElementById('board'),minesEl=document.getElementById('mi
 const levelSel=document.getElementById('level'),flagModeBtn=document.getElementById('flagModeBtn'),qModeBtn=document.getElementById('qModeBtn'),confC=document.getElementById('confettiC');
 
 function bestKey(){return 'gmine_best_'+levelSel.value;}
-function showBest(){const b=localStorage.getItem(bestKey());bestEl.textContent=b?`최고 ${b}초`:'최고 -';}
+function showBest(){const b=window.__safeStorage.get(bestKey());bestEl.textContent=b?`최고 ${b}초`:'최고 -';}
 function launchConfetti(){
   confC.width=window.innerWidth;confC.height=window.innerHeight;
   const c2=confC.getContext('2d'),cols=['#6366f1','#38bdf8','#34d399','#fbbf24','#fb7185'];
@@ -135,7 +136,14 @@ function launchConfetti(){
   }
   tick();
 }
+const IS_LAN=!!(window.LanGame&&LanGame.isLan);
+let lanRng=Math.random;
 function init(){
+  if(IS_LAN){
+    const d=(LanGame.opts&&LanGame.opts.diff)||'med';
+    levelSel.value=(d==='easy')?'9,9,10':'16,16,40';
+    lanRng=LanGame.rng(LanGame.seed);
+  }
   [cols,rows,mines]=levelSel.value.split(',').map(Number);
   clearInterval(tId);tId=null;sec=0;started=false;over=false;flagged=0;opened=0;
   timerEl.textContent='0초';minesEl.textContent='남음 '+mines;msgEl.textContent='';
@@ -150,6 +158,11 @@ function init(){
     el.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(i);});
     board.appendChild(el);
   });
+  if(IS_LAN){
+    const startIdx=Math.floor(rows/2)*cols+Math.floor(cols/2);
+    reveal(startIdx);
+    LanGame.setPeerProgress(0);LanGame.setPeerStatus('상대: 0% · 동시 시작!');
+  }
 }
 document.addEventListener('mouseup',()=>{if(!over)faceBtn.innerHTML=FACE_NORMAL;});
 function neighbors(i){
@@ -162,9 +175,9 @@ function neighbors(i){
 }
 function placeMines(safeIdx){
   const safe=new Set([safeIdx,...neighbors(safeIdx)]);let placed=0;
-  while(placed<mines){const idx=Math.floor(Math.random()*grid.length);if(!safe.has(idx)&&!grid[idx].mine){grid[idx].mine=true;placed++;}}
+  while(placed<mines){const idx=Math.floor((IS_LAN?lanRng():Math.random())*grid.length);if(!safe.has(idx)&&!grid[idx].mine){grid[idx].mine=true;placed++;}}
   grid.forEach((cell,i)=>{if(!cell.mine)cell.n=neighbors(i).filter(k=>grid[k].mine).length;});
-  started=true;tId=setInterval(()=>{sec++;timerEl.textContent=sec+'초';},1000);
+  started=true;tId=setInterval(()=>{if(!IS_LAN||!LanGame.isPeerPaused){sec++;timerEl.textContent=sec+'초';}},1000);
 }
 function toggleFlag(i){
   if(over||grid[i].open)return;
@@ -206,26 +219,58 @@ function reveal(i){
         if(c.mine&&!c.flag){board.children[k].classList.add('mine');board.children[k].innerHTML=SVG_MINE;}
         else if(!c.mine&&c.flag){board.children[k].classList.add('wrong-flag');board.children[k].textContent='×';}
       });
-      msgEl.textContent='지뢰를 밟았습니다. 위 표정 버튼을 눌러 다시 도전하세요.';return;
+      if(IS_LAN){LanGame.send({act:'boom',sec});msgEl.textContent='지뢰 폭발! LAN 패배 (재대국 가능)';}
+      else msgEl.textContent='지뢰를 밟았습니다. 위 표정 버튼을 눌러 다시 도전하세요.';
+      return;
     }
     if(cell.n>0){el.textContent=cell.n;el.classList.add('c'+cell.n,'num');}
     else neighbors(cur).forEach(k=>{if(!grid[k].open&&!grid[k].flag)stack.push(k);});
   }
   if(openCount>0)beep(openCount>4?500:360,0.04,'triangle',0.04);
+  if(IS_LAN&&!over){
+    const pct=Math.round((opened/(grid.length-mines))*100);
+    LanGame.send({act:'prog',pct,sec});
+  }
   if(opened===grid.length-mines){
     over=true;clearInterval(tId);faceBtn.innerHTML=FACE_WIN;launchConfetti();
     grid.forEach((c,k)=>{if(c.mine&&!c.flag){board.children[k].classList.add('safe-flag');board.children[k].innerHTML=SVG_FLAG;}});
     minesEl.textContent='남음 0';
-    const prev=localStorage.getItem(bestKey());
-    if(!prev||sec<Number(prev)){localStorage.setItem(bestKey(),String(sec));showBest();msgEl.textContent=`클리어! 신기록 달성 (${sec}초)`;}
-    else msgEl.textContent=`클리어했습니다! (${sec}초)`;
+    if(IS_LAN){
+      LanGame.send({act:'win',sec});
+      msgEl.textContent=`LAN 승리! (${sec}초 완주)`;
+      LanGame.setPeerStatus('내 승리! ('+sec+'초)');
+    }else{
+      const prev=window.__safeStorage.get(bestKey());
+      if(!prev||sec<Number(prev)){window.__safeStorage.set(bestKey(),String(sec));showBest();msgEl.textContent=`클리어! 신기록 달성 (${sec}초)`;}
+      else msgEl.textContent=`클리어했습니다! (${sec}초)`;
+    }
     beep(660,0.1,'triangle',0.07);setTimeout(()=>beep(880,0.18,'triangle',0.07),100);
   }
 }
 flagModeBtn.onclick=()=>{flagMode=!flagMode;flagModeBtn.classList.toggle('active',flagMode);};
 qModeBtn.onclick=()=>{qMode=!qMode;qModeBtn.classList.toggle('active',qMode);};
-faceBtn.onclick=init;
+faceBtn.onclick=()=>{if(!IS_LAN)init();};
 levelSel.onchange=init;
+if(IS_LAN){
+  levelSel.style.display='none';
+  LanGame.mountBar({roleLabel:'레이스',showProgress:true});
+  LanGame.onMessage(p=>{
+    if(!p)return;
+    if(p.act==='prog'){
+      LanGame.setPeerProgress(p.pct||0);
+      LanGame.setPeerStatus('상대: '+(p.pct||0)+'% ('+(p.sec||0)+'초)');
+    }else if(p.act==='win'&&!over){
+      over=true;clearInterval(tId);LanGame.setPeerProgress(100);
+      msgEl.textContent='상대방이 먼저 클리어했습니다! ('+(p.sec||0)+'초)';
+      LanGame.setPeerStatus('상대 승리 ('+(p.sec||0)+'초)',true);
+    }else if(p.act==='boom'&&!over){
+      over=true;clearInterval(tId);faceBtn.innerHTML=FACE_WIN;launchConfetti();
+      msgEl.textContent='상대방이 지뢰를 밟았습니다! LAN 승리!';
+      LanGame.setPeerStatus('상대 지뢰 폭발 · 승리!');
+    }
+  });
+  LanGame.onSystem(ev=>{if(ev.type==='lan-rematch-start')init();});
+}
 init();
 
 /*STEALTH_BRIDGE_START*/

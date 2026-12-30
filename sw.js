@@ -1,12 +1,13 @@
 /* =====================================================================
  * PWA Service Worker for D-Day 일정관리 (PWA Icon & Maskable Support)
  * ===================================================================== */
-const APP_VERSION = '2.6.14';
-const CACHE_NAME = 'todo-pwa-v2.6.14';
+const APP_VERSION = '2.7.0';
+const CACHE_NAME = 'todo-pwa-v2.7.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
+  './miryang_bi.png',
   './favicon.ico',
   './apple-touch-icon.png',
   './icon-32.png',
@@ -109,12 +110,14 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cachedResponse) => {
       if (cachedResponse) {
         // 캐시 히트 시에도 백그라운드에서 최신 버전 페치하여 캐시 갱신 (Stale-While-Revalidate)
-        fetch(req).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const resClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-          }
-        }).catch(() => {});
+        event.waitUntil(
+          fetch(req).then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+              const resClone = networkResponse.clone();
+              return caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
+            }
+          }).catch(() => {})
+        );
         return cachedResponse;
       }
       return fetch(req).then((networkResponse) => {
