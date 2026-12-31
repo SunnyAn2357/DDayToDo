@@ -10301,7 +10301,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.8.1';
+      window.APP_VERSION = 'v2.8.2';
 
       /* =====================================================================
        * [V2.6.4] 무거운 모듈 지연 로딩 헬퍼 (체감 속도 유지 + 시작 메모리 절감)
@@ -27443,6 +27443,14 @@ function getRandomAppQuote() {
         if (!modal.open) {
           modal.showModal();
           safePushModalState('miniGameModal');
+        }
+        const ifr = modal.querySelector('iframe');
+        if (ifr) {
+          const focusGame = () => {
+            try { ifr.focus(); ifr.contentWindow && ifr.contentWindow.focus(); } catch (_) {}
+          };
+          ifr.addEventListener('load', focusGame, { once: true });
+          setTimeout(focusGame, 60);
         }
       }
       window.addEventListener('message', (ev) => {
