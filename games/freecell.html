@@ -256,42 +256,34 @@ html,body{
   75%{transform:translateX(4px);}
 }
 
-/* Card Corner Indices */
-.c-corner{
-  position:absolute;display:flex;flex-direction:column;align-items:center;
-  width:15px;line-height:1;pointer-events:none;
+/* Authentic Real Playing Card Artwork (CC0 Public Domain) */
+.c-img{
+  width:100%;height:100%;display:block;object-fit:cover;
+  border-radius:inherit;pointer-events:none;
 }
-.c-corner.tl{top:4px;left:3px;}
-.c-corner.br{bottom:4px;right:3px;transform:rotate(180deg);}
+.card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0.8px 0 rgba(255,255,255,0.85),inset 0 0 0 0.5px rgba(15,23,42,0.08);
+}
+/* 4-Color Deck Support: Royal Blue Diamonds + Emerald Green Clubs */
+body.deck-4c .card.s-D.is-pip .c-img{
+  filter:hue-rotate(218deg) saturate(1.22) brightness(0.96);
+}
+.c-4c-badge{
+  display:none;position:absolute;z-index:3;pointer-events:none;
+  width:15px;padding:2px 0;border-radius:2px;
+  background:#ffffff;
+  flex-direction:column;align-items:center;line-height:1;
+}
+.c-4c-badge.tl{top:2px;left:2px;}
+.c-4c-badge.br{bottom:2px;right:2px;transform:rotate(180deg);}
+body.deck-4c .card.s-D .c-4c-badge,
+body.deck-4c .card.s-C .c-4c-badge{display:flex;}
 .c-rank{
-  font-size:12px;font-weight:700;letter-spacing:-0.05em;
+  font-size:11.5px;font-weight:700;letter-spacing:-0.05em;
   font-variant-numeric:tabular-nums;
 }
 .c-suit-sm{width:9px;height:9px;margin-top:1px;display:block;}
-
-/* Card Face Art (Pips & Court Frame) */
-.c-face{
-  position:absolute;inset:12px 15px;
-  pointer-events:none;
-}
-.c-pip{
-  position:absolute;width:13px;height:13px;
-  transform:translate(-50%,-50%);
-}
-.c-pip.inv{transform:translate(-50%,-50%) rotate(180deg);}
-.c-ace{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-}
-.c-ace svg{width:32px;height:32px;}
-.c-court{
-  position:absolute;inset:0;
-  border:0.8px solid var(--court-frame);
-  border-radius:3px;
-  background:linear-gradient(180deg,rgba(181,142,71,0.06) 0%,rgba(181,142,71,0.01) 50%,rgba(181,142,71,0.06) 100%);
-  display:flex;align-items:center;justify-content:center;
-  overflow:hidden;
-}
-.c-court svg{width:100%;height:100%;display:block;}
 
 /* Drag Layer & Victory Cascade */
 .drag-layer{position:fixed;inset:0;pointer-events:none;z-index:900;}
@@ -594,7 +586,7 @@ soundBtn.onclick = () => {
 renderSound();
 
 // ============================================================
-// 3. Authentic Vector Playing Card SVG Artwork
+// 3. Authentic Real Playing Card Artwork (CC0 Public Domain)
 // ============================================================
 const SUITS = ['C', 'D', 'H', 'S']; // MS FreeCell canonical suit order
 const RED = { S: false, C: false, H: true, D: true };
@@ -608,51 +600,32 @@ const SUIT_PATHS = {
 function suitSvg(s, cls) {
   return `<svg class="${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${SUIT_PATHS[s]}</svg>`;
 }
-
-// Traditional Playing Card Pip Coordinates [x%, y%, inverted]
-const PIP_LAYOUTS = {
-  2: [[50, 18, 0], [50, 82, 1]],
-  3: [[50, 16, 0], [50, 50, 0], [50, 84, 1]],
-  4: [[26, 18, 0], [74, 18, 0], [26, 82, 1], [74, 82, 1]],
-  5: [[26, 18, 0], [74, 18, 0], [50, 50, 0], [26, 82, 1], [74, 82, 1]],
-  6: [[26, 16, 0], [74, 16, 0], [26, 50, 0], [74, 50, 0], [26, 84, 1], [74, 84, 1]],
-  7: [[26, 15, 0], [74, 15, 0], [50, 32, 0], [26, 50, 0], [74, 50, 0], [26, 85, 1], [74, 85, 1]],
-  8: [[26, 15, 0], [74, 15, 0], [50, 32, 0], [26, 50, 0], [74, 50, 0], [50, 68, 1], [26, 85, 1], [74, 85, 1]],
-  9: [[25, 13, 0], [75, 13, 0], [25, 37, 0], [75, 37, 0], [50, 50, 0], [25, 63, 1], [75, 63, 1], [25, 87, 1], [75, 87, 1]],
-  10: [[25, 12, 0], [75, 12, 0], [50, 24, 0], [25, 37, 0], [75, 37, 0], [25, 63, 1], [75, 63, 1], [50, 76, 1], [25, 88, 1], [75, 88, 1]]
-};
-
-function courtArtSvg(rank, suit) {
-  const crown = rank === 13
-    ? '<path d="M12 24 L15 14 L22 19 L28 11 L34 19 L41 14 L44 24 Z" fill="var(--court-gold)" opacity="0.88"/><rect x="12" y="25" width="32" height="3" rx="1.2" fill="currentColor" opacity="0.85"/>'
-    : rank === 12
-    ? '<path d="M14 24 L18 15 L24 20 L28 12 L32 20 L38 15 L42 24 Z" fill="var(--court-gold)" opacity="0.85"/><circle cx="28" cy="10" r="2.2" fill="currentColor" opacity="0.85"/><circle cx="18" cy="13.5" r="1.5" fill="var(--court-gold)"/><circle cx="38" cy="13.5" r="1.5" fill="var(--court-gold)"/>'
-    : '<path d="M15 24 C17 15 24 12 31 12 C37 12 41 15 41 24 Z" fill="currentColor" opacity="0.82"/><path d="M29 12 C34 7 40 7 43 11" fill="none" stroke="var(--court-gold)" stroke-width="2" stroke-linecap="round"/><rect x="14" y="24" width="28" height="2.6" rx="1" fill="var(--court-gold)"/>';
-  const sash = '<line x1="8" y1="42" x2="48" y2="42" stroke="var(--court-gold)" stroke-width="0.9" opacity="0.55"/>';
-  const suitInner = `<g transform="translate(18,31) scale(0.84)">${SUIT_PATHS[suit]}</g>`;
-  const lowerMirror = `<g transform="translate(56,84) rotate(180)">${crown}</g>`;
-  return `<svg viewBox="0 0 56 84" aria-hidden="true">${crown}${sash}${suitInner}${lowerMirror}</svg>`;
+function cardAssetUrl(s, r) {
+  return './assets/cards/' + s + r + '.png';
 }
+const cardImgCache = {};
+(function preloadCards() {
+  for (const s of SUITS) {
+    for (let r = 1; r <= 13; r++) {
+      const im = new Image();
+      im.src = cardAssetUrl(s, r);
+      cardImgCache[s + r] = im;
+    }
+  }
+})();
 
 const cardFaceCache = new Map();
 function getCardInnerHtml(c) {
   const key = c.s + c.r;
   let cached = cardFaceCache.get(key);
   if (cached) return cached;
-  let face = '';
-  if (c.r === 1) {
-    const ring = c.s === 'S' ? '<circle cx="12" cy="12" r="10.8" fill="none" stroke="var(--court-gold)" stroke-width="0.6" opacity="0.55"/>' : '';
-    face = `<div class="c-ace"><svg viewBox="0 0 24 24" aria-hidden="true">${ring}${SUIT_PATHS[c.s]}</svg></div>`;
-  } else if (c.r >= 11) {
-    face = `<div class="c-court">${courtArtSvg(c.r, c.s)}</div>`;
-  } else {
-    const pips = PIP_LAYOUTS[c.r].map(([x, y, inv]) =>
-      `<span class="c-pip${inv ? ' inv' : ''}" style="left:${x}%;top:${y}%">${suitSvg(c.s)}</span>`
-    ).join('');
-    face = pips;
+  const imgTag = `<img class="c-img" src="${cardAssetUrl(c.s, c.r)}" alt="${RANKS[c.r]}${c.s}" draggable="false" decoding="async">`;
+  let badge = '';
+  if (c.s === 'D' || c.s === 'C') {
+    const corner = `<span class="c-rank">${RANKS[c.r]}</span>${suitSvg(c.s, 'c-suit-sm')}`;
+    badge = `<div class="c-4c-badge tl">${corner}</div><div class="c-4c-badge br">${corner}</div>`;
   }
-  const corner = `<span class="c-rank">${RANKS[c.r]}</span>${suitSvg(c.s, 'c-suit-sm')}`;
-  cached = `<div class="c-corner tl">${corner}</div><div class="c-face">${face}</div><div class="c-corner br">${corner}</div>`;
+  cached = imgTag + badge;
   cardFaceCache.set(key, cached);
   return cached;
 }
@@ -1332,7 +1305,7 @@ document.addEventListener('pointerup', e => {
 // ============================================================
 function createCardDom(c, topPx, isSel, isHint, movable) {
   const el = document.createElement('div');
-  el.className = `card s-${c.s}${movable ? ' movable' : ''}${isSel ? ' sel' : ''}${isHint ? ' hint-src' : ''}`;
+  el.className = `card s-${c.s}${c.r <= 10 ? ' is-pip' : ''}${movable ? ' movable' : ''}${isSel ? ' sel' : ''}${isHint ? ' hint-src' : ''}`;
   el.dataset.cid = c.id;
   el.style.top = topPx + 'px';
   el.innerHTML = getCardInnerHtml(c);
@@ -1474,22 +1447,23 @@ function startCascade() {
       active.y = cascadeC.height - 104;
       active.vy = -Math.abs(active.vy) * 0.80;
     }
-    ctx.fillStyle = '#fdfcfa';
-    ctx.strokeStyle = 'rgba(24,24,27,0.22)';
+    const img = cardImgCache[active.card.s + active.card.r];
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(active.x, active.y, 74, 104, 6);
+    ctx.clip();
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, active.x, active.y, 74, 104);
+    } else {
+      ctx.fillStyle = '#fdfcfa';
+      ctx.fillRect(active.x, active.y, 74, 104);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(24,24,27,0.24)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(active.x, active.y, 74, 104, 6);
-    ctx.fill();
     ctx.stroke();
-    const isRed = RED[active.card.s];
-    const col = deck4c
-      ? ({ S: '#18181b', H: '#c82333', D: '#1d5fd6', C: '#157a4c' }[active.card.s])
-      : (isRed ? '#c82333' : '#18181b');
-    ctx.fillStyle = col;
-    ctx.font = '700 13px Pretendard, sans-serif';
-    ctx.fillText(RANKS[active.card.r] + ' ' + sym[active.card.s], active.x + 8, active.y + 19);
-    ctx.font = '600 28px Pretendard, sans-serif';
-    ctx.fillText(sym[active.card.s], active.x + 26, active.y + 62);
     if (active.x < -84 || active.x > cascadeC.width + 84) {
       if (idx < deck.length) launch(); else return;
     }

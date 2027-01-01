@@ -1,8 +1,8 @@
 /* =====================================================================
  * PWA Service Worker for D-Day 일정관리 (PWA Icon & Maskable Support)
  * ===================================================================== */
-const APP_VERSION = '2.8.7';
-const CACHE_NAME = 'todo-pwa-v2.8.7';
+const APP_VERSION = '2.8.8';
+const CACHE_NAME = 'todo-pwa-v2.8.8';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -67,7 +67,10 @@ const ASSETS_TO_CACHE = [
   './lib/fontawesome/webfonts/fa-solid-900.ttf',
   './lib/fontawesome/webfonts/fa-solid-900.woff2',
   './lib/fontawesome/webfonts/fa-v4compatibility.ttf',
-  './lib/fontawesome/webfonts/fa-v4compatibility.woff2'
+  './lib/fontawesome/webfonts/fa-v4compatibility.woff2',
+  './games/assets/cards/back.png',
+  ...['S', 'H', 'D', 'C'].flatMap((s) => Array.from({ length: 13 }, (_, i) => `./games/assets/cards/${s}${i + 1}.png`)),
+  ...Array.from({ length: 12 }, (_, m) => String(m + 1).padStart(2, '0')).flatMap((mm) => [1, 2, 3, 4].map((s) => `./games/assets/hwatu/m${mm}-0${s}.svg`))
 ];
 
 // 서비스워커 메시지 수신 (새 버전 배포 시 즉시 활성화 트리거)

@@ -201,18 +201,25 @@ html,body{
   position:relative;z-index:4;
 }
 
-/* Authentic Woodblock Hwatu Card */
+/* Authentic Real Hwatu Card (Wikimedia Commons CC BY-SA 4.0) */
 .hw{
-  width:48px;height:74px;border-radius:5px;
-  background:#161311;
-  border:2.2px solid #9f1a1a;
-  box-shadow:0 3px 7px rgba(0,0,0,0.42),inset 0 0 0 0.7px rgba(0,0,0,0.45);
+  width:50px;height:78px;border-radius:4.5px;
+  background:#9e1919;
+  border:1.8px solid #8c1414;
+  box-shadow:0 3px 8px rgba(0,0,0,0.48),inset 0 0 0 0.6px rgba(255,215,200,0.22);
   position:relative;overflow:hidden;flex-shrink:0;
   transition:transform .14s cubic-bezier(.22,1,.36,1),box-shadow .14s ease,border-color .14s ease;
 }
-.hand-row .hw{width:54px;height:82px;border-width:2.4px;border-radius:5.5px;}
-.hw.sm{width:30px;height:46px;border-width:1.4px;border-radius:3.5px;box-shadow:0 1px 3px rgba(0,0,0,0.4);}
-.hw svg{width:100%;height:100%;display:block;}
+.hw::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(135deg,rgba(255,255,255,0.13) 0%,rgba(255,255,255,0.02) 38%,rgba(0,0,0,0.08) 100%);
+}
+.hand-row .hw{width:56px;height:88px;border-width:2px;border-radius:5px;}
+.hw.sm{width:31px;height:49px;border-width:1.2px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.42);}
+.hw-img{
+  width:100%;height:100%;display:block;object-fit:fill;
+  pointer-events:none;user-select:none;-webkit-user-drag:none;
+}
 
 .hw.back{
   background:
@@ -251,15 +258,15 @@ html,body{
 .hw.kukjin-toggle:hover{transform:translateY(-3px);box-shadow:0 0 0 1.5px #fde047;}
 
 .hw-m{
-  position:absolute;top:2px;left:2px;
-  background:rgba(18,16,14,0.76);color:#f4f4f5;
+  position:absolute;top:2px;left:2px;z-index:3;
+  background:rgba(18,16,14,0.78);color:#f4f4f5;
   font-size:8.5px;font-weight:700;padding:0 3.5px;border-radius:2.5px;line-height:1.3;
   font-variant-numeric:tabular-nums;pointer-events:none;
 }
 body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
 .hw-tag{
-  position:absolute;bottom:2px;right:2px;
-  background:rgba(18,16,14,0.82);color:#fde68a;
+  position:absolute;bottom:2px;right:2px;z-index:3;
+  background:rgba(18,16,14,0.84);color:#fde68a;
   font-size:7.5px;font-weight:700;padding:0 3px;border-radius:2px;line-height:1.3;
   pointer-events:none;
 }
@@ -571,267 +578,29 @@ soundBtn.onclick = () => {
 renderSound();
 
 // ============================================================
-// 3. Authentic Korean Woodblock Hwatu SVG Generator (48 Cards)
+// 3. Authentic Korean Hwatu Card Assets (48 Offline SVGs)
+//    Wikimedia Commons Hwatu (CC BY-SA 4.0)
 // ============================================================
-const svgCache = new Map();
-
-function ribbonArt(ribType) {
-  if (ribType === 'r') {
-    // 전통 홍단 (붉은 시지 띠 + 붓글씨 장식선)
-    return '<g transform="translate(0,0)">' +
-      '<path d="M10 18 Q28 13 44 21 L41 58 Q25 51 8 56 Z" fill="#c81e1e" stroke="#450a0a" stroke-width="1.2"/>' +
-      '<path d="M13 22 Q27 18 40 24 M12 52 Q26 47 38 53" stroke="#fde68a" stroke-width="0.8" fill="none" opacity="0.8"/>' +
-      '<path d="M21 26 C26 28 22 33 27 36 C21 39 27 44 22 48" stroke="#181210" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-      '<path d="M31 27 C34 31 30 35 33 39 C30 43 33 46 31 49" stroke="#181210" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
-      '</g>';
-  }
-  if (ribType === 'b') {
-    // 전통 청단 (남청 시지 띠)
-    return '<g>' +
-      '<path d="M10 18 Q28 13 44 21 L41 58 Q25 51 8 56 Z" fill="#1d4ed8" stroke="#1e1b4b" stroke-width="1.2"/>' +
-      '<path d="M13 22 Q27 18 40 24 M12 52 Q26 47 38 53" stroke="#bfdbfe" stroke-width="0.8" fill="none" opacity="0.85"/>' +
-      '<path d="M20 27 L33 27 M26 25 L26 48 M19 36 L34 36 M21 45 L32 45" stroke="#eff6ff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.85"/>' +
-      '</g>';
-  }
-  // 초단 / 비띠 (붉은 무지 띠)
-  return '<g>' +
-    '<path d="M11 19 Q28 14 43 22 L40 57 Q25 50 9 55 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="1.2"/>' +
-    '<path d="M14 23 Q27 19 39 25 M13 51 Q26 46 37 52" stroke="#fca5a5" stroke-width="0.8" fill="none" opacity="0.75"/>' +
-    '</g>';
+function hwatuAssetUrl(imgKey) {
+  return `./assets/hwatu/${imgKey}.svg`;
 }
 
-function kwangSeal() {
-  return '<g transform="translate(38,6)">' +
-    '<circle cx="7" cy="7" r="6.5" fill="#b91c1c" stroke="#fde047" stroke-width="1.1"/>' +
-    '<text x="7" y="10.2" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fef08a" font-family="serif">光</text>' +
-    '</g>';
-}
-
-function hwatuSvg(cd) {
-  const key = cd.m + '_' + cd.t + '_' + (cd.rib || '') + '_' + (cd.pi || 1);
-  if (svgCache.has(key)) return svgCache.get(key);
-  const m = cd.m;
-  let a = '';
-  // Base hanji ivory paper
-  a += '<rect x="0" y="0" width="54" height="82" fill="#f7f1e1"/>';
-
-  if (m === 1) {
-    // 1월 송학 (松鶴)
-    if (cd.t === 'g') {
-      a += '<rect x="0" y="0" width="54" height="44" fill="#f5e9d0"/>';
-      a += '<circle cx="23" cy="20" r="11.5" fill="#c81e1e"/>';
-      a += '<path d="M0 58 Q18 48 32 82 L0 82 Z" fill="#18271d"/>';
-      a += '<path d="M2 38 L18 52 M8 34 L22 46 M14 32 L26 42" stroke="#14532d" stroke-width="3.6" stroke-linecap="round"/>';
-      a += '<path d="M0 24 Q14 20 26 30 M0 32 Q12 29 22 38" stroke="#166534" stroke-width="4" fill="none" stroke-linecap="round"/>';
-      // Crane (학)
-      a += '<path d="M24 72 C24 54 34 50 38 36 L44 37 C40 46 39 58 40 72 Z" fill="#ffffff" stroke="#1c1917" stroke-width="1.2"/>';
-      a += '<path d="M24 62 Q33 58 40 66 L36 74 L24 72 Z" fill="#1c1917"/>';
-      a += '<circle cx="40" cy="34" r="3.4" fill="#ffffff" stroke="#1c1917" stroke-width="1"/>';
-      a += '<circle cx="40" cy="32.4" r="1.4" fill="#dc2626"/>';
-      a += '<path d="M43 34 L50 35.5" stroke="#1c1917" stroke-width="1.6" stroke-linecap="round"/>';
-      a += '<path d="M31 72 L29 82 M36 72 L37 82" stroke="#1c1917" stroke-width="1.4"/>';
-      a += kwangSeal();
-    } else {
-      // Pine branches & needle fans
-      a += '<path d="M0 54 Q22 46 38 82 L0 82 Z" fill="#221c18"/>';
-      a += '<path d="M26 82 Q30 56 46 44" stroke="#3f2d20" stroke-width="5.5" fill="none"/>';
-      [[10,20],[28,16],[44,24],[16,36],[38,38]].forEach(([x,y]) => {
-        a += `<path d="M${x} ${y} L${x-9} ${y-8} M${x} ${y} L${x-4} ${y-11} M${x} ${y} L${x+3} ${y-11} M${x} ${y} L${x+9} ${y-7}" stroke="#14532d" stroke-width="2.1" stroke-linecap="round"/>`;
-      });
-      if (cd.t === 't') a += ribbonArt('r');
-      else a += '<path d="M0 10 Q18 6 32 12 Q44 16 54 10" stroke="#d97706" stroke-width="1.5" fill="none" opacity="0.45"/>';
-    }
-  } else if (m === 2) {
-    // 2월 매조 (梅鳥)
-    a += '<path d="M-2 64 Q18 46 56 20" stroke="#3b261c" stroke-width="5.5" fill="none"/>';
-    a += '<path d="M22 44 Q14 26 24 10" stroke="#3b261c" stroke-width="3.2" fill="none"/>';
-    [[14,48],[26,18],[42,26],[34,36],[46,16],[16,28]].forEach(([x,y]) => {
-      a += `<g transform="translate(${x},${y})"><circle cx="0" cy="-3.5" r="3" fill="#e11d48"/><circle cx="3.3" cy="-1.1" r="3" fill="#e11d48"/><circle cx="2" cy="2.8" r="3" fill="#e11d48"/><circle cx="-2" cy="2.8" r="3" fill="#e11d48"/><circle cx="-3.3" cy="-1.1" r="3" fill="#e11d48"/><circle cx="0" cy="0" r="1.8" fill="#fef08a"/></g>`;
-    });
-    if (cd.t === 'y') {
-      // 꾀꼬리 (고도리 새)
-      a += '<path d="M12 66 Q20 56 30 56 Q38 56 41 48 Q45 54 38 64 Q28 70 16 68 Z" fill="#ca8a04" stroke="#422006" stroke-width="1.1"/>';
-      a += '<ellipse cx="29" cy="59" rx="9" ry="5.5" fill="#eab308"/>';
-      a += '<circle cx="37" cy="53" r="4.5" fill="#a16207"/>';
-      a += '<circle cx="38.5" cy="52" r="1" fill="#18181b"/>';
-      a += '<path d="M41 53 L47 51.5" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>';
-      a += '<path d="M8 70 L18 64" stroke="#422006" stroke-width="2.6" stroke-linecap="round"/>';
-    } else if (cd.t === 't') a += ribbonArt('r');
-  } else if (m === 3) {
-    // 3월 벚꽃 (櫻)
-    a += '<path d="M0 10 Q24 22 54 12" stroke="#3f271e" stroke-width="3.5" fill="none"/>';
-    [[12,16],[28,12],[43,20],[18,30],[36,30],[10,42]].forEach(([x,y]) => {
-      a += `<g transform="translate(${x},${y})"><circle cx="0" cy="-4" r="3.6" fill="#fda4af"/><circle cx="3.8" cy="-1.2" r="3.6" fill="#fda4af"/><circle cx="2.4" cy="3.2" r="3.6" fill="#fda4af"/><circle cx="-2.4" cy="3.2" r="3.6" fill="#fda4af"/><circle cx="-3.8" cy="-1.2" r="3.6" fill="#fda4af"/><circle cx="0" cy="0" r="2" fill="#e11d48"/></g>`;
-    });
-    if (cd.t === 'g') {
-      // 만막 (화투 커튼)
-      a += '<path d="M0 44 Q13.5 54 27 44 Q40.5 54 54 44 L54 82 L0 82 Z" fill="#b91c1c"/>';
-      a += '<path d="M0 54 Q13.5 62 27 54 Q40.5 62 54 54 L54 64 Q40.5 72 27 64 Q13.5 72 0 64 Z" fill="#fef3c7"/>';
-      a += '<path d="M0 44 Q13.5 54 27 44 Q40.5 54 54 44" stroke="#eab308" stroke-width="2.2" fill="none"/>';
-      a += '<path d="M13 48 L13 82 M41 48 L41 82" stroke="#7f1d1d" stroke-width="1.2" opacity="0.55"/>';
-      a += kwangSeal();
-    } else if (cd.t === 't') a += ribbonArt('r');
-    else a += '<path d="M0 64 Q27 54 54 66 L54 82 L0 82 Z" fill="#1e293b" opacity="0.88"/>';
-  } else if (m === 4) {
-    // 4월 흑싸리 (藤)
-    [9, 20, 32, 44].forEach((x, idx) => {
-      const h = idx % 2 === 0 ? 44 : 34;
-      a += `<path d="M${x} 0 Q${x+2} ${h/2} ${x-1} ${h}" stroke="#18181b" stroke-width="2" fill="none"/>`;
-      for (let y = 8; y < h; y += 7) {
-        a += `<ellipse cx="${x-2.5}" cy="${y}" rx="3.2" ry="2.2" fill="#1e1b24"/><ellipse cx="${x+2.5}" cy="${y+3}" rx="3" ry="2" fill="#312e3d"/>`;
-      }
-    });
-    if (cd.t === 'y') {
-      // 두견새 (고도리 새) + 초승달
-      a += '<path d="M38 14 A7 7 0 1 0 46 24 A5.5 5.5 0 1 1 38 14 Z" fill="#dc2626"/>';
-      a += '<path d="M8 62 Q22 48 40 54 Q30 66 16 66 Z" fill="#b91c1c" stroke="#18181b" stroke-width="1.1"/>';
-      a += '<path d="M18 56 Q28 42 42 44 L34 56 Z" fill="#18181b"/>';
-      a += '<circle cx="40" cy="52" r="3.6" fill="#18181b"/><path d="M43 52 L49 50" stroke="#eab308" stroke-width="1.8"/>';
-    } else if (cd.t === 't') a += ribbonArt('c');
-    else a += '<path d="M0 70 Q27 58 54 70 L54 82 L0 82 Z" fill="#18181b"/>';
-  } else if (m === 5) {
-    // 5월 난초 (菖蒲)
-    a += '<path d="M0 58 Q27 52 54 60 L54 82 L0 82 Z" fill="#1e3a5f"/>';
-    a += '<path d="M6 68 Q20 64 34 69 M24 75 Q38 72 50 76" stroke="#93c5fd" stroke-width="1.2" fill="none" opacity="0.6"/>';
-    a += '<path d="M8 78 Q14 44 10 14 M18 78 Q24 46 20 12 M34 78 Q30 44 38 14 M44 78 Q42 48 48 20" stroke="#14532d" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
-    [[14,22],[36,20]].forEach(([x,y]) => {
-      a += `<path d="M${x} ${y-8} Q${x+6} ${y} ${x} ${y+6} Q${x-6} ${y} ${x} ${y-8} Z" fill="#6d28d9" stroke="#2e1065" stroke-width="0.8"/><circle cx="${x}" cy="${y}" r="2" fill="#fde047"/>`;
-    });
-    if (cd.t === 'y') {
-      // 팔교 (징검다리)
-      a += '<path d="M0 52 L34 42 L34 52 L0 62 Z" fill="#b45309" stroke="#451a03" stroke-width="1.2"/>';
-      a += '<path d="M24 52 L54 44 L54 54 L24 62 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>';
-    } else if (cd.t === 't') a += ribbonArt('c');
-  } else if (m === 6) {
-    // 6월 모란 (牡丹)
-    a += '<path d="M27 82 L27 52" stroke="#14532d" stroke-width="3.5"/>';
-    a += '<ellipse cx="14" cy="64" rx="10" ry="5" fill="#166534" transform="rotate(-24 14 64)"/>';
-    a += '<ellipse cx="40" cy="64" rx="10" ry="5" fill="#166534" transform="rotate(24 40 64)"/>';
-    a += '<circle cx="27" cy="54" r="15" fill="#be123c" stroke="#4c0519" stroke-width="1"/>';
-    a += '<circle cx="27" cy="54" r="10" fill="#e11d48"/>';
-    a += '<circle cx="27" cy="54" r="5.5" fill="#fb7185"/>';
-    a += '<circle cx="27" cy="54" r="2.6" fill="#fde047"/>';
-    if (cd.t === 'y') {
-      // 호랑나비
-      a += '<ellipse cx="19" cy="22" rx="8.5" ry="5.5" fill="#facc15" stroke="#18181b" stroke-width="1" transform="rotate(-28 19 22)"/>';
-      a += '<ellipse cx="35" cy="22" rx="8.5" ry="5.5" fill="#facc15" stroke="#18181b" stroke-width="1" transform="rotate(28 35 22)"/>';
-      a += '<ellipse cx="21" cy="30" rx="5.5" ry="4" fill="#38bdf8" stroke="#18181b" stroke-width="0.9"/>';
-      a += '<ellipse cx="33" cy="30" rx="5.5" ry="4" fill="#38bdf8" stroke="#18181b" stroke-width="0.9"/>';
-      a += '<line x1="27" y1="16" x2="27" y2="33" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>';
-    } else if (cd.t === 't') a += ribbonArt('b');
-  } else if (m === 7) {
-    // 7월 홍싸리 (萩)
-    a += '<path d="M4 78 Q16 44 10 10 M24 78 Q28 42 26 8 M44 78 Q38 44 46 12" stroke="#1c1917" stroke-width="2.4" fill="none"/>';
-    [[11,16],[26,14],[44,18],[15,28],[30,26],[41,30],[12,40],[34,40]].forEach(([x,y]) => {
-      a += `<circle cx="${x}" cy="${y}" r="4.2" fill="#c81e1e"/><circle cx="${x+2}" cy="${y+2}" r="2.2" fill="#166534"/>`;
-    });
-    if (cd.t === 'y') {
-      // 멧돼지
-      a += '<path d="M0 70 Q27 58 54 70 L54 82 L0 82 Z" fill="#14532d"/>';
-      a += '<ellipse cx="26" cy="58" rx="14" ry="9" fill="#57311a" stroke="#1c1917" stroke-width="1.2"/>';
-      a += '<circle cx="39" cy="56" r="6" fill="#6b3b1e" stroke="#1c1917" stroke-width="1"/>';
-      a += '<path d="M42 60 L48 56" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>';
-      a += '<circle cx="40" cy="54.5" r="1.2" fill="#18181b"/>';
-    } else if (cd.t === 't') a += ribbonArt('c');
-  } else if (m === 8) {
-    // 8월 공산 (芒) - 상징적인 붉은 노을 하늘 + 까만 둥근 산
-    a += '<rect x="0" y="0" width="54" height="82" fill="#c81e1e"/>';
-    if (cd.t === 'g') {
-      a += '<circle cx="23" cy="24" r="15.5" fill="#fef9c3"/>';
-      a += kwangSeal();
-    }
-    a += '<path d="M-4 82 Q27 36 58 82 Z" fill="#121214"/>';
-    if (cd.t === 'y') {
-      // 기러기 3마리 (고도리 새)
-      a += '<path d="M8 22 Q14 14 20 22 M26 16 Q32 8 38 16 M18 32 Q25 24 32 32" stroke="#121214" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    }
-  } else if (m === 9) {
-    // 9월 국화 (菊)
-    [[16,58],[38,60],[27,48]].forEach(([x,y], idx) => {
-      const col = idx === 2 ? '#eab308' : '#dc2626';
-      a += `<circle cx="${x}" cy="${y}" r="11" fill="${col}" stroke="#451a03" stroke-width="0.9"/><circle cx="${x}" cy="${y}" r="5.5" fill="#fef08a"/>`;
-    });
-    a += '<path d="M6 74 Q27 64 48 76 L48 82 L6 82 Z" fill="#14532d"/>';
-    if (cd.t === 'y') {
-      // 국진 (壽 술잔)
-      a += '<path d="M10 15 L44 15 Q42 33 27 34 Q12 33 10 15 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="1.2"/>';
-      a += '<rect x="21" y="33" width="12" height="4" rx="1" fill="#7f1d1d"/>';
-      a += '<text x="27" y="28" font-size="11" font-weight="700" text-anchor="middle" fill="#fde047" font-family="serif">壽</text>';
-    } else if (cd.t === 't') a += ribbonArt('b');
-  } else if (m === 10) {
-    // 10월 단풍 (紅葉)
-    [[13,18],[36,16],[24,28],[42,30],[12,34]].forEach(([x,y], idx) => {
-      const col = idx % 2 === 0 ? '#dc2626' : '#ea580c';
-      a += `<path d="M${x} ${y-7} L${x+2.5} ${y-2} L${x+7} ${y-3} L${x+3.5} ${y+1} L${x+5} ${y+6} L${x} ${y+3} L${x-5} ${y+6} L${x-3.5} ${y+1} L${x-7} ${y-3} L${x-2.5} ${y-2} Z" fill="${col}"/>`;
-    });
-    if (cd.t === 'y') {
-      // 사슴
-      a += '<path d="M0 72 Q27 64 54 72 L54 82 L0 82 Z" fill="#166534"/>';
-      a += '<ellipse cx="24" cy="60" rx="11.5" ry="6.5" fill="#b45309" stroke="#451a03" stroke-width="1"/>';
-      a += '<rect x="30" y="45" width="5" height="14" rx="2" fill="#b45309"/>';
-      a += '<circle cx="34" cy="44" r="4.5" fill="#b45309"/>';
-      a += '<circle cx="20" cy="59" r="1.4" fill="#fef3c7"/><circle cx="25" cy="61" r="1.4" fill="#fef3c7"/>';
-      a += '<path d="M33 40 L28 31 M35 40 L40 31" stroke="#451a03" stroke-width="1.6" stroke-linecap="round"/>';
-    } else if (cd.t === 't') a += ribbonArt('b');
-  } else if (m === 11) {
-    // 11월 오동 (桐)
-    a += '<ellipse cx="16" cy="64" rx="13" ry="15" fill="#18181b"/><ellipse cx="38" cy="64" rx="13" ry="15" fill="#0f172a"/>';
-    a += '<ellipse cx="27" cy="54" rx="11" ry="13" fill="#1c1917"/>';
-    if (cd.t === 'g') {
-      // 봉황 (광)
-      a += '<path d="M27 10 C15 18 11 36 27 44 C43 36 39 18 27 10 Z" fill="#c81e1e" stroke="#450a0a" stroke-width="1"/>';
-      a += '<circle cx="27" cy="21" r="6.5" fill="#facc15"/>';
-      a += '<path d="M8 20 Q27 6 46 20 M10 30 Q27 20 44 30" stroke="#eab308" stroke-width="2.4" fill="none"/>';
-      a += kwangSeal();
-    } else if (cd.pi === 2) {
-      // 오동 쌍피 (금빛 중앙 강조)
-      a += '<circle cx="27" cy="24" r="11" fill="#eab308" stroke="#854d0e" stroke-width="1.2"/>';
-      a += '<circle cx="27" cy="24" r="5" fill="#dc2626"/>';
-      a += '<path d="M12 40 Q27 32 42 40" stroke="#facc15" stroke-width="2.4" fill="none"/>';
-    } else {
-      a += '<path d="M20 38 L20 14 M27 36 L27 10 M34 38 L34 14" stroke="#6d28d9" stroke-width="2.5" stroke-linecap="round"/>';
-    }
-  } else {
-    // 12월 비 (雨/柳)
-    a += '<rect x="0" y="0" width="54" height="82" fill="#e5ebf3"/>';
-    for (let x = 6; x < 54; x += 7) {
-      a += `<line x1="${x}" y1="0" x2="${x-7}" y2="82" stroke="#475569" stroke-width="1" opacity="0.45"/>`;
-    }
-    if (cd.t === 'g') {
-      // 비광 (우산 선비 + 버드나무)
-      a += '<path d="M0 0 Q10 24 6 50" stroke="#15803d" stroke-width="2.5" fill="none"/>';
-      a += '<path d="M10 34 Q27 14 44 34 Z" fill="#18181b"/>';
-      a += '<path d="M10 34 Q27 28 44 34" stroke="#dc2626" stroke-width="2" fill="none"/>';
-      a += '<line x1="27" y1="34" x2="27" y2="62" stroke="#78350f" stroke-width="2.2"/>';
-      a += '<rect x="17" y="44" width="12" height="24" rx="3" fill="#1d4ed8" stroke="#1e1b4b" stroke-width="1"/>';
-      a += '<circle cx="40" cy="70" r="4" fill="#166534"/>';
-      a += kwangSeal();
-    } else if (cd.t === 'y') {
-      // 제비
-      a += '<path d="M8 44 Q24 24 44 38 L28 48 Z" fill="#0f172a"/>';
-      a += '<path d="M22 44 L10 56 M26 45 L18 58" stroke="#0f172a" stroke-width="2.2"/>';
-      a += '<circle cx="37" cy="37" r="3" fill="#dc2626"/>';
-    } else if (cd.t === 't') {
-      a += ribbonArt('c');
-    } else {
-      // 비 쌍피 (천둥 번개 북)
-      a += '<rect x="0" y="0" width="54" height="82" fill="#1e293b"/>';
-      a += '<path d="M28 8 L16 36 L26 36 L18 68 L40 30 L28 30 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/>';
-      a += '<circle cx="38" cy="64" r="9" fill="#b91c1c" stroke="#fde047" stroke-width="1.2"/>';
+(function preloadHwatuCards() {
+  for (let m = 1; m <= 12; m++) {
+    const mm = String(m).padStart(2, '0');
+    for (let s = 1; s <= 4; s++) {
+      const img = new Image();
+      img.src = `./assets/hwatu/m${mm}-0${s}.svg`;
     }
   }
-  a += '<rect x="0.6" y="0.6" width="52.8" height="80.8" fill="none" stroke="#161311" stroke-width="1.1"/>';
-  const out = '<svg viewBox="0 0 54 82" aria-hidden="true">' + a + '</svg>';
-  svgCache.set(key, out);
-  return out;
-}
+})();
 
 // ============================================================
 // 4. Deck, Scoring & Real Korean Matgo Rules
 // ============================================================
 function buildDeck() {
   const c = [];
-  const add = (m, t, name, opts = {}) => c.push({ id: c.length, m, t, name, ...opts });
+  const add = (m, t, name, opts = {}) => c.push({ id: c.length, m, t, name, img: 'm' + String(m).padStart(2, '0') + '-0' + ((c.length % 4) + 1), ...opts });
   add(1,'g','송학 광',{kwang:true}); add(1,'t','송학 홍단',{rib:'r'}); add(1,'p','송학 피'); add(1,'p','송학 피');
   add(2,'y','매조 꾀꼬리',{bird:true}); add(2,'t','매조 홍단',{rib:'r'}); add(2,'p','매조 피'); add(2,'p','매조 피');
   add(3,'g','벚꽃 광',{kwang:true}); add(3,'t','벚꽃 홍단',{rib:'r'}); add(3,'p','벚꽃 피'); add(3,'p','벚꽃 피');
@@ -857,7 +626,7 @@ if (isLan) {
 
 let aiLevel = safeStore.get('ggo_ai', 'pro');
 if (!['normal', 'pro'].includes(aiLevel)) aiLevel = 'pro';
-let showMonths = safeStore.get('ggo_months') !== '0';
+let showMonths = safeStore.get('ggo_months') === '1';
 
 const aiDiffGroup = document.getElementById('aiDiffGroup');
 const monthToggleBtn = document.getElementById('monthToggleBtn');
@@ -1094,7 +863,7 @@ function cardHtml(cd, extraCls = '') {
   const typeNm = cd.t === 'g' ? '광' : (cd.kukjin ? '열/쌍피' : (cd.t === 'y' ? '열' : (cd.t === 't' ? '띠' : (cd.pi === 2 ? '쌍피' : '피'))));
   const tag = cd.pi === 2 ? '<span class="hw-tag">쌍</span>' : (cd.kukjin ? '<span class="hw-tag">국진</span>' : '');
   return `<div class="hw ${extraCls}" data-id="${cd.id}" data-m="${cd.m}" data-tooltip="${cd.m}월 ${cd.name} (${typeNm})">` +
-    hwatuSvg(cd) +
+    `<img class="hw-img" src="${hwatuAssetUrl(cd.img)}" alt="${cd.m}월 ${cd.name}" draggable="false">` +
     `<span class="hw-m">${cd.m}</span>` +
     tag +
     '</div>';
