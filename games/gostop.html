@@ -553,7 +553,7 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
       <div class="score-readout">
         <span class="sc-wallet" id="walletBarEl" data-tooltip="1점 = 1,000원 · 기본 자금 300,000원">300,000원 · 파산 0회 · 누적 0점</span>
         <span class="sc-go" id="goBadge"></span>
-        <span class="sc-timer" id="turnTimerEl" data-tooltip="턴 제한 시간 (15초)">15초</span>
+        <span class="sc-timer idle" id="turnTimerEl" data-tooltip="턴 제한 시간 (10초)">10초</span>
       </div>
     </div>
     <div class="bar-group">
@@ -1908,13 +1908,17 @@ function render() {
         ? '내 차례입니다. 패에 마우스를 올리면 바닥의 짝 패가 함께 표시됩니다.'
         : '바닥에 맞는 패가 없습니다. 버릴 패 1장을 클릭해 내려놓으세요.';
       if (!busy && !modalShown) {
-        if (!turnTimerId) startTurnTimer(autoPlayMyTurn);
+        if (!turnTimerId || turnTimerIsOpp) startTurnTimer(autoPlayMyTurn, false);
       } else if (!modalShown) {
         stopTurnTimer();
       }
     } else {
       document.getElementById('statusTxt').textContent = isLan ? '상대방이 패를 고르는 중...' : 'AI가 수를 계산하는 중...';
-      if (!modalShown) stopTurnTimer();
+      if (!busy && !modalShown) {
+        if (!turnTimerId || !turnTimerIsOpp) startTurnTimer(null, true);
+      } else if (!modalShown) {
+        stopTurnTimer();
+      }
     }
   } else {
     stopTurnTimer();
@@ -1937,10 +1941,11 @@ function stealPi(victimIdx, thiefIdx, count) {
   return stolen;
 }
 
-const TURN_LIMIT_SEC = 15;
+const TURN_LIMIT_SEC = 10;
 let turnTimeLeft = 0;
 let turnTimerId = null;
 let turnTimerOnTimeout = null;
+let turnTimerIsOpp = false;
 
 function updateTurnTimerUI() {
   const el = document.getElementById('turnTimerEl');
@@ -1953,10 +1958,17 @@ function updateTurnTimerUI() {
     return;
   }
   if (turnTimerId && turnTimeLeft > 0 && !over) {
-    el.textContent = `내 턴 ${turnTimeLeft}초`;
-    el.classList.remove('idle');
-    el.classList.add('active');
-    el.classList.toggle('warn', turnTimeLeft <= 5);
+    if (turnTimerIsOpp) {
+      el.textContent = `${isLan ? '상대' : 'AI'} ${turnTimeLeft}초`;
+      el.classList.remove('active', 'warn');
+      el.classList.add('idle');
+      if (turnTimeLeft <= 3) el.classList.add('warn');
+    } else {
+      el.textContent = `내 턴 ${turnTimeLeft}초`;
+      el.classList.remove('idle');
+      el.classList.add('active');
+      el.classList.toggle('warn', turnTimeLeft <= 3);
+    }
   } else if (over) {
     el.textContent = `종료 · ${TURN_LIMIT_SEC}초`;
     el.classList.remove('active', 'warn');
@@ -1972,22 +1984,32 @@ function stopTurnTimer() {
   if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
   turnTimeLeft = 0;
   turnTimerOnTimeout = null;
+  turnTimerIsOpp = false;
   updateTurnTimerUI();
 }
 
-function startTurnTimer(onTimeout) {
+function startTurnTimer(onTimeout, isOpponent) {
   stopTurnTimer();
-  if (over || typeof onTimeout !== 'function') return;
+  if (over) return;
+  if (!isOpponent && typeof onTimeout !== 'function') return;
   turnTimeLeft = TURN_LIMIT_SEC;
-  turnTimerOnTimeout = onTimeout;
+  turnTimerOnTimeout = isOpponent ? null : onTimeout;
+  turnTimerIsOpp = !!isOpponent;
   const seq = matchSeq;
   updateTurnTimerUI();
   turnTimerId = setInterval(() => {
     if (over || seq !== matchSeq) { stopTurnTimer(); return; }
     if (window.LanGame && LanGame.isPaused) return;
-    turnTimeLeft--;
+    if (turnTimeLeft > 0) turnTimeLeft--;
     if (turnTimeLeft <= 0) {
       const fn = turnTimerOnTimeout;
+      const wasOpp = turnTimerIsOpp;
+      if (wasOpp) {
+        updateTurnTimerUI();
+        clearInterval(turnTimerId);
+        turnTimerId = null;
+        return;
+      }
       stopTurnTimer();
       if (fn) {
         const ov = document.getElementById('modalOv');
