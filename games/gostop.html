@@ -184,6 +184,56 @@ body{display:flex;flex-direction:column;}
 .deck-stack::after{transform:translate(1.5px,1.5px);opacity:.8;}
 .deck-stack .hw{position:relative;z-index:2;}
 .deck-stack.empty::before,.deck-stack.empty::after{display:none;}
+.deck-stack.shuffling::before{
+  opacity:.95;
+  animation:deckRiffleLeft .44s cubic-bezier(.22,.9,.32,1) forwards;
+}
+.deck-stack.shuffling::after{
+  opacity:.95;
+  animation:deckRiffleRight .44s cubic-bezier(.22,.9,.32,1) forwards;
+}
+.deck-stack.shuffling .hw{
+  animation:deckTopCut .68s cubic-bezier(.2,.95,.3,1) forwards;
+  box-shadow:0 0 18px rgba(250,204,21,0.55),0 6px 16px rgba(0,0,0,0.6);
+}
+@keyframes deckRiffleLeft{
+  0%{transform:translate(3px,3px) rotate(0deg);}
+  18%{transform:translate(-26px,-6px) rotate(-14deg);}
+  36%{transform:translate(18px,4px) rotate(9deg);}
+  54%{transform:translate(-20px,-3px) rotate(-11deg);}
+  74%{transform:translate(10px,2px) rotate(5deg);}
+  100%{transform:translate(3px,3px) rotate(0deg);}
+}
+@keyframes deckRiffleRight{
+  0%{transform:translate(1.5px,1.5px) rotate(0deg);}
+  20%{transform:translate(28px,-5px) rotate(14deg);}
+  38%{transform:translate(-18px,5px) rotate(-9deg);}
+  58%{transform:translate(22px,-2px) rotate(11deg);}
+  78%{transform:translate(-9px,2px) rotate(-5deg);}
+  100%{transform:translate(1.5px,1.5px) rotate(0deg);}
+}
+@keyframes deckTopCut{
+  0%{transform:translate(0,0) scale(1) rotate(0deg);}
+  16%{transform:translate(0,-10px) scale(1.06) rotate(-5deg);}
+  32%{transform:translate(4px,2px) scale(1.02) rotate(4deg);}
+  48%{transform:translate(-3px,-6px) scale(1.05) rotate(-3deg);}
+  64%{transform:translate(0,0) scale(1.08) rotate(0deg);}
+  78%{transform:translate(0,-2px) scale(0.98) rotate(0deg);}
+  100%{transform:translate(0,0) scale(1) rotate(0deg);}
+}
+.deal-fly{
+  position:absolute;inset:0;border-radius:5px;pointer-events:none;z-index:4;
+  background:linear-gradient(145deg,#b91c1c 0%,#7f1d1d 55%,#450a0a 100%);
+  border:1.5px solid #fca5a5;
+  box-shadow:0 6px 14px rgba(0,0,0,0.55);
+  opacity:0;
+  animation:dealFlyOut .32s cubic-bezier(.16,.84,.36,1) forwards;
+}
+@keyframes dealFlyOut{
+  0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg);}
+  70%{opacity:.95;}
+  100%{opacity:0;transform:translate(var(--dx,200px),var(--dy,0px)) scale(.82) rotate(var(--drot,12deg));}
+}
 .event-log{
   font-size:9.5px;font-weight:500;color:#fef3c7;line-height:1.3;
   min-height:26px;max-width:74px;word-break:keep-all;
@@ -946,6 +996,36 @@ function playShuffleAndDealSfx() {
   } catch (_) {}
 }
 
+let shuffleFxTimer = null;
+function playShuffleVisual() {
+  const stack = document.getElementById('deckStack');
+  if (!stack) return;
+  clearTimeout(shuffleFxTimer);
+  stack.classList.remove('shuffling');
+  stack.querySelectorAll('.deal-fly').forEach(el => el.remove());
+  void stack.offsetWidth;
+  stack.classList.add('shuffling');
+
+  // Fire 4 quick card-back deal streaks synced to "탁-탁-탁-탁" (0.45~0.66s)
+  const targets = [
+    { dx: 185, dy: -165, rot: -14, delay: 420 },
+    { dx: 195, dy: 155,  rot: 12,  delay: 490 },
+    { dx: 250, dy: -10,  rot: 6,   delay: 560 },
+    { dx: 330, dy: 8,    rot: -8,  delay: 630 }
+  ];
+  targets.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'deal-fly';
+    el.style.cssText = `--dx:${t.dx}px;--dy:${t.dy}px;--drot:${t.rot}deg;animation-delay:${t.delay}ms;`;
+    stack.appendChild(el);
+  });
+
+  shuffleFxTimer = setTimeout(() => {
+    stack.classList.remove('shuffling');
+    stack.querySelectorAll('.deal-fly').forEach(el => el.remove());
+  }, 1050);
+}
+
 // 2) Discard onto empty felt ("툭")
 function playDiscardSfx() {
   const ctx = ensureAudio();
@@ -1344,9 +1424,10 @@ function scoreOf(capList, playerIdx) {
   return asP.base > asY.base ? asP : asY;
 }
 
-function finalScoreOf(winIdx) {
+function calcFinalWithKukjin(winIdx, useKukjinPi) {
   const loseIdx = 1 - winIdx;
-  const w = scoreOf(caps[winIdx], winIdx), l = scoreOf(caps[loseIdx], loseIdx);
+  const w = calcRawScore(caps[winIdx], useKukjinPi);
+  const l = scoreOf(caps[loseIdx], loseIdx);
   let pts = w.base + goCnt[winIdx], mult = shakeMult[winIdx];
   const extras = [];
   if (shakeMult[winIdx] > 1) extras.push('흔들기/폭탄 ×' + shakeMult[winIdx]);
@@ -1359,7 +1440,17 @@ function finalScoreOf(winIdx) {
   if (w.g >= 3 && l.g === 0) { mult *= 2; extras.push('광박 ×2'); }
   if (w.y >= 7) { mult *= 2; extras.push('멍따 ×2'); }
   if (goCnt[loseIdx] > 0) { mult *= 2; extras.push('고박 ×2'); }
-  return { total: pts * mult, base: w.base, mult, extras, tags: w.tags };
+  return { total: pts * mult, base: w.base, mult, extras, tags: w.tags, useKukjinPi };
+}
+
+function finalScoreOf(winIdx) {
+  const hasKuk = caps[winIdx].some(c => c.kukjin);
+  if (!hasKuk) return calcFinalWithKukjin(winIdx, false);
+  const pref = kukjinAsPi[winIdx];
+  if (pref !== null) return calcFinalWithKukjin(winIdx, pref);
+  const asY = calcFinalWithKukjin(winIdx, false);
+  const asP = calcFinalWithKukjin(winIdx, true);
+  return asP.total > asY.total ? asP : asY;
 }
 
 // ============================================================
@@ -2082,6 +2173,11 @@ function startTurnTimer(onTimeout, isOpponent) {
   }, 1000);
 }
 
+function floorPairEquivalent(a, b) {
+  if (!a || !b) return false;
+  return a.t === 'p' && b.t === 'p' && (a.pi || 1) === (b.pi || 1);
+}
+
 function pickBestFloorCard(cards) {
   const weight = c => {
     if (c.t === 'g') return 50;
@@ -2273,39 +2369,87 @@ function afterTurn(playerIdx) {
     }
     if (playerIdx === myIdx) {
       setBusy(true);
+      const hasKuk = caps[playerIdx].some(c => c.kukjin);
       const fs = finalScoreOf(playerIdx);
       const ex = fs.extras.length ? ` · ${fs.extras.join(', ')}` : '';
       const oppGoNote = oppGo ? ' · 상대 고박 역전 기회!' : '';
       playPromptSfx();
-      showModal('고 / 스톱', `현재 ${sc.base}점 (${sc.tags.join('·') || '기본'})${ex}${oppGoNote} — 스톱 시 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)})`, [
-        { label: '고 (GO)', cls: 'primary', onClick: () => {
-          goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
-          const cnt = goCnt[playerIdx];
-          const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
-          if (isLan) LanGame.send({ t: 'gs', act: 'go', idx: playerIdx, base: sc.base });
-          render();
-          showSpecialFx({
-            kind: 'go',
-            title: goLabel,
-            sub: cnt >= 3 ? `현재 ${sc.base}점 · 쓰리고 이상 배수 ×${Math.pow(2, cnt - 2)}!` : `현재 ${sc.base}점 · 추가 점수 도전!`,
-            cards: [],
-            duration: 1250,
-            shake: cnt >= 3 ? 'heavy' : 'soft',
-            sfx: () => playGoSfx(cnt)
-          }, () => {
-            setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
-          });
-        }},
-        { label: '스톱 (STOP)', cls: 'stop-btn', onClick: () => {
-          if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
-          finishGame(playerIdx, (sc.tags.join('·') || '기본') + (oppGo ? ' 역전 스톱 승리' : ' 스톱 승리'));
-        }}
-      ], {
-        onTimeout: () => {
-          if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
-          finishGame(playerIdx, (sc.tags.join('·') || '기본') + ' 자동 스톱');
-        }
-      });
+      if (hasKuk) {
+        const fsY = calcFinalWithKukjin(playerIdx, false);
+        const fsP = calcFinalWithKukjin(playerIdx, true);
+        const bestPi = fsP.total >= fsY.total;
+        showModal(
+          '고 / 스톱 · 9월 국진 선택',
+          `9월 국진을 열끗 또는 쌍피로 선택해 정산할 수 있습니다.${oppGoNote}\n열끗: ${fsY.total}점 (${formatWon(fsY.total * WON_PER_PT)}) · 쌍피: ${fsP.total}점 (${formatWon(fsP.total * WON_PER_PT)})`,
+          [
+            { label: '고 (GO)', cls: 'primary', onClick: () => {
+              goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
+              const cnt = goCnt[playerIdx];
+              const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
+              if (isLan) LanGame.send({ t: 'gs', act: 'go', idx: playerIdx, base: sc.base });
+              render();
+              showSpecialFx({
+                kind: 'go',
+                title: goLabel,
+                sub: cnt >= 3 ? `현재 ${sc.base}점 · 쓰리고 이상 배수 ×${Math.pow(2, cnt - 2)}!` : `현재 ${sc.base}점 · 추가 점수 도전!`,
+                cards: [],
+                duration: 1250,
+                shake: cnt >= 3 ? 'heavy' : 'soft',
+                sfx: () => playGoSfx(cnt)
+              }, () => {
+                setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
+              });
+            }},
+            { label: `스톱 · 열 (${fsY.total}점)`, cls: 'stop-btn', onClick: () => {
+              kukjinAsPi[playerIdx] = false;
+              if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: false });
+              finishGame(playerIdx, (fsY.tags.join('·') || '기본') + ' · 국진 열 적용' + (oppGo ? ' 역전 스톱' : ' 스톱'));
+            }},
+            { label: `스톱 · 쌍피 (${fsP.total}점)`, cls: 'stop-btn', onClick: () => {
+              kukjinAsPi[playerIdx] = true;
+              if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: true });
+              finishGame(playerIdx, (fsP.tags.join('·') || '기본') + ' · 국진 쌍피 적용' + (oppGo ? ' 역전 스톱' : ' 스톱'));
+            }}
+          ],
+          {
+            onTimeout: () => {
+              kukjinAsPi[playerIdx] = bestPi;
+              if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: bestPi });
+              finishGame(playerIdx, (sc.tags.join('·') || '기본') + ' 자동 스톱');
+            }
+          }
+        );
+      } else {
+        showModal('고 / 스톱', `현재 ${sc.base}점 (${sc.tags.join('·') || '기본'})${ex}${oppGoNote} — 스톱 시 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)})`, [
+          { label: '고 (GO)', cls: 'primary', onClick: () => {
+            goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
+            const cnt = goCnt[playerIdx];
+            const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
+            if (isLan) LanGame.send({ t: 'gs', act: 'go', idx: playerIdx, base: sc.base });
+            render();
+            showSpecialFx({
+              kind: 'go',
+              title: goLabel,
+              sub: cnt >= 3 ? `현재 ${sc.base}점 · 쓰리고 이상 배수 ×${Math.pow(2, cnt - 2)}!` : `현재 ${sc.base}점 · 추가 점수 도전!`,
+              cards: [],
+              duration: 1250,
+              shake: cnt >= 3 ? 'heavy' : 'soft',
+              sfx: () => playGoSfx(cnt)
+            }, () => {
+              setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
+            });
+          }},
+          { label: '스톱 (STOP)', cls: 'stop-btn', onClick: () => {
+            if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
+            finishGame(playerIdx, (sc.tags.join('·') || '기본') + (oppGo ? ' 역전 스톱 승리' : ' 스톱 승리'));
+          }}
+        ], {
+          onTimeout: () => {
+            if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
+            finishGame(playerIdx, (sc.tags.join('·') || '기본') + ' 자동 스톱');
+          }
+        });
+      }
       return;
     } else if (!isLan) {
       if (aiShouldGo(sc)) {
@@ -2357,19 +2501,23 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
   const seq = matchSeq;
   const actor = playerIdx === myIdx ? '나' : (isLan ? '상대' : 'AI');
 
-  // Check if player needs to pick between 2 floor cards
+  // Check if player needs to pick between 2 floor cards (only when types/pi values differ)
   if (!played.blank && !isBomb) {
     const pMatches = floor.filter(c => c.m === played.m);
     if (pMatches.length === 2 && choicePickId == null && playerIdx === myIdx) {
-      playPromptSfx();
-      showModal('가져올 패 선택', `${played.m}월 바닥 패가 2장 있습니다.`, pMatches.map(mc => ({
-        card: mc,
-        label: mc.name,
-        onClick: () => playTurn(playerIdx, cardId, mc.id, false, false)
-      })), {
-        onTimeout: () => playTurn(playerIdx, cardId, pickBestFloorCard(pMatches).id, false, false)
-      });
-      return;
+      if (floorPairEquivalent(pMatches[0], pMatches[1])) {
+        choicePickId = pMatches[0].id;
+      } else {
+        playPromptSfx();
+        showModal('가져올 패 선택', `${played.m}월 바닥 패가 2장 있습니다.`, pMatches.map(mc => ({
+          card: mc,
+          label: mc.name,
+          onClick: () => playTurn(playerIdx, cardId, mc.id, false, false)
+        })), {
+          onTimeout: () => playTurn(playerIdx, cardId, pickBestFloorCard(pMatches).id, false, false)
+        });
+        return;
+      }
     }
   }
 
@@ -2642,10 +2790,14 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         afterTurn(playerIdx);
       };
 
-        // If flipped card matches 2 floor cards and it's player's turn (non-LAN), let player pick!
+        // If flipped card matches 2 floor cards and it's player's turn (non-LAN), prompt only when card types differ!
         if (flipped && !flipConsumed && playerIdx === myIdx && !isLan) {
           const fm = floor.filter(c => c.m === flipped.m);
           if (fm.length === 2) {
+            if (floorPairEquivalent(fm[0], fm[1])) {
+              finishResolve(fm[0].id);
+              return;
+            }
             render();
             playPromptSfx();
             showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
@@ -2744,6 +2896,7 @@ function startMatch(seedVal) {
   kukjinAsPi = [null, null];
   setBusy(false); over = false; lastSlamId = -1; pendingFlipCard = null;
   render();
+  playShuffleVisual();
   playShuffleAndDealSfx();
 
   // Check Chongtong (4 cards of the same month in starting hand -> instant 10-point win)
@@ -2841,6 +2994,7 @@ if (window.LanGame) {
           turn = 1 - msg.idx; setBusy(false); render();
         });
       } else if (msg.act === 'stop') {
+        if (typeof msg.kukPi === 'boolean') kukjinAsPi[msg.idx] = msg.kukPi;
         finishGame(msg.idx, '상대 스톱');
       }
     }
