@@ -367,109 +367,146 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
 
 .fx-stage{
   position:absolute;inset:0;z-index:26;pointer-events:none;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  background:radial-gradient(circle at 50% 48%,rgba(12,15,18,0.52) 0%,rgba(6,8,10,0.78) 100%);
-  opacity:0;transition:opacity .18s ease;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(circle at 50% 48%,rgba(16,18,24,0.46) 0%,rgba(4,6,10,0.84) 100%);
+  opacity:0;transition:opacity .15s ease;
   overflow:hidden;
 }
 .fx-stage.show{opacity:1;}
 
-.fx-ring{
-  position:absolute;left:50%;top:46%;width:120px;height:120px;border-radius:50%;
-  border:4px solid var(--fx-accent,#facc15);
-  transform:translate(-50%,-50%) scale(.2);opacity:0;
-  box-shadow:0 0 28px var(--fx-glow,rgba(250,204,21,0.65));
+.fx-rays{
+  position:absolute;left:50%;top:46%;width:760px;height:760px;border-radius:50%;
+  background:repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 11deg,
+    var(--fx-glow,rgba(250,204,21,0.28)) 11deg 15deg,
+    transparent 15deg 30deg
+  );
+  transform:translate(-50%,-50%) scale(.35) rotate(0deg);opacity:0;
+  filter:blur(1.5px);
 }
-.fx-stage.show .fx-ring{animation:fxRingWave .78s cubic-bezier(.16,.84,.36,1) forwards;}
-.fx-stage.show .fx-ring.fx-ring-2{animation:fxRingWave .92s cubic-bezier(.16,.84,.36,1) .14s forwards;border-width:2.5px;}
+.fx-stage.show .fx-rays{animation:fxRaysSpin .95s cubic-bezier(.16,.84,.32,1) forwards;}
+@keyframes fxRaysSpin{
+  0%{transform:translate(-50%,-50%) scale(.28) rotate(-25deg);opacity:0;}
+  20%{opacity:.78;}
+  100%{transform:translate(-50%,-50%) scale(1.25) rotate(42deg);opacity:0;}
+}
+
+.fx-ring{
+  position:absolute;left:50%;top:46%;width:128px;height:128px;border-radius:50%;
+  border:5px solid var(--fx-accent,#facc15);
+  transform:translate(-50%,-50%) scale(.2);opacity:0;
+  box-shadow:0 0 38px var(--fx-glow,rgba(250,204,21,0.78)),inset 0 0 22px var(--fx-glow,rgba(250,204,21,0.35));
+}
+.fx-stage.show .fx-ring{animation:fxRingWave .76s cubic-bezier(.12,.86,.32,1) forwards;}
+.fx-stage.show .fx-ring.fx-ring-2{animation:fxRingWave .92s cubic-bezier(.12,.86,.32,1) .13s forwards;border-width:3px;}
 @keyframes fxRingWave{
-  0%{transform:translate(-50%,-50%) scale(.22);opacity:.95;}
-  100%{transform:translate(-50%,-50%) scale(4.2);opacity:0;}
+  0%{transform:translate(-50%,-50%) scale(.2);opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(5.1);opacity:0;}
+}
+
+.fx-burst{
+  position:absolute;left:50%;top:46%;width:0;height:0;z-index:2;pointer-events:none;
+}
+.fx-spark{
+  position:absolute;left:0;top:0;
+  background:var(--fx-accent,#facc15);
+  box-shadow:0 0 14px var(--fx-glow,rgba(250,204,21,0.9)),0 0 4px #fff;
+  transform:translate(-50%,-50%) scale(.2);opacity:0;
+}
+.fx-stage.show .fx-spark{
+  animation:fxSparkFly .72s cubic-bezier(.14,.86,.28,1) var(--pd,0ms) forwards;
+}
+@keyframes fxSparkFly{
+  0%{transform:translate(-50%,-50%) scale(.4) rotate(0deg);opacity:1;}
+  72%{opacity:.95;}
+  100%{transform:translate(calc(-50% + var(--px,0px)),calc(-50% + var(--py,0px))) scale(var(--ps,1)) rotate(var(--pr,180deg));opacity:0;}
 }
 
 .fx-flash{
-  position:absolute;left:50%;top:46%;width:260px;height:260px;border-radius:50%;
-  background:radial-gradient(circle,var(--fx-glow,rgba(250,204,21,0.55)) 0%,transparent 70%);
-  transform:translate(-50%,-50%) scale(.3);opacity:0;
+  position:absolute;left:50%;top:46%;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,0.88) 0%,var(--fx-glow,rgba(250,204,21,0.68)) 38%,transparent 72%);
+  transform:translate(-50%,-50%) scale(.28);opacity:0;
 }
 .fx-stage.show .fx-flash{animation:fxFlashBurst .52s ease-out forwards;}
 @keyframes fxFlashBurst{
-  0%{transform:translate(-50%,-50%) scale(.35);opacity:.92;}
-  100%{transform:translate(-50%,-50%) scale(2.1);opacity:0;}
+  0%{transform:translate(-50%,-50%) scale(.28);opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(2.55);opacity:0;}
 }
 
 .fx-cards{
-  position:relative;z-index:2;min-height:118px;
+  position:relative;z-index:3;min-height:132px;
   display:flex;align-items:center;justify-content:center;
 }
 .fx-cards.empty{display:none;}
 .fx-card-slot{
-  width:68px;height:106px;position:relative;
+  width:76px;height:118px;position:relative;
   margin:0 -6px;opacity:0;
 }
 .fx-card-slot .hw{
-  width:68px;height:106px;border-width:2.4px;border-radius:6px;
-  box-shadow:0 12px 28px rgba(0,0,0,0.68),0 0 0 2px var(--fx-accent,#facc15),0 0 22px var(--fx-glow,rgba(250,204,21,0.5));
+  width:76px;height:118px;border-width:2.6px;border-radius:7px;
+  box-shadow:0 16px 34px rgba(0,0,0,0.72),0 0 0 2.5px var(--fx-accent,#facc15),0 0 30px var(--fx-glow,rgba(250,204,21,0.68));
 }
 .fx-cards[data-mode="fan"] .fx-card-slot{
-  animation:fxCardFan .42s cubic-bezier(.16,1.16,.32,1) var(--delay,0ms) forwards;
+  animation:fxCardFan .42s cubic-bezier(.16,1.22,.32,1) var(--delay,0ms) forwards;
 }
 @keyframes fxCardFan{
-  0%{opacity:0;transform:translate(0,42px) scale(.42) rotate(0deg);}
-  68%{opacity:1;transform:translate(var(--tx,0px),calc(var(--ty,0px) - 8px)) scale(1.1) rotate(var(--rot,0deg));}
+  0%{opacity:0;transform:translate(0,52px) scale(.35) rotate(0deg);}
+  66%{opacity:1;transform:translate(var(--tx,0px),calc(var(--ty,0px) - 10px)) scale(1.14) rotate(var(--rot,0deg));}
   100%{opacity:1;transform:translate(var(--tx,0px),var(--ty,0px)) scale(1) rotate(var(--rot,0deg));}
 }
 .fx-cards[data-mode="kiss"] .fx-card-slot{
   margin:0 4px;
-  animation:fxCardKiss .44s cubic-bezier(.18,1.22,.32,1) var(--delay,0ms) forwards;
+  animation:fxCardKiss .44s cubic-bezier(.18,1.26,.32,1) var(--delay,0ms) forwards;
 }
 @keyframes fxCardKiss{
-  0%{opacity:0;transform:translate(var(--start-x,0px),-18px) scale(.75) rotate(var(--start-rot,0deg));}
-  65%{opacity:1;transform:translate(var(--hit-x,0px),0) scale(1.12) rotate(var(--rot,0deg));}
-  100%{opacity:1;transform:translate(var(--tx,0px),0) scale(1.02) rotate(var(--rot,0deg));}
+  0%{opacity:0;transform:translate(var(--start-x,0px),-22px) scale(.68) rotate(var(--start-rot,0deg));}
+  64%{opacity:1;transform:translate(var(--hit-x,0px),0) scale(1.16) rotate(var(--rot,0deg));}
+  100%{opacity:1;transform:translate(var(--tx,0px),0) scale(1.03) rotate(var(--rot,0deg));}
 }
 .fx-cards[data-mode="stack"] .fx-card-slot{
-  margin:0 -26px;
-  animation:fxCardStack .36s cubic-bezier(.2,.95,.3,1.12) var(--delay,0ms) forwards;
+  margin:0 -28px;
+  animation:fxCardStack .36s cubic-bezier(.2,1.02,.3,1.16) var(--delay,0ms) forwards;
 }
 @keyframes fxCardStack{
-  0%{opacity:0;transform:translate(0,-48px) scale(1.38) rotate(var(--rot,0deg));}
-  100%{opacity:1;transform:translate(var(--tx,0px),var(--ty,0px)) scale(1) rotate(var(--rot,0deg));}
+  0%{opacity:0;transform:translate(0,-62px) scale(1.48) rotate(var(--rot,0deg));}
+  100%{transform:translate(var(--tx,0px),var(--ty,0px)) scale(1) rotate(var(--rot,0deg));}
 }
 .fx-cards[data-mode="pair"] .fx-card-slot{
   margin:0 -2px;
-  animation:fxCardPair .4s cubic-bezier(.18,1.18,.32,1) var(--delay,0ms) forwards;
+  animation:fxCardPair .4s cubic-bezier(.18,1.24,.32,1) var(--delay,0ms) forwards;
 }
 @keyframes fxCardPair{
-  0%{opacity:0;transform:translate(var(--start-x,0px),36px) scale(.5) rotate(0deg);}
+  0%{opacity:0;transform:translate(var(--start-x,0px),44px) scale(.42) rotate(0deg);}
   100%{opacity:1;transform:translate(var(--tx,0px),var(--ty,0px)) scale(1) rotate(var(--rot,0deg));}
 }
 
 .fx-title{
-  position:relative;z-index:3;
-  font-size:38px;font-weight:800;letter-spacing:.06em;line-height:1.1;
+  position:relative;z-index:4;
+  font-size:48px;font-weight:900;letter-spacing:.06em;line-height:1.08;
   color:var(--fx-text,#fef08a);
-  text-shadow:0 4px 18px rgba(0,0,0,0.85),0 0 26px var(--fx-glow,rgba(250,204,21,0.75));
-  transform:scale(.45);opacity:0;
+  text-shadow:0 5px 0 rgba(0,0,0,0.45),0 10px 26px rgba(0,0,0,0.88),0 0 36px var(--fx-glow,rgba(250,204,21,0.92)),0 0 12px var(--fx-accent,#facc15);
+  transform:scale(1.85) rotate(-4deg);opacity:0;
 }
-.fx-stage.show .fx-title{animation:fxTitlePop .42s cubic-bezier(.16,1.28,.32,1) .06s forwards;}
+.fx-stage.show .fx-title{animation:fxTitlePop .46s cubic-bezier(.12,1.32,.28,1) .04s forwards;}
 @keyframes fxTitlePop{
-  0%{transform:scale(.42) translateY(12px);opacity:0;}
-  70%{transform:scale(1.12) translateY(-2px);opacity:1;}
-  100%{transform:scale(1) translateY(0);opacity:1;}
+  0%{transform:scale(1.9) rotate(-4deg) translateY(-10px);opacity:0;}
+  55%{transform:scale(.94) rotate(1.5deg) translateY(2px);opacity:1;}
+  78%{transform:scale(1.1) rotate(-0.8deg) translateY(-2px);opacity:1;}
+  100%{transform:scale(1) rotate(0deg) translateY(0);opacity:1;}
 }
 .fx-sub{
-  position:relative;z-index:3;
-  padding:5px 15px;border-radius:999px;
-  background:rgba(16,20,24,0.86);
-  border:1px solid var(--fx-accent,rgba(250,204,21,0.65));
-  color:#f4f4f5;font-size:13px;font-weight:600;letter-spacing:.01em;
-  box-shadow:0 6px 18px rgba(0,0,0,0.5);
-  opacity:0;transform:translateY(8px);
+  position:relative;z-index:4;
+  padding:6px 18px;border-radius:999px;
+  background:rgba(12,16,22,0.90);
+  border:1.5px solid var(--fx-accent,rgba(250,204,21,0.75));
+  color:#f8fafc;font-size:13.5px;font-weight:700;letter-spacing:.01em;
+  box-shadow:0 8px 22px rgba(0,0,0,0.6),0 0 16px var(--fx-glow,rgba(250,204,21,0.28));
+  opacity:0;transform:translateY(12px) scale(.92);
 }
-.fx-stage.show .fx-sub{animation:fxSubIn .28s ease .14s forwards;}
+.fx-stage.show .fx-sub{animation:fxSubIn .3s cubic-bezier(.16,1.2,.32,1) .14s forwards;}
 @keyframes fxSubIn{
-  to{opacity:1;transform:translateY(0);}
+  to{opacity:1;transform:translateY(0) scale(1);}
 }
 
 /* Theme Accents for Each Matgo Event */
@@ -609,9 +646,11 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
     <div class="banner-pop" id="bannerPop"></div>
 
     <div class="fx-stage" id="fxStage" aria-live="assertive">
+      <div class="fx-rays"></div>
       <div class="fx-flash"></div>
       <div class="fx-ring"></div>
       <div class="fx-ring fx-ring-2"></div>
+      <div class="fx-burst" id="fxBurst"></div>
       <div class="fx-cards" id="fxCards"></div>
       <div class="fx-title" id="fxTitle"></div>
       <div class="fx-sub" id="fxSub"></div>
@@ -1718,10 +1757,31 @@ function showSpecialFx(opts, onDone) {
     }).join('');
   }
 
+  const burstEl = document.getElementById('fxBurst');
+  if (burstEl) {
+    const isHeavy = opts.shake === 'heavy' || opts.kind === 'bomb' || opts.kind === 'ddadak' || opts.kind === 'go' || opts.kind === 'ppeok-eat';
+    const sparkCnt = isHeavy ? 22 : 14;
+    let sparks = '';
+    for (let i = 0; i < sparkCnt; i++) {
+      const angle = (Math.PI * 2 * i / sparkCnt) + (Math.random() - 0.5) * 0.25;
+      const dist = (isHeavy ? 125 : 95) + Math.random() * (isHeavy ? 135 : 85);
+      const px = Math.round(Math.cos(angle) * dist);
+      const py = Math.round(Math.sin(angle) * dist);
+      const ps = (0.75 + Math.random() * 0.95).toFixed(2);
+      const pd = Math.round(Math.random() * 90);
+      const pr = Math.round((Math.random() - 0.5) * 320);
+      const w = i % 3 === 0 ? 11 : 7;
+      const h = i % 3 === 0 ? 11 : (i % 2 === 0 ? 4 : 7);
+      const br = i % 2 === 0 ? '999px' : '2px';
+      sparks += `<span class="fx-spark" style="--px:${px}px;--py:${py}px;--ps:${ps};--pd:${pd}ms;--pr:${pr}deg;width:${w}px;height:${h}px;border-radius:${br};"></span>`;
+    }
+    burstEl.innerHTML = sparks;
+  }
+
   st.classList.add('show');
   if (tbl && opts.shake) {
     tbl.classList.add(opts.shake === 'heavy' ? 'fx-shake-heavy' : 'fx-shake-soft');
-    shakeTimer = setTimeout(() => tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft'), 520);
+    shakeTimer = setTimeout(() => tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft'), 560);
   }
   if (opts.sfx) opts.sfx();
 
@@ -2421,20 +2481,23 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         const sameMonthFlip = flipped && flipped.m === played.m;
         if (handMatchesBefore.length === 0) {
           if (sameMonthFlip) {
-            // 쪽! (Played onto empty month + flipped exact match)
             wonCards.push(played, flipped);
-            tookPi++;
-            evt.push('쪽');
-            postFx = {
-              kind: 'jjeok',
-              title: `${actor === '나' ? '' : actor + ' '}쪽!`,
-              sub: `${played.m}월 찰떡궁합`,
-              cards: [played, flipped],
-              mode: 'kiss',
-              duration: 1450,
-              shake: 'soft',
-              sfx: playJjeokSfx
-            };
+            // 마지막 패/마지막 덱에서는 쪽(피 뺏기 및 연출) 미적용
+            const isLastTurn = hands[playerIdx].length === 0 || deck.length === 0;
+            if (!isLastTurn) {
+              tookPi++;
+              evt.push('쪽');
+              postFx = {
+                kind: 'jjeok',
+                title: `${actor === '나' ? '' : actor + ' '}쪽!`,
+                sub: `${played.m}월 찰떡궁합`,
+                cards: [played, flipped],
+                mode: 'kiss',
+                duration: 1450,
+                shake: 'heavy',
+                sfx: playJjeokSfx
+              };
+            }
           } else {
             floor.push(played);
             lastSlamId = played.id;
