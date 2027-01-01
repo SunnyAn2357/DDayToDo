@@ -534,11 +534,7 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
   <header class="bar">
     <div class="bar-group">
       <div class="score-readout">
-        <span class="sc-me" id="meScoreEl">나 0점</span>
-        <span style="opacity:.3">|</span>
-        <span class="sc-op" id="opScoreEl">AI 0점</span>
-        <span style="opacity:.3">·</span>
-        <span class="sc-wallet" id="walletBarEl" data-tooltip="1점 = 1,000원 · 기본 자금 300,000원">300,000원 · 파산 0회</span>
+        <span class="sc-wallet" id="walletBarEl" data-tooltip="1점 = 1,000원 · 기본 자금 300,000원">300,000원 · 파산 0회 · 누적 0점</span>
         <span class="sc-go" id="goBadge"></span>
       </div>
     </div>
@@ -696,10 +692,11 @@ window.addEventListener('blur', () => hideTip(true));
 let audioCtx = null;
 let audioMaster = null;
 let noiseBufCache = null;
-let muted = (qs.get('muted') === '1') || safeStore.get('g_muted') === '1';
+const savedMute = safeStore.get('g_muted');
+let muted = savedMute === null ? true : (savedMute === '1');
 
 function ensureAudio() {
-  if (muted) return null;
+  if (muted || (window.LanGame && LanGame.isPaused)) return null;
   try {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1189,6 +1186,7 @@ monthToggleBtn.classList.toggle('active', showMonths);
 const START_MONEY = 300000;
 const WON_PER_PT = 1000;
 function formatWon(n) { return Math.max(0, Math.round(n)).toLocaleString('ko-KR') + '원'; }
+function formatSignedPts(n) { return (n > 0 ? '+' : '') + n + '점'; }
 
 let bankruptCnt = Math.max(0, parseInt(safeStore.get('ggo_bankrupt', '0'), 10) || 0);
 const savedSoloMoneyRaw = parseInt(safeStore.get('ggo_money', String(START_MONEY)), 10);
@@ -1196,10 +1194,50 @@ const initialSoloMoney = (!Number.isNaN(savedSoloMoneyRaw) && savedSoloMoneyRaw 
 let money = isLan ? [START_MONEY, START_MONEY] : [initialSoloMoney, START_MONEY];
 let lanMatchEnded = false;
 
+// Persistent Solo (vs AI) cumulative score & W/L/D record
+let soloRec = { netPts: 0, wins: 0, losses: 0, draws: 0 };
+try {
+  const parsed = JSON.parse(safeStore.get('ggo_solo_rec', 'null'));
+  if (parsed && typeof parsed === 'object') {
+    soloRec = {
+      netPts: parseInt(parsed.netPts, 10) || 0,
+      wins: Math.max(0, parseInt(parsed.wins, 10) || 0),
+      losses: Math.max(0, parseInt(parsed.losses, 10) || 0),
+      draws: Math.max(0, parseInt(parsed.draws, 10) || 0)
+    };
+  }
+} catch (_) {}
+
+// Persistent LAN records keyed by opponent IP address
+const peerKey = (isLan && window.LanGame && LanGame.peerIp) ? String(LanGame.peerIp).trim() : 'LAN상대';
+let lanRecords = {};
+try {
+  const parsed = JSON.parse(safeStore.get('ggo_lan_records', '{}'));
+  if (parsed && typeof parsed === 'object') lanRecords = parsed;
+} catch (_) { lanRecords = {}; }
+
+function getPeerRecord() {
+  if (!lanRecords[peerKey] || typeof lanRecords[peerKey] !== 'object') {
+    lanRecords[peerKey] = { myPts: 0, peerPts: 0, wins: 0, losses: 0, draws: 0, lastPlayed: '' };
+  }
+  const r = lanRecords[peerKey];
+  r.myPts = parseInt(r.myPts, 10) || 0;
+  r.peerPts = parseInt(r.peerPts, 10) || 0;
+  r.wins = Math.max(0, parseInt(r.wins, 10) || 0);
+  r.losses = Math.max(0, parseInt(r.losses, 10) || 0);
+  r.draws = Math.max(0, parseInt(r.draws, 10) || 0);
+  return r;
+}
+
 function saveSoloWallet() {
   if (isLan) return;
   safeStore.set('ggo_money', String(Math.max(0, money[myIdx])));
   safeStore.set('ggo_bankrupt', String(bankruptCnt));
+  safeStore.set('ggo_solo_rec', JSON.stringify(soloRec));
+}
+
+function saveLanRecords() {
+  safeStore.set('ggo_lan_records', JSON.stringify(lanRecords));
 }
 
 let deck = [], hands = [[], []], caps = [[], []], floor = [];
@@ -1756,17 +1794,20 @@ function renderCapZone(containerId, tagsId, summaryId, ptsId, playerIdx) {
 function render() {
   const me = myIdx, op = 1 - myIdx;
   const sMe = scoreOf(caps[me], me), sOp = scoreOf(caps[op], op);
-  document.getElementById('meScoreEl').textContent = '나 ' + (sMe.base + goCnt[me]) + '점';
-  document.getElementById('opScoreEl').textContent = (isLan ? '상대 ' : 'AI ') + (sOp.base + goCnt[op]) + '점';
   document.getElementById('opNameEl').textContent = isLan ? '상대' : (aiLevel === 'pro' ? '고수 AI' : 'AI');
   document.getElementById('meMultEl').textContent = '배수 ×' + (shakeMult[me] * (goCnt[me] >= 3 ? Math.pow(2, goCnt[me] - 2) : 1));
   document.getElementById('meMoneyEl').textContent = formatWon(money[me]);
   document.getElementById('opMoneyEl').textContent = formatWon(money[op]);
   const walletBar = document.getElementById('walletBarEl');
   if (walletBar) {
-    walletBar.textContent = isLan
-      ? `나 ${formatWon(money[me])} · 상대 ${formatWon(money[op])}`
-      : `${formatWon(money[me])} · 파산 ${bankruptCnt}회`;
+    if (isLan) {
+      const rec = getPeerRecord();
+      walletBar.textContent = `${peerKey} 누적 ${rec.myPts}:${rec.peerPts} · ${formatWon(money[me])} / ${formatWon(money[op])}`;
+      walletBar.setAttribute('data-tooltip', `상대(${peerKey}) 누적 전적: ${rec.wins}승 ${rec.losses}패 ${rec.draws}무 · 누적 점수 나 ${rec.myPts}점 : 상대 ${rec.peerPts}점 · 1점=1,000원`);
+    } else {
+      walletBar.textContent = `${formatWon(money[me])} · 파산 ${bankruptCnt}회 · 누적 ${formatSignedPts(soloRec.netPts)}`;
+      walletBar.setAttribute('data-tooltip', `AI 누적 전적: ${soloRec.wins}승 ${soloRec.losses}패 ${soloRec.draws}무 · 누적 점수 ${formatSignedPts(soloRec.netPts)} · 1점=1,000원`);
+    }
   }
 
   const goEl = document.getElementById('goBadge');
@@ -1898,8 +1939,19 @@ function finishGame(winIdx, reason) {
   let showLanEndModal = false;
 
   if (winIdx === -1) {
-    title = '나가리 (무승부)';
-    desc = `정산 변동 없음 · 내 보유금 ${formatWon(money[myIdx])}`;
+    if (!isLan) {
+      soloRec.draws++;
+      saveSoloWallet();
+      title = '나가리 (무승부)';
+      desc = `정산 변동 없음 · AI 누적 ${soloRec.wins}승 ${soloRec.losses}패 ${soloRec.draws}무 (${formatSignedPts(soloRec.netPts)}) · 보유금 ${formatWon(money[myIdx])}`;
+    } else {
+      const rec = getPeerRecord();
+      rec.draws++;
+      rec.lastPlayed = new Date().toISOString();
+      saveLanRecords();
+      title = '나가리 (무승부)';
+      desc = `정산 변동 없음 · ${peerKey} 누적 ${rec.wins}승 ${rec.losses}패 ${rec.draws}무 (${rec.myPts}:${rec.peerPts}) · 내 보유금 ${formatWon(money[myIdx])}`;
+    }
     playDiscardSfx();
   } else {
     const loseIdx = 1 - winIdx;
@@ -1916,12 +1968,16 @@ function finishGame(winIdx, reason) {
     else playLoseSfx();
 
     if (!isLan) {
-      // Solo persistent wallet & bankruptcy tracking
+      // Solo persistent wallet, cumulative score & bankruptcy tracking
+      if (isMeWin) { soloRec.netPts += fs.total; soloRec.wins++; }
+      else { soloRec.netPts -= fs.total; soloRec.losses++; }
+      const soloRecTxt = `AI 누적 ${formatSignedPts(soloRec.netPts)} (${soloRec.wins}승 ${soloRec.losses}패)`;
+
       if (money[myIdx] <= 0) {
         bankruptCnt++;
         saveSoloWallet();
         title = `파산! (누적 파산 ${bankruptCnt}회)`;
-        desc = `${fs.total}점 패배 (${signWon})${ex} — 보유금이 바닥났습니다. 300,000원으로 새 게임을 시작합니다.`;
+        desc = `${fs.total}점 패배 (${signWon})${ex} · ${soloRecTxt} — 보유금이 바닥났습니다. 300,000원으로 새 게임을 시작합니다.`;
         modalBtns = [{
           label: '30만원으로 새 게임',
           cls: 'primary',
@@ -1935,7 +1991,7 @@ function finishGame(winIdx, reason) {
       } else if (money[1 - myIdx] <= 0) {
         saveSoloWallet();
         title = `승리 · AI 파산! (${fs.total}점 · ${signWon})`;
-        desc = `${reason ? reason + ' ' : ''}${ex} · 내 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회) · AI가 파산해 다음 판은 300,000원으로 새 상대가 입장합니다.`;
+        desc = `${reason ? reason + ' ' : ''}${ex} · ${soloRecTxt} · 내 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회) · 다음 판은 300,000원으로 새 상대가 입장합니다.`;
         modalBtns = [{
           label: '새 상대로 계속',
           cls: 'primary',
@@ -1947,20 +2003,27 @@ function finishGame(winIdx, reason) {
       } else {
         saveSoloWallet();
         title = (isMeWin ? '승리 ' : '패배 ') + `(${fs.total}점 · ${signWon})`;
-        desc = `${reason ? reason + ' ' : ''}${ex} · 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회)`;
+        desc = `${reason ? reason + ' ' : ''}${ex} · ${soloRecTxt} · 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회)`;
       }
     } else {
-      // LAN match: both start with 300,000 won; auto-end when either side goes bankrupt
+      // LAN match: persist cumulative score per peer IP; auto-end when either side goes bankrupt
+      const rec = getPeerRecord();
+      if (isMeWin) { rec.myPts += fs.total; rec.wins++; }
+      else { rec.peerPts += fs.total; rec.losses++; }
+      rec.lastPlayed = new Date().toISOString();
+      saveLanRecords();
+      const lanRecTxt = `${peerKey} 누적 ${rec.myPts}:${rec.peerPts} (${rec.wins}승 ${rec.losses}패)`;
+
       if (money[0] <= 0 || money[1] <= 0) {
         lanMatchEnded = true;
         showLanEndModal = true;
         const iWonMatch = money[myIdx] > 0;
         title = iWonMatch ? '대전 최종 승리 (상대방 파산!)' : '파산 — 대전 자동 종료';
-        desc = `${fs.total}점 정산 (${signWon})${ex} · 최종 보유금: 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
+        desc = `${fs.total}점 정산 (${signWon})${ex} · ${lanRecTxt} · 최종 보유금: 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
         modalBtns = [{ label: '확인', cls: 'primary', onClick: () => {} }];
       } else {
         title = (isMeWin ? '승리 ' : '패배 ') + `(${fs.total}점 · ${signWon})`;
-        desc = `${reason ? reason + ' ' : ''}${ex} · 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
+        desc = `${reason ? reason + ' ' : ''}${ex} · ${lanRecTxt} · 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
       }
     }
   }
@@ -2514,16 +2577,17 @@ if (window.LanGame) {
   if (typeof LanGame.onPause === 'function') {
     LanGame.onPause(paused => {
       if (!paused) {
+        if (!muted && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         setTimeout(() => { render(); maybeScheduleAI(); }, 0);
       } else {
+        if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
         render();
       }
     });
   }
   if (typeof LanGame.onMute === 'function') {
     LanGame.onMute(() => {
-      muted = true;
-      renderSound();
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
     });
   }
 }

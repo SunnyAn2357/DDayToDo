@@ -483,7 +483,8 @@ window.addEventListener('blur', () => hideTip(true));
 // 2. Procedural Card Audio (Tactile Paper Flick & Chime)
 // ============================================================
 let audioCtx = null;
-let muted = (qs.get('muted') === '1') || safeStore.get('g_muted') === '1';
+const savedMute = safeStore.get('g_muted');
+let muted = savedMute === null ? true : (savedMute === '1');
 function ensureAudio() {
   if (muted) return null;
   try {
@@ -1640,8 +1641,6 @@ if (IS_LAN) {
   };
   window.__stealthMute = () => {
     try {
-      muted = true;
-      renderSound();
       if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
     } catch (_) {}
   };
@@ -1675,7 +1674,7 @@ if (IS_LAN) {
     else if (d.type === 'theme') window.__stealthSetTheme(!!d.dark);
   });
   window.addEventListener('pointerdown', () => {
-    if (window.__fcPaused) window.__fcPaused = false;
+    if (window.__fcPaused) { window.__fcPaused = false; if (!muted && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); }
   }, true);
 })();
 /*STEALTH_BRIDGE_END*/

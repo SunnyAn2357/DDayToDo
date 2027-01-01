@@ -148,15 +148,23 @@
   }
 
   /* ── 5. Procedural Web Audio Synth Engine ──────────────────────────────── */
-  const qsInit = new URLSearchParams(location.search);
-  let _muted = qsInit.get('muted') !== '0';
+  function readSavedMute() {
+    try {
+      const v = window.localStorage.getItem('g_muted');
+      return v === null ? true : (v === '1');
+    } catch (_) { return true; }
+  }
+  function saveMute(v) {
+    try { window.localStorage.setItem('g_muted', v ? '1' : '0'); } catch (_) {}
+  }
+  let _muted = readSavedMute();
   let _actx = null;
   let _master = null;
   let _noiseBuf = null;
   const _muteListeners = [];
 
   function ensureCtx() {
-    if (_muted) return null;
+    if (_muted || (window.LanGame && window.LanGame.isPaused)) return null;
     try {
       if (!_actx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -228,14 +236,28 @@
     _muteListeners.forEach((fn) => { try { fn(_muted); } catch (_) {} });
   }
 
-  if (window.LanGame && typeof window.LanGame.onMute === 'function') {
-    window.LanGame.onMute(() => { _muted = true; notifyMute(); });
+  if (window.LanGame) {
+    if (typeof window.LanGame.onMute === 'function') {
+      // Only silence temporarily when hidden/paused; never overwrite user's saved mute preference
+      window.LanGame.onMute(() => {
+        if (_actx && _actx.state === 'running') _actx.suspend().catch(() => {});
+      });
+    }
+    if (typeof window.LanGame.onPause === 'function') {
+      window.LanGame.onPause((paused) => {
+        if (paused) {
+          if (_actx && _actx.state === 'running') _actx.suspend().catch(() => {});
+        } else if (!_muted) {
+          if (_actx && _actx.state === 'suspended') _actx.resume().catch(() => {});
+        }
+      });
+    }
   }
 
   const Audio = {
     get muted() { return _muted; },
-    setMuted(v) { _muted = !!v; notifyMute(); },
-    toggle() { _muted = !_muted; notifyMute(); return _muted; },
+    setMuted(v) { _muted = !!v; saveMute(_muted); notifyMute(); },
+    toggle() { _muted = !_muted; saveMute(_muted); notifyMute(); return _muted; },
     bindButton(btn, labelOn, labelOff) {
       if (!btn) return;
       const sync = () => {

@@ -131,7 +131,7 @@ canvas.fx{position:absolute;inset:0;pointer-events:none;z-index:8;border-radius:
 if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
 
-let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||window.__safeStorage.get('g_muted')==='1';
+let audioCtx=null,muted=(()=>{const v=window.__safeStorage.get('g_muted');return v===null?true:v==='1';})();
 function playChord(val,combo){
   if(muted)return;
   try{
@@ -424,7 +424,6 @@ init();
   };
   window.__stealthMute=()=>{
     try{
-      if(typeof muted!=='undefined'){muted=true;if(typeof renderSound==='function')renderSound();}
       if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}
     }catch(_){}
   };

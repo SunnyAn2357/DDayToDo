@@ -98,7 +98,7 @@ button.icon-btn{padding:5px 8px;display:inline-flex;align-items:center;}
 if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
 
-let audioCtx=null,muted=(new URLSearchParams(location.search).get('muted')==='1')||window.__safeStorage.get('g_muted')==='1';
+let audioCtx=null,muted=(()=>{const v=window.__safeStorage.get('g_muted');return v===null?true:v==='1';})();
 function beep(f,d=0.05,t='sine',v=0.05){
   if(muted)return;
   try{
@@ -329,7 +329,6 @@ makePuzzle();
   };
   window.__stealthMute=()=>{
     try{
-      if(typeof muted!=='undefined'){muted=true;if(typeof renderSound==='function')renderSound();}
       if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}
     }catch(_){}
   };
