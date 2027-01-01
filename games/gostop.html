@@ -293,19 +293,48 @@ body{display:flex;flex-direction:column;}
   100%{transform:translate(-50%,-50%) scale(2.0);opacity:0;}
 }
 .slap-spark{
-  position:absolute;width:4px;height:4px;border-radius:50%;
-  background:#fef08a;box-shadow:0 0 4px #facc15;
+  position:absolute;width:6px;height:6px;border-radius:50%;
+  background:#fef08a;box-shadow:0 0 8px #facc15;
   transform:translate(-50%,-50%);
-  animation:slapSparkOut .24s cubic-bezier(.16,.84,.36,1) forwards;
+  animation:slapSparkOut .32s cubic-bezier(.16,.84,.36,1) forwards;
 }
 @keyframes slapSparkOut{
-  0%{transform:translate(-50%,-50%) scale(1);opacity:.85;}
+  0%{transform:translate(-50%,-50%) scale(1.1);opacity:.95;}
   100%{transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.2);opacity:0;}
 }
-.table.fx-thump{animation:tblThump .11s cubic-bezier(.36,.07,.19,.97);}
+.slap-word{
+  position:absolute;z-index:22;pointer-events:none;
+  font-size:18px;font-weight:900;color:#fef08a;
+  text-shadow:0 2px 0 rgba(0,0,0,0.68),0 0 14px rgba(250,204,21,0.9);
+  transform:translate(-50%,-50%) scale(.5);
+  animation:slapWordPop .52s cubic-bezier(.16,1.25,.32,1) forwards;
+}
+@keyframes slapWordPop{
+  0%{opacity:0;transform:translate(-50%,-20%) scale(.45) rotate(-8deg);}
+  30%{opacity:1;transform:translate(-50%,-65%) scale(1.28) rotate(4deg);}
+  100%{opacity:0;transform:translate(-50%,-115%) scale(.95) rotate(-2deg);}
+}
+.confetti-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:24;}
+.confetti-bit{
+  position:absolute;top:-16px;opacity:0;
+  animation:confettiFall 2s cubic-bezier(.22,.6,.38,1) forwards;
+}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translate3d(0,0,0) rotate(0deg);}
+  82%{opacity:.95;}
+  100%{opacity:0;transform:translate3d(var(--dx,0px),560px,0) rotate(var(--rot,360deg));}
+}
+.table.go-hot-1{box-shadow:inset 0 0 36px rgba(250,204,21,0.22);}
+.table.go-hot-2{box-shadow:inset 0 0 54px rgba(249,115,22,0.34);}
+.table.go-hot-3{box-shadow:inset 0 0 70px rgba(239,68,68,0.44);animation:feverGlow 1.15s ease-in-out infinite alternate;}
+@keyframes feverGlow{
+  from{box-shadow:inset 0 0 46px rgba(239,68,68,0.28);}
+  to{box-shadow:inset 0 0 84px rgba(250,204,21,0.50);}
+}
+.table.fx-thump{animation:tblThump .12s cubic-bezier(.36,.07,.19,.97);}
 @keyframes tblThump{
   0%,100%{transform:translate3d(0,0,0);}
-  40%{transform:translate3d(0,1px,0);}
+  40%{transform:translate3d(0,2px,0);}
 }
 
 /* Player Hand */
@@ -1061,15 +1090,84 @@ function playDeckFlipSfx() {
   } catch (_) {}
 }
 
-// 5) Capture Sweep ("스르륵-촥!" — replaces old chime completely)
+// 5) Capture Sweep ("스르륵-촥!" + 반짝이는 황금 펜타토닉 차임!)
 function playCaptureSweepSfx(big) {
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    hwatuSlide(ctx, now, big ? 0.17 : 0.12, 1300, 3400, big ? 0.26 : 0.20);
-    hwatuCrack(ctx, now + 0.055, 0.50, 1.12, false);
-    hwatuCrack(ctx, now + 0.105, big ? 0.78 : 0.60, 1.22, true);
+    hwatuSlide(ctx, now, big ? 0.17 : 0.12, 1300, 3400, big ? 0.28 : 0.22);
+    hwatuCrack(ctx, now + 0.055, 0.55, 1.12, false);
+    hwatuCrack(ctx, now + 0.105, big ? 0.85 : 0.65, 1.24, true);
+    // Rewarding Korean pentatonic sparkle chime (Sol-La-Do-Re)
+    const notes = big ? [784, 880, 1046.5, 1174.7] : [784, 1046.5];
+    notes.forEach((freq, i) => {
+      const t = now + 0.08 + i * 0.055;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(big ? 0.11 : 0.075, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(g); g.connect(audioMaster);
+      osc.start(t); osc.stop(t + 0.24);
+    });
+    if (big) playCoinDropSfx(3);
+  } catch (_) {}
+}
+
+// Extra: Korean Voice Call (Web Speech API, strictly respects muted)
+function speakCall(text, opts) {
+  if (muted || !text) return;
+  try {
+    if (!('speechSynthesis' in window)) return;
+    if (window.LanGame && LanGame.isPaused) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = (opts && opts.rate) || 1.22;
+    u.pitch = (opts && opts.pitch) || 1.14;
+    u.volume = 0.88;
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+// Extra: Coin / Yeopjeon metallic cascade ("짤랑-짤랑-짤랑!")
+function playCoinDropSfx(count) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const n = count || 4;
+    for (let i = 0; i < n; i++) {
+      const t = now + i * 0.068;
+      const f = 2100 + Math.random() * 650;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.18, t + 0.05);
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(g); g.connect(audioMaster);
+      osc.start(t); osc.stop(t + 0.18);
+    }
+  } catch (_) {}
+}
+
+// Extra: Countdown Urgent Tick ("똑!")
+function playTickWarningSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(980, now);
+    osc.frequency.exponentialRampToValueAtTime(620, now + 0.045);
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    osc.connect(g); g.connect(audioMaster);
+    osc.start(now); osc.stop(now + 0.06);
   } catch (_) {}
 }
 
@@ -1220,31 +1318,57 @@ function playGoSfx(cnt) {
   } catch (_) {}
 }
 
-// 15) Victory Pungmul Rhythm ("덩-기덕-쿵-더러러러-챙!!")
+// 15) Victory Pungmul + Fanfare + Coin Cascade ("덩-기덕-쿵-더러러러-챙!! + 짤랑짤랑!")
 function playWinSfx() {
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    jangguHit(ctx, now, 'gung', 1.1);
-    jangguHit(ctx, now, 'chae', 0.95);
-    jangguHit(ctx, now + 0.13, 'chae', 0.85);
-    jangguHit(ctx, now + 0.20, 'chae', 0.95);
-    jangguHit(ctx, now + 0.30, 'gung', 1.15);
-    [0.40, 0.45, 0.50, 0.55].forEach(dt => jangguHit(ctx, now + dt, 'chae', 0.72));
-    jangguHit(ctx, now + 0.62, 'gung', 1.25);
-    kkwaenggwari(ctx, now + 0.62, 0.48, 1.05, false);
+    jangguHit(ctx, now, 'gung', 1.15);
+    jangguHit(ctx, now, 'chae', 0.98);
+    jangguHit(ctx, now + 0.13, 'chae', 0.88);
+    jangguHit(ctx, now + 0.20, 'chae', 0.98);
+    jangguHit(ctx, now + 0.30, 'gung', 1.2);
+    [0.40, 0.45, 0.50, 0.55].forEach(dt => jangguHit(ctx, now + dt, 'chae', 0.78));
+    jangguHit(ctx, now + 0.62, 'gung', 1.3);
+    kkwaenggwari(ctx, now + 0.62, 0.52, 1.08, false);
+    // Ascending victory pentatonic fanfare (도-레-미-솔-도)
+    [523.3, 587.3, 659.3, 784.0, 1046.5].forEach((freq, i) => {
+      const t = now + 0.08 + i * 0.11;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      osc.connect(g); g.connect(audioMaster);
+      osc.start(t); osc.stop(t + 0.36);
+    });
+    setTimeout(() => playCoinDropSfx(7), 280);
   } catch (_) {}
 }
 
-// 16) Defeat Low Buk + Jing ("둥... 우웅...")
+// 16) Defeat Low Buk + Jing + Descending Wah ("둥... 뿌우~")
 function playLoseSfx() {
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    jangguHit(ctx, now, 'gung', 0.95);
-    kkwaenggwari(ctx, now + 0.08, 0.65, 0.85, true);
+    jangguHit(ctx, now, 'gung', 1.0);
+    kkwaenggwari(ctx, now + 0.08, 0.68, 0.85, true);
+    [392.0, 349.2, 311.1, 261.6].forEach((freq, i) => {
+      const t = now + 0.08 + i * 0.15;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.92, t + 0.13);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 680;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.075, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(lp); lp.connect(g); g.connect(audioMaster);
+      osc.start(t); osc.stop(t + 0.24);
+    });
   } catch (_) {}
 }
 
@@ -1680,11 +1804,21 @@ function spawnSlapImpact(cx, cy) {
   ring.style.left = cx + 'px';
   ring.style.top = cy + 'px';
   layer.appendChild(ring);
-  setTimeout(() => ring.remove(), 380);
+  setTimeout(() => ring.remove(), 420);
 
-  for (let i = 0; i < 4; i++) {
-    const ang = (Math.PI * 2 * i) / 4 + (Math.random() * 0.4 - 0.2);
-    const dist = 14 + Math.random() * 9;
+  // Floating hit callout ("짜악!" / "딱!" / "짝!")
+  const words = ['짜악!', '딱!', '짝!', '촥!'];
+  const pop = document.createElement('div');
+  pop.className = 'slap-word';
+  pop.textContent = words[Math.floor(Math.random() * words.length)];
+  pop.style.left = cx + 'px';
+  pop.style.top = (cy - 18) + 'px';
+  layer.appendChild(pop);
+  setTimeout(() => pop.remove(), 520);
+
+  for (let i = 0; i < 10; i++) {
+    const ang = (Math.PI * 2 * i) / 10 + (Math.random() * 0.35 - 0.175);
+    const dist = 20 + Math.random() * 24;
     const sp = document.createElement('div');
     sp.className = 'slap-spark';
     sp.style.left = cx + 'px';
@@ -1692,8 +1826,33 @@ function spawnSlapImpact(cx, cy) {
     sp.style.setProperty('--sx', Math.round(Math.cos(ang) * dist) + 'px');
     sp.style.setProperty('--sy', Math.round(Math.sin(ang) * dist) + 'px');
     layer.appendChild(sp);
-    setTimeout(() => sp.remove(), 260);
+    setTimeout(() => sp.remove(), 340);
   }
+}
+
+function spawnVictoryConfetti() {
+  const tbl = document.getElementById('tableMain');
+  if (!tbl) return;
+  const colors = ['#facc15', '#fb923c', '#f43f5e', '#34d399', '#38bdf8', '#fef08a'];
+  const wrap = document.createElement('div');
+  wrap.className = 'confetti-layer';
+  let html = '';
+  for (let i = 0; i < 42; i++) {
+    const left = (Math.random() * 100).toFixed(1);
+    const drift = Math.round((Math.random() - 0.5) * 140);
+    const rot = Math.round((Math.random() - 0.5) * 720);
+    const delay = (Math.random() * 0.45).toFixed(2);
+    const dur = (1.55 + Math.random() * 0.95).toFixed(2);
+    const c = colors[i % colors.length];
+    const isCoin = i % 5 === 0;
+    const w = isCoin ? 12 : (7 + (i % 4) * 2);
+    const h = isCoin ? 12 : (5 + (i % 3) * 2);
+    const br = isCoin ? '50%' : '2px';
+    html += `<span class="confetti-bit" style="left:${left}%;width:${w}px;height:${h}px;border-radius:${br};background:${c};--dx:${drift}px;--rot:${rot}deg;animation-delay:${delay}s;animation-duration:${dur}s;"></span>`;
+  }
+  wrap.innerHTML = html;
+  tbl.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 3000);
 }
 
 function flyAndSlapCard(opts, onLanded) {
@@ -1875,6 +2034,10 @@ function showSpecialFx(opts, onDone) {
     shakeTimer = setTimeout(() => tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft'), 560);
   }
   if (opts.sfx) opts.sfx();
+  if (opts.title) {
+    const cleanCall = String(opts.title).replace(/×\d+/g, '').replace(/\(.*?\)/g, '').replace(/AI |상대 /g, '').trim();
+    if (cleanCall) speakCall(cleanCall, { rate: 1.24, pitch: 1.18 });
+  }
 
   const dur = opts.duration || 1450;
   fxTimer = setTimeout(() => {
@@ -2074,6 +2237,13 @@ function render() {
   } else {
     stopTurnTimer();
   }
+  const tblHot = document.getElementById('tableMain');
+  if (tblHot) {
+    const maxGo = Math.max(goCnt[0], goCnt[1]);
+    tblHot.classList.toggle('go-hot-1', maxGo === 1 && !over);
+    tblHot.classList.toggle('go-hot-2', maxGo === 2 && !over);
+    tblHot.classList.toggle('go-hot-3', maxGo >= 3 && !over);
+  }
 }
 
 // ============================================================
@@ -2169,6 +2339,7 @@ function startTurnTimer(onTimeout, isOpponent) {
       }
       return;
     }
+    if (!turnTimerIsOpp && turnTimeLeft <= 3) playTickWarningSfx();
     updateTurnTimerUI();
   }, 1000);
 }
@@ -2280,8 +2451,13 @@ function finishGame(winIdx, reason, overridePts) {
     const isMeWin = winIdx === myIdx;
     const signWon = (isMeWin ? '+' : '-') + formatWon(transfer);
 
-    if (isMeWin) playWinSfx();
-    else playLoseSfx();
+    if (isMeWin) {
+      playWinSfx();
+      spawnVictoryConfetti();
+      speakCall('승리!', { rate: 1.15, pitch: 1.25 });
+    } else {
+      playLoseSfx();
+    }
 
     if (!isLan) {
       // Solo persistent wallet, cumulative score & bankruptcy tracking
