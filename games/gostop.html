@@ -152,10 +152,11 @@ html,body{
   position:relative;z-index:2;
 }
 .deck-col{
-  flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:5px;
   color:#e4e4e7;font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  text-align:center;
 }
-.deck-stack{position:relative;width:48px;height:74px;}
+.deck-stack{position:relative;width:50px;height:78px;}
 .deck-stack::before,.deck-stack::after{
   content:"";position:absolute;inset:0;border-radius:5px;
   background:#7f1d1d;border:1.5px solid #450a0a;
@@ -164,34 +165,78 @@ html,body{
 .deck-stack::after{transform:translate(1.5px,1.5px);opacity:.8;}
 .deck-stack .hw{position:relative;z-index:2;}
 .deck-stack.empty::before,.deck-stack.empty::after{display:none;}
+.event-log{
+  font-size:9.5px;font-weight:500;color:#fef3c7;line-height:1.3;
+  min-height:26px;max-width:74px;word-break:keep-all;
+}
 
 .floor-grid{
   flex:1;min-width:0;
   display:flex;flex-wrap:wrap;align-content:center;justify-content:center;
-  gap:8px 10px;
-  padding:4px 2px;
+  gap:10px 12px;
+  padding:4px 6px;
 }
 .floor-pile{
   position:relative;display:inline-flex;align-items:center;
-  height:76px;
+  height:80px;
 }
 .floor-pile .hw{position:relative;}
 .floor-pile .hw + .hw{margin-left:-24px;}
+.floor-pile .hw.slapped-on{
+  transform:translate(-10px,-3px) rotate(7deg) scale(1.03);
+  z-index:7;
+  box-shadow:0 7px 16px rgba(0,0,0,0.6),0 0 0 1.6px rgba(250,204,21,0.78);
+}
+.floor-pile .hw.floor-hit{animation:floorHitJolt .24s cubic-bezier(.22,1,.36,1);}
+@keyframes floorHitJolt{
+  0%{transform:scale(1);}
+  35%{transform:scale(0.92) translateY(2px);}
+  70%{transform:scale(1.05) translateY(-1px);}
+  100%{transform:scale(1);}
+}
 .floor-pile.ppeok-pile::after{
   content:"뻑";position:absolute;top:-5px;right:-4px;z-index:8;
   background:#18181b;color:#fde047;border:1px solid #facc15;
   font-size:9px;font-weight:700;padding:0 4px;border-radius:3px;line-height:1.4;
 }
 
-.event-col{
-  flex:0 0 68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  text-align:center;color:#e4e4e7;font-size:10px;line-height:1.35;
+/* Physical Slap Flight & Impact Layer */
+.slap-layer{
+  position:absolute;inset:0;pointer-events:none;z-index:22;overflow:visible;
 }
-.flip-preview{
-  width:48px;height:74px;display:flex;align-items:center;justify-content:center;
+.slap-fly{
+  position:absolute;left:0;top:0;will-change:transform,box-shadow;
+  transform-origin:center center;
 }
-.event-log{
-  font-size:10px;font-weight:500;color:#fef3c7;min-height:26px;
+.slap-fly .hw{
+  width:50px;height:78px;
+  box-shadow:0 16px 28px rgba(0,0,0,0.62);
+}
+.slap-ring{
+  position:absolute;width:24px;height:24px;border-radius:50%;
+  border:3px solid #fde047;
+  box-shadow:0 0 16px rgba(250,204,21,0.85);
+  transform:translate(-50%,-50%) scale(.3);
+  animation:slapRingBurst .34s cubic-bezier(.16,.84,.36,1) forwards;
+}
+@keyframes slapRingBurst{
+  0%{transform:translate(-50%,-50%) scale(.3);opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(3.4);opacity:0;}
+}
+.slap-spark{
+  position:absolute;width:6px;height:6px;border-radius:50%;
+  background:#fef08a;box-shadow:0 0 8px #facc15;
+  transform:translate(-50%,-50%);
+  animation:slapSparkOut .34s cubic-bezier(.16,.84,.36,1) forwards;
+}
+@keyframes slapSparkOut{
+  0%{transform:translate(-50%,-50%) scale(1.1);opacity:1;}
+  100%{transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.2);opacity:0;}
+}
+.table.fx-thump{animation:tblThump .15s cubic-bezier(.36,.07,.19,.97);}
+@keyframes tblThump{
+  0%,100%{transform:translate3d(0,0,0);}
+  40%{transform:translate3d(0,2px,0);}
 }
 
 /* Player Hand */
@@ -522,14 +567,10 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
           <div class="hw back" id="deckCard"></div>
         </div>
         <span id="deckCnt">덱 20</span>
+        <div class="event-log" id="eventToast"></div>
       </div>
 
       <div class="floor-grid" id="floorGrid"></div>
-
-      <div class="event-col">
-        <div class="flip-preview" id="flipPreview"></div>
-        <div class="event-log" id="eventToast"></div>
-      </div>
     </section>
 
     <section class="zone-cap" aria-label="내 획득 패">
@@ -544,6 +585,7 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
 
     <section class="hand-row" id="myHand" aria-label="내 손패"></section>
 
+    <div class="slap-layer" id="slapLayer" aria-hidden="true"></div>
     <div class="banner-pop" id="bannerPop"></div>
 
     <div class="fx-stage" id="fxStage" aria-live="assertive">
@@ -1037,14 +1079,17 @@ function aiShouldGo(scAi) {
 // ============================================================
 // 6. UI Rendering & 4-Category Organized Captures
 // ============================================================
-const T_HAND_TO_FLIP = 480;
-const T_FLIP_TO_RESOLVE = 560;
-const T_AI_THINK = 820;
+const T_HAND_TO_FLIP = 420;
+const T_FLIP_TO_RESOLVE = 480;
+const T_AI_THINK = 780;
 
 let matchSeq = 0;
 let bannerTimer = null;
 let fxTimer = null;
 let shakeTimer = null;
+let thumpTimer = null;
+const slappedCardIds = new Set();
+const hiddenFloorIds = new Set();
 
 function showBanner(txt) {
   const el = document.getElementById('bannerPop');
@@ -1058,10 +1103,143 @@ function showToast(msg) { document.getElementById('eventToast').textContent = ms
 function hideFxStage() {
   clearTimeout(fxTimer);
   clearTimeout(shakeTimer);
+  clearTimeout(thumpTimer);
   const st = document.getElementById('fxStage');
   const tbl = document.getElementById('tableMain');
+  const sl = document.getElementById('slapLayer');
   if (st) st.classList.remove('show');
-  if (tbl) tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft');
+  if (tbl) tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft', 'fx-thump');
+  if (sl) sl.textContent = '';
+}
+
+function getHandOriginRect(playerIdx, cardId) {
+  if (playerIdx === myIdx) {
+    const node = document.querySelector(`#myHand .hw[data-id="${cardId}"]`);
+    if (node) return node.getBoundingClientRect();
+  }
+  const opZone = document.querySelector('.zone-cap');
+  if (opZone) {
+    const r = opZone.getBoundingClientRect();
+    return { left: r.left + r.width * 0.5 - 25, top: r.bottom - 22, width: 50, height: 78 };
+  }
+  return null;
+}
+
+function getDeckOriginRect() {
+  const deckEl = document.getElementById('deckCard') || document.getElementById('deckStack');
+  return deckEl ? deckEl.getBoundingClientRect() : null;
+}
+
+function spawnSlapImpact(cx, cy) {
+  const layer = document.getElementById('slapLayer');
+  if (!layer) return;
+  const ring = document.createElement('div');
+  ring.className = 'slap-ring';
+  ring.style.left = cx + 'px';
+  ring.style.top = cy + 'px';
+  layer.appendChild(ring);
+  setTimeout(() => ring.remove(), 380);
+
+  for (let i = 0; i < 6; i++) {
+    const ang = (Math.PI * 2 * i) / 6 + (Math.random() * 0.35 - 0.175);
+    const dist = 26 + Math.random() * 18;
+    const sp = document.createElement('div');
+    sp.className = 'slap-spark';
+    sp.style.left = cx + 'px';
+    sp.style.top = cy + 'px';
+    sp.style.setProperty('--sx', Math.round(Math.cos(ang) * dist) + 'px');
+    sp.style.setProperty('--sy', Math.round(Math.sin(ang) * dist) + 'px');
+    layer.appendChild(sp);
+    setTimeout(() => sp.remove(), 380);
+  }
+}
+
+function flyAndSlapCard(opts, onLanded) {
+  const seq = matchSeq;
+  const tbl = document.getElementById('tableMain');
+  const layer = document.getElementById('slapLayer');
+  const destNode = document.querySelector(`#floorGrid .hw[data-id="${opts.card.id}"]`);
+
+  const finalize = () => {
+    if (seq !== matchSeq) return;
+    hiddenFloorIds.delete(opts.card.id);
+    const curDest = document.querySelector(`#floorGrid .hw[data-id="${opts.card.id}"]`);
+    if (curDest) curDest.style.opacity = '';
+    playHwatuSlap(!!opts.isMatch);
+    if (opts.isMatch && opts.targetCardId != null) {
+      const hitNode = document.querySelector(`#floorGrid .hw[data-id="${opts.targetCardId}"]`);
+      if (hitNode) {
+        hitNode.classList.remove('floor-hit');
+        void hitNode.offsetWidth;
+        hitNode.classList.add('floor-hit');
+        setTimeout(() => hitNode.classList.remove('floor-hit'), 280);
+      }
+      if (tbl) {
+        tbl.classList.remove('fx-thump');
+        void tbl.offsetWidth;
+        tbl.classList.add('fx-thump');
+        clearTimeout(thumpTimer);
+        thumpTimer = setTimeout(() => tbl.classList.remove('fx-thump'), 180);
+      }
+      if (tbl && curDest) {
+        const tr = tbl.getBoundingClientRect();
+        const dr = curDest.getBoundingClientRect();
+        spawnSlapImpact(dr.left - tr.left + dr.width * 0.5, dr.top - tr.top + dr.height * 0.5);
+      }
+    }
+    if (onLanded) onLanded();
+  };
+
+  if (!tbl || !layer || !destNode || !opts.fromRect || typeof destNode.animate !== 'function') {
+    finalize();
+    return;
+  }
+
+  const tr = tbl.getBoundingClientRect();
+  const dr = destNode.getBoundingClientRect();
+  const sx = opts.fromRect.left - tr.left;
+  const sy = opts.fromRect.top - tr.top;
+  const dx = dr.left - tr.left;
+  const dy = dr.top - tr.top;
+  const mx = (sx + dx) * 0.5;
+  const my = Math.min(sy, dy) - (opts.fromDeck ? 36 : 44);
+  const tilt = opts.tiltDeg || 0;
+
+  const flyWrap = document.createElement('div');
+  flyWrap.className = 'slap-fly';
+  flyWrap.innerHTML = cardHtml(opts.card);
+  layer.appendChild(flyWrap);
+
+  const keyframes = opts.fromDeck ? [
+    { transform: `translate3d(${sx}px, ${sy}px, 0) scaleX(0.18) scaleY(0.96) rotate(-10deg)`, offset: 0 },
+    { transform: `translate3d(${mx}px, ${my}px, 0) scale(1.34) rotate(${tilt * 0.4}deg)`, offset: 0.42 },
+    { transform: `translate3d(${dx}px, ${dy - 14}px, 0) scale(1.18) rotate(${tilt}deg)`, offset: 0.82 },
+    { transform: `translate3d(${dx}px, ${dy + 2}px, 0) scale(0.92) rotate(${tilt}deg)`, offset: 0.93 },
+    { transform: `translate3d(${dx}px, ${dy}px, 0) scale(1) rotate(${tilt}deg)`, offset: 1 }
+  ] : [
+    { transform: `translate3d(${sx}px, ${sy}px, 0) scale(1.04) rotate(0deg)`, offset: 0 },
+    { transform: `translate3d(${mx}px, ${my}px, 0) scale(1.36) rotate(${tilt * 0.5}deg)`, offset: 0.42 },
+    { transform: `translate3d(${dx}px, ${dy - 16}px, 0) scale(1.18) rotate(${tilt}deg)`, offset: 0.82 },
+    { transform: `translate3d(${dx}px, ${dy + 2}px, 0) scale(0.91) rotate(${tilt}deg)`, offset: 0.93 },
+    { transform: `translate3d(${dx}px, ${dy}px, 0) scale(1) rotate(${tilt}deg)`, offset: 1 }
+  ];
+
+  const anim = flyWrap.animate(keyframes, {
+    duration: opts.fromDeck ? 310 : 265,
+    easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)',
+    fill: 'forwards'
+  });
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    flyWrap.remove();
+    finalize();
+  };
+  anim.onfinish = finish;
+  anim.oncancel = finish;
+  setTimeout(finish, opts.fromDeck ? 360 : 320);
 }
 
 function showSpecialFx(opts, onDone) {
@@ -1235,10 +1413,6 @@ function render() {
   renderCapZone('opCaps', 'opTags', 'opSummaryEl', 'opPtsEl', op);
   renderCapZone('meCaps', 'meTags', 'meSummaryEl', 'mePtsEl', me);
 
-  // Flip preview
-  const fp = document.getElementById('flipPreview');
-  fp.innerHTML = pendingFlipCard ? cardHtml(pendingFlipCard, 'slam') : '';
-
   // Group floor cards by month so Ppeok (3-card stacks) & pairs look authentic!
   const myMonths = new Set(hands[me].filter(c => !c.blank).map(c => c.m));
   const byMonth = new Map();
@@ -1248,10 +1422,16 @@ function render() {
   });
   const floorEl = document.getElementById('floorGrid');
   floorEl.innerHTML = Array.from(byMonth.entries()).map(([m, list]) => {
-    const isPpeok = list.length === 3;
+    const isPpeok = list.length === 3 && !list.some(c => slappedCardIds.has(c.id));
     const cardsHtml = list.map(cd => {
-      const cls = ((!over && turn === me && myMonths.has(cd.m)) ? 'match ' : '') + (cd.id === lastSlamId ? 'slam' : '');
-      return cardHtml(cd, cls.trim());
+      const isSlapped = slappedCardIds.has(cd.id);
+      const cls = ((!over && !busy && turn === me && myMonths.has(cd.m)) ? 'match ' : '') +
+        (isSlapped ? 'slapped-on ' : (cd.id === lastSlamId ? 'slam ' : ''));
+      let html = cardHtml(cd, cls.trim());
+      if (hiddenFloorIds.has(cd.id)) {
+        html = html.replace('<div class="hw ', '<div style="opacity:0" class="hw ');
+      }
+      return html;
     }).join('');
     return `<div class="floor-pile${isPpeok ? ' ppeok-pile' : ''}" data-pm="${m}">${cardsHtml}</div>`;
   }).join('');
@@ -1436,6 +1616,9 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
     }
   }
 
+  // Capture origin rect BEFORE mutating hand DOM
+  const handOriginRect = getHandOriginRect(playerIdx, cardId);
+
   busy = true;
   if (isLan && !fromRemote) LanGame.send({ t: 'play', idx: playerIdx, cid: cardId, pick: choicePickId, bomb: !!isBomb });
 
@@ -1493,32 +1676,44 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
     hands[playerIdx].splice(hIdx, 1);
     playedCards = [played];
     lastSlamId = played.id;
-    if (!preFx) playHwatuSlap(handMatchesBefore.length > 0);
     showToast(`${actor}: ${played.m}월 ${played.name}`);
   }
 
-  // Temporarily show played card on floor before deck flip
   const tempPlayedOnFloor = !played.blank && !isBomb;
-  if (tempPlayedOnFloor) floor.push(played);
-  render();
+  const handTargetCard = handMatchesBefore.length > 0
+    ? (handMatchesBefore.find(c => c.id === choicePickId) || handMatchesBefore[0])
+    : null;
 
   const runDeckFlipStage = () => {
     if (over || seq !== matchSeq) return;
-    if (tempPlayedOnFloor) floor = floor.filter(c => c.id !== played.id);
+    const deckOriginRect = getDeckOriginRect();
     const flipped = deck.length > 0 ? deck.pop() : null;
-    pendingFlipCard = flipped;
+    let tempFlippedOnFloor = false;
+    let flipTargetCard = null;
+
     if (flipped) {
-      playHwatuSlap(false);
-      showToast(`덱 뒤집기: ${flipped.m}월 ${flipped.name}`);
+      const curFlipMatches = floor.filter(c => c.m === flipped.m);
+      flipTargetCard = curFlipMatches.length > 0 ? curFlipMatches[curFlipMatches.length - 1] : null;
+      tempFlippedOnFloor = true;
+      floor.push(flipped);
+      if (flipTargetCard) slappedCardIds.add(flipped.id);
+      hiddenFloorIds.add(flipped.id);
+      showToast(`덱: ${flipped.m}월 ${flipped.name}`);
     }
     render();
 
-    // Stage 3: Resolve matches & collect with dramatic showcase for special events
-    setTimeout(() => {
+    const afterFlipLanded = () => {
       if (over || seq !== matchSeq) return;
-      pendingFlipCard = null;
-      const wonCards = [];
-      let postFx = null;
+      // Hold briefly so user sees the flipped card slapped onto its match!
+      setTimeout(() => {
+        if (over || seq !== matchSeq) return;
+        if (tempFlippedOnFloor && flipped) floor = floor.filter(c => c.id !== flipped.id);
+        if (tempPlayedOnFloor) floor = floor.filter(c => c.id !== played.id);
+        slappedCardIds.clear();
+        hiddenFloorIds.clear();
+
+        const wonCards = [];
+        let postFx = null;
 
       if (isBomb) {
         wonCards.push(...playedCards, ...handMatchesBefore);
@@ -1686,31 +1881,65 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         afterTurn(playerIdx);
       };
 
-      // If flipped card matches 2 floor cards and it's player's turn (non-LAN), let player pick!
-      if (flipped && !flipConsumed && playerIdx === myIdx && !isLan) {
-        const fm = floor.filter(c => c.m === flipped.m);
-        if (fm.length === 2) {
-          render();
-          showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
-            card: mc,
-            label: mc.name,
-            onClick: () => finishResolve(mc.id)
-          })));
-          return;
+        // If flipped card matches 2 floor cards and it's player's turn (non-LAN), let player pick!
+        if (flipped && !flipConsumed && playerIdx === myIdx && !isLan) {
+          const fm = floor.filter(c => c.m === flipped.m);
+          if (fm.length === 2) {
+            render();
+            showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
+              card: mc,
+              label: mc.name,
+              onClick: () => finishResolve(mc.id)
+            })));
+            return;
+          }
         }
-      }
-      finishResolve(null);
-    }, T_FLIP_TO_RESOLVE);
+        finishResolve(null);
+      }, flipped ? T_FLIP_TO_RESOLVE : 120);
+    };
+
+    if (flipped) {
+      flyAndSlapCard({
+        card: flipped,
+        fromRect: deckOriginRect,
+        targetCardId: flipTargetCard ? flipTargetCard.id : null,
+        fromDeck: true,
+        isMatch: !!flipTargetCard,
+        tiltDeg: flipTargetCard ? 7 : 0
+      }, afterFlipLanded);
+    } else {
+      afterFlipLanded();
+    }
   };
 
-  // If Bomb or Shake triggered, showcase the 3 fanned cards first, then flip deck!
-  if (preFx) {
-    showSpecialFx(preFx, () => {
-      if (over || seq !== matchSeq) return;
-      setTimeout(runDeckFlipStage, 180);
-    });
+  const proceedToDeck = () => {
+    if (over || seq !== matchSeq) return;
+    if (preFx) {
+      showSpecialFx(preFx, () => {
+        if (over || seq !== matchSeq) return;
+        setTimeout(runDeckFlipStage, 200);
+      });
+    } else {
+      setTimeout(runDeckFlipStage, played.blank ? 260 : T_HAND_TO_FLIP);
+    }
+  };
+
+  if (tempPlayedOnFloor) {
+    floor.push(played);
+    if (handTargetCard) slappedCardIds.add(played.id);
+    hiddenFloorIds.add(played.id);
+    render();
+    flyAndSlapCard({
+      card: played,
+      fromRect: handOriginRect,
+      targetCardId: handTargetCard ? handTargetCard.id : null,
+      fromDeck: false,
+      isMatch: !!handTargetCard,
+      tiltDeg: handTargetCard ? (playerIdx === myIdx ? 7 : -7) : 0
+    }, proceedToDeck);
   } else {
-    setTimeout(runDeckFlipStage, T_HAND_TO_FLIP);
+    render();
+    proceedToDeck();
   }
 }
 
@@ -1728,6 +1957,8 @@ function maybeScheduleAI() {
 function startMatch(seedVal) {
   matchSeq++;
   if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+  slappedCardIds.clear();
+  hiddenFloorIds.clear();
   hideFxStage();
   document.getElementById('modalOv').classList.remove('show');
   const rng = (window.LanGame && LanGame.rng)
