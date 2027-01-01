@@ -48,7 +48,13 @@ html,body{
   background:var(--bar-bg);color:var(--text-main);
   word-break:keep-all;
 }
-.app{display:flex;flex-direction:column;width:100%;height:100%;}
+body{display:flex;flex-direction:column;}
+.lan-hud{
+  flex:0 0 auto;max-width:none!important;margin:0!important;
+  border-radius:0!important;border-left:none!important;border-right:none!important;border-top:none!important;
+  padding:4px 10px!important;
+}
+.app{display:flex;flex-direction:column;width:100%;flex:1;min-height:0;}
 
 /* Top Header Band (Modern Restraint: flat borderless controls, 1-step shade ladder) */
 .bar{
@@ -74,6 +80,13 @@ html,body{
   display:none;
 }
 .sc-go.show{display:inline-flex;}
+.sc-timer{
+  font-size:10.5px;font-weight:600;color:var(--text-main);
+  background:var(--active-shade);padding:2px 6px;border-radius:4px;
+  font-variant-numeric:tabular-nums;display:none;
+}
+.sc-timer.show{display:inline-flex;}
+.sc-timer.warn{background:rgba(217,67,67,0.22);color:#ff6b6b;}
 .tb-btn{
   appearance:none;border:none;background:transparent;color:var(--text-sub);
   font-family:inherit;font-size:11.5px;font-weight:500;line-height:1;
@@ -536,6 +549,7 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
       <div class="score-readout">
         <span class="sc-wallet" id="walletBarEl" data-tooltip="1점 = 1,000원 · 기본 자금 300,000원">300,000원 · 파산 0회 · 누적 0점</span>
         <span class="sc-go" id="goBadge"></span>
+        <span class="sc-timer" id="turnTimerEl" data-tooltip="턴 제한 시간 (15초)">15초</span>
       </div>
     </div>
     <div class="bar-group">
@@ -1882,15 +1896,24 @@ function render() {
     };
   });
 
+  const modalShown = document.getElementById('modalOv').classList.contains('show');
   if (!over) {
     if (turn === me) {
       const hasAnyMatch = hands[me].some(c => c.blank || fMonths.has(c.m));
       document.getElementById('statusTxt').textContent = hasAnyMatch
         ? '내 차례입니다. 패에 마우스를 올리면 바닥의 짝 패가 함께 표시됩니다.'
         : '바닥에 맞는 패가 없습니다. 버릴 패 1장을 클릭해 내려놓으세요.';
+      if (!busy && !modalShown) {
+        if (!turnTimerId) startTurnTimer(autoPlayMyTurn);
+      } else if (!modalShown) {
+        stopTurnTimer();
+      }
     } else {
       document.getElementById('statusTxt').textContent = isLan ? '상대방이 패를 고르는 중...' : 'AI가 수를 계산하는 중...';
+      if (!modalShown) stopTurnTimer();
     }
+  } else {
+    stopTurnTimer();
   }
 }
 
@@ -1910,7 +1933,97 @@ function stealPi(victimIdx, thiefIdx, count) {
   return stolen;
 }
 
-function showModal(title, desc, buttons) {
+const TURN_LIMIT_SEC = 15;
+let turnTimeLeft = 0;
+let turnTimerId = null;
+let turnTimerOnTimeout = null;
+
+function updateTurnTimerUI() {
+  const el = document.getElementById('turnTimerEl');
+  if (!el) return;
+  if (turnTimerId && turnTimeLeft > 0 && !over) {
+    el.textContent = `${turnTimeLeft}초`;
+    el.classList.add('show');
+    el.classList.toggle('warn', turnTimeLeft <= 5);
+  } else {
+    el.classList.remove('show', 'warn');
+  }
+}
+
+function stopTurnTimer() {
+  if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
+  turnTimeLeft = 0;
+  turnTimerOnTimeout = null;
+  updateTurnTimerUI();
+}
+
+function startTurnTimer(onTimeout) {
+  stopTurnTimer();
+  if (over || typeof onTimeout !== 'function') return;
+  turnTimeLeft = TURN_LIMIT_SEC;
+  turnTimerOnTimeout = onTimeout;
+  const seq = matchSeq;
+  updateTurnTimerUI();
+  turnTimerId = setInterval(() => {
+    if (over || seq !== matchSeq) { stopTurnTimer(); return; }
+    if (window.LanGame && LanGame.isPaused) return;
+    turnTimeLeft--;
+    if (turnTimeLeft <= 0) {
+      const fn = turnTimerOnTimeout;
+      stopTurnTimer();
+      if (fn) {
+        const ov = document.getElementById('modalOv');
+        if (ov && ov.classList.contains('show')) ov.classList.remove('show');
+        fn();
+      }
+      return;
+    }
+    updateTurnTimerUI();
+  }, 1000);
+}
+
+function pickBestFloorCard(cards) {
+  const weight = c => {
+    if (c.t === 'g') return 50;
+    if (c.t === 'y') return 35;
+    if (c.t === 't') return 25;
+    return (c.pi || 1) >= 2 ? 20 : 10;
+  };
+  let best = cards[0];
+  let bestW = weight(best);
+  for (let i = 1; i < cards.length; i++) {
+    const w = weight(cards[i]);
+    if (w > bestW) { best = cards[i]; bestW = w; }
+  }
+  return best;
+}
+
+function autoPlayMyTurn() {
+  if (over || busy || turn !== myIdx) return;
+  const hand = hands[myIdx];
+  if (!hand || hand.length === 0) return;
+  const monthCnt = {};
+  hand.forEach(c => { if (!c.blank) monthCnt[c.m] = (monthCnt[c.m] || 0) + 1; });
+
+  // Prefer matching card (or bomb), else first card
+  let pick = null, pickFloorId = null, isBomb = false;
+  for (const c of hand) {
+    if (c.blank) continue;
+    const fm = floor.filter(f => f.m === c.m);
+    if (fm.length > 0) {
+      pick = c;
+      if (monthCnt[c.m] === 3 && fm.length === 1) isBomb = true;
+      else if (fm.length === 2) pickFloorId = pickBestFloorCard(fm).id;
+      break;
+    }
+  }
+  if (!pick) pick = hand[0];
+  showToast('시간 초과 · 자동 진행');
+  playTurn(myIdx, pick.id, pickFloorId, false, isBomb);
+}
+
+function showModal(title, desc, buttons, timeoutOpts) {
+  stopTurnTimer();
   const ov = document.getElementById('modalOv');
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalDesc').textContent = desc;
@@ -1926,13 +2039,17 @@ function showModal(title, desc, buttons) {
       el.className = 'm-btn ' + (b.cls || '');
       el.textContent = b.label;
     }
-    el.onclick = () => { ov.classList.remove('show'); b.onClick(); };
+    el.onclick = () => { stopTurnTimer(); ov.classList.remove('show'); b.onClick(); };
     wrap.appendChild(el);
   });
   ov.classList.add('show');
+  if (timeoutOpts && typeof timeoutOpts.onTimeout === 'function') {
+    startTurnTimer(timeoutOpts.onTimeout);
+  }
 }
 
-function finishGame(winIdx, reason) {
+function finishGame(winIdx, reason, overridePts) {
+  stopTurnTimer();
   over = true; setBusy(false); pendingFlipCard = null;
   let title = '', desc = reason || '';
   let modalBtns = [{ label: '다음 판 계속', cls: 'primary', onClick: () => startMatch() }];
@@ -1954,8 +2071,11 @@ function finishGame(winIdx, reason) {
     }
     playDiscardSfx();
   } else {
+    lastWinnerIdx = winIdx;
     const loseIdx = 1 - winIdx;
-    const fs = finalScoreOf(winIdx);
+    const fs = (typeof overridePts === 'number')
+      ? { total: overridePts, base: overridePts, mult: 1, extras: ['총통'], tags: ['총통'] }
+      : finalScoreOf(winIdx);
     const rawWon = fs.total * WON_PER_PT;
     const transfer = Math.min(rawWon, money[loseIdx]);
     money[winIdx] += transfer;
@@ -2071,7 +2191,12 @@ function afterTurn(playerIdx) {
           if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
           finishGame(playerIdx, (sc.tags.join('·') || '기본') + ' 스톱 승리');
         }}
-      ]);
+      ], {
+        onTimeout: () => {
+          if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
+          finishGame(playerIdx, (sc.tags.join('·') || '기본') + ' 자동 스톱');
+        }
+      });
       return;
     } else if (!isLan) {
       if (aiShouldGo(sc)) {
@@ -2132,11 +2257,14 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         card: mc,
         label: mc.name,
         onClick: () => playTurn(playerIdx, cardId, mc.id, false, false)
-      })));
+      })), {
+        onTimeout: () => playTurn(playerIdx, cardId, pickBestFloorCard(pMatches).id, false, false)
+      });
       return;
     }
   }
 
+  stopTurnTimer();
   // Capture origin rect BEFORE mutating hand DOM
   const handOriginRect = getHandOriginRect(playerIdx, cardId);
 
@@ -2412,7 +2540,9 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
               card: mc,
               label: mc.name,
               onClick: () => finishResolve(mc.id)
-            })));
+            })), {
+              onTimeout: () => finishResolve(pickBestFloorCard(fm).id)
+            });
             return;
           }
         }
@@ -2478,8 +2608,11 @@ function maybeScheduleAI() {
   }, T_AI_THINK);
 }
 
+let lastWinnerIdx = 0;
 function startMatch(seedVal) {
   matchSeq++;
+  const seq = matchSeq;
+  stopTurnTimer();
   if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
   slappedCardIds.clear();
   hiddenFloorIds.clear();
@@ -2495,12 +2628,49 @@ function startMatch(seedVal) {
   for (let i = 0; i < 8; i++) floor.push(deck.pop());
   hands[0].sort((a, b) => a.m - b.m);
   hands[1].sort((a, b) => a.m - b.m);
-  turn = 0; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
+  turn = lastWinnerIdx; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
   kukjinAsPi = [null, null];
   setBusy(false); over = false; lastSlamId = -1; pendingFlipCard = null;
-  showToast('새 판 시작');
   render();
   playShuffleAndDealSfx();
+
+  // Check Chongtong (4 cards of the same month in starting hand -> instant 10-point win)
+  let chongtongIdx = -1, ctMonth = 0, ctCards = [];
+  for (let p = 0; p < 2; p++) {
+    const cnt = {};
+    for (const c of hands[p]) {
+      if (c.m > 0) cnt[c.m] = (cnt[c.m] || 0) + 1;
+    }
+    const foundM = Object.keys(cnt).find(m => cnt[m] === 4);
+    if (foundM) {
+      chongtongIdx = p;
+      ctMonth = parseInt(foundM, 10);
+      ctCards = hands[p].filter(c => c.m === ctMonth);
+      break;
+    }
+  }
+  if (chongtongIdx >= 0) {
+    setBusy(true);
+    const who = chongtongIdx === myIdx ? '' : (isLan ? '상대 ' : 'AI ');
+    showToast(`${who}${ctMonth}월 총통!`);
+    showSpecialFx({
+      kind: 'bomb',
+      title: `${who}총통!`,
+      sub: `${ctMonth}월 4장 독식 · 즉시 10점 승리!`,
+      cards: ctCards,
+      mode: 'fan',
+      duration: 1950,
+      shake: 'heavy',
+      sfx: playBombSfx
+    }, () => {
+      if (seq !== matchSeq) return;
+      finishGame(chongtongIdx, `${ctMonth}월 총통`, 10);
+    });
+    return;
+  }
+  const starterLabel = turn === myIdx ? '내 선' : (isLan ? '상대 선' : 'AI 선');
+  showToast(`새 판 시작 · ${starterLabel}`);
+  if (!isLan && turn === 1) maybeScheduleAI();
 }
 
 // ============================================================
