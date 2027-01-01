@@ -685,114 +685,427 @@ document.addEventListener('click', () => hideTip(true), true);
 window.addEventListener('blur', () => hideTip(true));
 
 // ============================================================
-// 2. Crisp Procedural Hwatu Audio ("착!", "탁!", Fanfare)
+// 2. Physical Hwatu Acoustics & Korean Percussion Audio Engine
 // ============================================================
 let audioCtx = null;
+let audioMaster = null;
+let noiseBufCache = null;
 let muted = (qs.get('muted') === '1') || safeStore.get('g_muted') === '1';
+
 function ensureAudio() {
   if (muted) return null;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 12;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.002;
+      comp.release.value = 0.12;
+      const master = audioCtx.createGain();
+      master.gain.value = 0.92;
+      master.connect(comp);
+      comp.connect(audioCtx.destination);
+      audioMaster = master;
+    }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   } catch (_) { return null; }
 }
-function playHwatuSlap(heavy) {
+
+function getNoiseBuffer(ctx) {
+  if (noiseBufCache && noiseBufCache.sampleRate === ctx.sampleRate) return noiseBufCache;
+  const len = Math.floor(ctx.sampleRate * 1.2);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  noiseBufCache = buf;
+  return buf;
+}
+
+// Physical hard plastic Hwatu tile impact ("딱! / 착!")
+function hwatuCrack(ctx, t, power = 1.0, pitchScale = 1.0, withFeltThump = true) {
+  const nb = getNoiseBuffer(ctx);
+  // Layer 1: ultra-short high-frequency plastic transient crack (7ms)
+  const s1 = ctx.createBufferSource(); s1.buffer = nb;
+  const hp = ctx.createBiquadFilter(); hp.type = 'bandpass';
+  hp.frequency.setValueAtTime(3400 * pitchScale, t); hp.Q.value = 1.6;
+  const g1 = ctx.createGain();
+  g1.gain.setValueAtTime(0.0001, t);
+  g1.gain.linearRampToValueAtTime(0.55 * power, t + 0.0015);
+  g1.gain.exponentialRampToValueAtTime(0.0008, t + 0.014);
+  s1.connect(hp); hp.connect(g1); g1.connect(audioMaster);
+  s1.start(t, Math.random() * 0.4, 0.02);
+
+  // Layer 2: mid-high crisp tile body snap (28ms)
+  const s2 = ctx.createBufferSource(); s2.buffer = nb;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1450 * pitchScale, t);
+  bp.frequency.exponentialRampToValueAtTime(780 * pitchScale, t + 0.028);
+  bp.Q.value = 2.2;
+  const g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.0001, t);
+  g2.gain.linearRampToValueAtTime(0.42 * power, t + 0.002);
+  g2.gain.exponentialRampToValueAtTime(0.0008, t + 0.036);
+  s2.connect(bp); bp.connect(g2); g2.connect(audioMaster);
+  s2.start(t, Math.random() * 0.4, 0.045);
+
+  // Layer 3: short hard plastic resonance ping
+  const res = ctx.createOscillator();
+  const rg = ctx.createGain();
+  res.type = 'triangle';
+  res.frequency.setValueAtTime(1120 * pitchScale, t);
+  res.frequency.exponentialRampToValueAtTime(520 * pitchScale, t + 0.016);
+  rg.gain.setValueAtTime(0.14 * power, t);
+  rg.gain.exponentialRampToValueAtTime(0.0008, t + 0.018);
+  res.connect(rg); rg.connect(audioMaster);
+  res.start(t); res.stop(t + 0.022);
+
+  // Layer 4: felt mat low-end punch ("탁/쿵")
+  if (withFeltThump) {
+    const th = ctx.createOscillator();
+    const tg = ctx.createGain();
+    th.type = 'sine';
+    th.frequency.setValueAtTime(165, t);
+    th.frequency.exponentialRampToValueAtTime(52, t + 0.055);
+    tg.gain.setValueAtTime(0.32 * power, t);
+    tg.gain.exponentialRampToValueAtTime(0.0008, t + 0.068);
+    th.connect(tg); tg.connect(audioMaster);
+    th.start(t); th.stop(t + 0.075);
+  }
+}
+
+// Card friction / brush slide across felt or stack ("촥~ / 스르륵")
+function hwatuSlide(ctx, t, dur = 0.09, fStart = 1800, fEnd = 3600, gainVal = 0.22) {
+  const nb = getNoiseBuffer(ctx);
+  const src = ctx.createBufferSource(); src.buffer = nb;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(fStart, t);
+  bp.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
+  bp.Q.value = 1.4;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(gainVal, t + dur * 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  src.connect(bp); bp.connect(g); g.connect(audioMaster);
+  src.start(t, Math.random() * 0.3, dur + 0.02);
+}
+
+// Korean Janggu / Buk traditional drum synthesis
+function jangguHit(ctx, t, side = 'gung', power = 1.0) {
+  const nb = getNoiseBuffer(ctx);
+  if (side === 'gung') {
+    // Deep leather bass drum ("둥!")
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(128, t);
+    osc.frequency.exponentialRampToValueAtTime(56, t + 0.22);
+    g.gain.setValueAtTime(0.42 * power, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    osc.connect(g); g.connect(audioMaster);
+    osc.start(t); osc.stop(t + 0.34);
+
+    const slap = ctx.createBufferSource(); slap.buffer = nb;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.24 * power, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    slap.connect(lp); lp.connect(sg); sg.connect(audioMaster);
+    slap.start(t, 0.1, 0.05);
+  } else {
+    // Crisp bamboo stick strike ("딱/덩!")
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(580, t);
+    osc.frequency.exponentialRampToValueAtTime(270, t + 0.065);
+    g.gain.setValueAtTime(0.26 * power, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    osc.connect(g); g.connect(audioMaster);
+    osc.start(t); osc.stop(t + 0.10);
+
+    const snap = ctx.createBufferSource(); snap.buffer = nb;
+    const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2600; hp.Q.value = 1.8;
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.32 * power, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+    snap.connect(hp); hp.connect(sg); sg.connect(audioMaster);
+    snap.start(t, 0.2, 0.035);
+  }
+}
+
+// Kkwaenggwari / Jing metallic accent ("챙!")
+function kkwaenggwari(ctx, t, dur = 0.28, power = 0.8, lowJing = false) {
+  const base = lowJing ? 215 : 880;
+  const ratios = lowJing ? [1.0, 1.52, 2.13, 2.81] : [1.0, 1.47, 2.09, 2.86, 3.65];
+  ratios.forEach((r, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(base * r, t);
+    osc.frequency.exponentialRampToValueAtTime(base * r * (lowJing ? 0.96 : 0.985), t + dur);
+    const amp = (lowJing ? 0.14 : 0.09) * power / (1 + idx * 0.45);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(amp, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur * (1 - idx * 0.1));
+    osc.connect(g); g.connect(audioMaster);
+    osc.start(t); osc.stop(t + dur + 0.03);
+  });
+  const nb = getNoiseBuffer(ctx);
+  const strike = ctx.createBufferSource(); strike.buffer = nb;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = lowJing ? 900 : 4200; bp.Q.value = 1.5;
+  const sg = ctx.createGain();
+  sg.gain.setValueAtTime(0.18 * power, t);
+  sg.gain.exponentialRampToValueAtTime(0.0008, t + 0.035);
+  strike.connect(bp); bp.connect(sg); sg.connect(audioMaster);
+  strike.start(t, 0.05, 0.045);
+}
+
+// 1) New Match: Riffle Shuffle ("촥촥촥촥") + Dealing ("탁-탁-탁-탁")
+function playShuffleAndDealSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime + 0.02;
+    // Riffle burst (10 rapid overlapping crisp card clicks + slide)
+    hwatuSlide(ctx, now, 0.30, 1400, 3800, 0.18);
+    for (let i = 0; i < 10; i++) {
+      const jitter = (Math.random() * 0.008) - 0.004;
+      const t = now + i * 0.028 + Math.max(0, jitter);
+      hwatuCrack(ctx, t, 0.42 + (i % 3) * 0.08, 0.92 + (i * 0.03), false);
+    }
+    // Second quick riffle cut ("촥!")
+    hwatuSlide(ctx, now + 0.32, 0.08, 2200, 4200, 0.24);
+    hwatuCrack(ctx, now + 0.36, 0.72, 1.05, true);
+    // Deal 4 floor drops ("탁-탁-탁-탁")
+    [0.45, 0.52, 0.59, 0.66].forEach((dt, i) => {
+      hwatuCrack(ctx, now + dt, 0.62, 0.95 + i * 0.04, true);
+    });
+  } catch (_) {}
+}
+
+// 2) Discard onto empty felt ("툭")
+function playDiscardSfx() {
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    const dur = heavy ? 0.068 : 0.048;
-    const len = Math.floor(ctx.sampleRate * dur);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, heavy ? 2.1 : 2.8);
-    }
-    const noise = ctx.createBufferSource(); noise.buffer = buf;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(heavy ? 980 : 1450, now); bp.Q.value = 1.2;
-    const ng = ctx.createGain();
-    ng.gain.setValueAtTime(heavy ? 0.28 : 0.18, now);
-    ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    noise.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
-    noise.start(now);
-
-    const osc = ctx.createOscillator();
-    const og = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(heavy ? 190 : 250, now);
-    osc.frequency.exponentialRampToValueAtTime(75, now + 0.05);
-    og.gain.setValueAtTime(heavy ? 0.18 : 0.10, now);
-    og.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-    osc.connect(og); og.connect(ctx.destination);
-    osc.start(now); osc.stop(now + 0.06);
+    hwatuSlide(ctx, now, 0.04, 1200, 2100, 0.10);
+    hwatuCrack(ctx, now + 0.006, 0.62, 0.86, true);
   } catch (_) {}
 }
-function playTone(freq, delayMs, durSec, type, gainVal) {
+
+// 3) Slap onto matching floor card ("때기장 치기 — 짜악! / 딱!")
+function playSlapHitSfx(heavy) {
   const ctx = ensureAudio();
   if (!ctx) return;
-  setTimeout(() => {
-    try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = type || 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(gainVal || 0.08, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + durSec);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(now); osc.stop(now + durSec + 0.02);
-    } catch (_) {}
-  }, delayMs);
+  try {
+    const now = ctx.currentTime;
+    // Double-layered crisp tile-on-tile clap
+    hwatuCrack(ctx, now, heavy ? 1.15 : 0.88, 1.08, true);
+    hwatuCrack(ctx, now + 0.011, heavy ? 0.78 : 0.52, 1.24, false);
+    if (heavy) hwatuSlide(ctx, now + 0.008, 0.055, 2400, 1200, 0.14);
+  } catch (_) {}
 }
-function playSweepChime(big) {
-  const notes = big ? [523, 659, 784] : [587, 740];
-  notes.forEach((f, idx) => playTone(f, idx * 60, 0.17, 'triangle', 0.075));
-}
-function playBombSfx() {
-  // 촥-촥-촥 3연타 화투패 + 묵직한 폭발 저음
-  [0, 115, 230].forEach(ms => setTimeout(() => playHwatuSlap(true), ms));
+
+// 4) Deck Flip ("스윽-탁!")
+function playDeckFlipSfx() {
   const ctx = ensureAudio();
-  if (ctx) {
-    setTimeout(() => {
-      try {
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
-        g.gain.setValueAtTime(0.28, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-        osc.connect(lp); lp.connect(g); g.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.46);
-      } catch (_) {}
-    }, 260);
-  }
-  [340, 420, 500].forEach((ms, i) => playTone([523, 659, 1046][i], ms, 0.24, 'triangle', 0.09));
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuSlide(ctx, now, 0.065, 1900, 4000, 0.20);
+    hwatuCrack(ctx, now + 0.045, 0.55, 1.18, false);
+  } catch (_) {}
 }
+
+// 5) Capture Sweep ("스르륵-촥!" — replaces old chime completely)
+function playCaptureSweepSfx(big) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuSlide(ctx, now, big ? 0.17 : 0.12, 1300, 3400, big ? 0.26 : 0.20);
+    hwatuCrack(ctx, now + 0.055, 0.50, 1.12, false);
+    hwatuCrack(ctx, now + 0.105, big ? 0.78 : 0.60, 1.22, true);
+  } catch (_) {}
+}
+
+// 6) Prompt / Choice Modal ("톡!")
+function playPromptSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuCrack(ctx, now, 0.45, 1.35, false);
+  } catch (_) {}
+}
+
+// 7) Bomb ("촥! 촥! 촥! 콰앙-챙!!")
+function playBombSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    [0, 0.115, 0.23].forEach((dt, i) => {
+      hwatuSlide(ctx, now + dt, 0.075, 1800 + i * 350, 4200, 0.28);
+      hwatuCrack(ctx, now + dt + 0.025, 1.1 + i * 0.12, 1.0 + i * 0.08, true);
+    });
+    // Heavy sub-bass explosion + Buk + Kkwaenggwari burst
+    const boomT = now + 0.30;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(135, boomT);
+    osc.frequency.exponentialRampToValueAtTime(32, boomT + 0.44);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 280;
+    g.gain.setValueAtTime(0.42, boomT);
+    g.gain.exponentialRampToValueAtTime(0.001, boomT + 0.46);
+    osc.connect(lp); lp.connect(g); g.connect(audioMaster);
+    osc.start(boomT); osc.stop(boomT + 0.48);
+
+    jangguHit(ctx, boomT, 'gung', 1.25);
+    kkwaenggwari(ctx, boomT + 0.03, 0.36, 0.95, false);
+  } catch (_) {}
+}
+
+// 8) Shake ("차르르륵-촥-딱! + 덩-딱!")
 function playShakeSfx() {
-  [0, 115, 230].forEach(ms => setTimeout(() => playHwatuSlap(false), ms));
-  [260, 340, 420].forEach((ms, i) => playTone([440, 554, 659][i], ms, 0.2, 'triangle', 0.08));
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuSlide(ctx, now, 0.24, 1500, 4100, 0.25);
+    [0, 0.06, 0.12, 0.20].forEach((dt, i) => {
+      hwatuCrack(ctx, now + dt, 0.65 + i * 0.12, 1.02 + i * 0.07, i === 3);
+    });
+    jangguHit(ctx, now + 0.26, 'gung', 0.85);
+    jangguHit(ctx, now + 0.36, 'chae', 0.95);
+  } catch (_) {}
 }
+
+// 9) Jjeok ("딱-짜악! + 덩-기덕!")
 function playJjeokSfx() {
-  playHwatuSlap(true);
-  setTimeout(() => playHwatuSlap(true), 120);
-  [140, 220, 310].forEach((ms, i) => playTone([659, 880, 1175][i], ms, 0.22, 'sine', 0.095));
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuCrack(ctx, now, 1.05, 1.15, true);
+    hwatuCrack(ctx, now + 0.105, 1.25, 1.32, true);
+    jangguHit(ctx, now + 0.16, 'chae', 0.9);
+    jangguHit(ctx, now + 0.25, 'gung', 0.85);
+    jangguHit(ctx, now + 0.31, 'chae', 1.0);
+  } catch (_) {}
 }
+
+// 10) Ppeok ("탁-탁-퍽!! + 두우웅...")
 function playPpeokSfx() {
-  [0, 95, 190].forEach(ms => setTimeout(() => playHwatuSlap(true), ms));
-  playTone(220, 220, 0.28, 'sawtooth', 0.075);
-  playTone(165, 340, 0.36, 'sawtooth', 0.08);
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuCrack(ctx, now, 0.85, 0.92, true);
+    hwatuCrack(ctx, now + 0.095, 0.95, 0.82, true);
+    hwatuCrack(ctx, now + 0.19, 1.20, 0.68, true);
+    jangguHit(ctx, now + 0.20, 'gung', 1.1);
+    kkwaenggwari(ctx, now + 0.22, 0.55, 0.85, true);
+  } catch (_) {}
 }
-function playJackpotSfx() {
-  playHwatuSlap(true);
-  setTimeout(() => playHwatuSlap(true), 110);
-  [140, 220, 300, 390].forEach((ms, i) => playTone([523, 659, 784, 1046][i], ms, 0.26, 'triangle', 0.095));
+
+// 11) Tdadak ("따-닥!! + 덩-챙!!")
+function playTdadakSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuCrack(ctx, now, 1.15, 1.12, true);
+    hwatuCrack(ctx, now + 0.095, 1.35, 1.28, true);
+    hwatuSlide(ctx, now + 0.14, 0.14, 1600, 3900, 0.26);
+    jangguHit(ctx, now + 0.17, 'gung', 1.1);
+    jangguHit(ctx, now + 0.24, 'chae', 1.05);
+    kkwaenggwari(ctx, now + 0.25, 0.34, 0.95, false);
+  } catch (_) {}
 }
+
+// 12) Ppeok Eat ("쓰윽-촥-짜악! + 북+꽹과리")
+function playPpeokEatSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuSlide(ctx, now, 0.15, 1200, 3600, 0.30);
+    [0.04, 0.10, 0.16, 0.22].forEach((dt, i) => {
+      hwatuCrack(ctx, now + dt, 0.8 + i * 0.12, 0.98 + i * 0.07, i >= 2);
+    });
+    jangguHit(ctx, now + 0.24, 'gung', 1.2);
+    kkwaenggwari(ctx, now + 0.26, 0.38, 0.95, false);
+  } catch (_) {}
+}
+
+// 13) Ssak-sseul-i ("쓰으으윽-촥! + 챙-채앵!")
+function playSsakSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuSlide(ctx, now, 0.24, 1100, 4200, 0.32);
+    hwatuCrack(ctx, now + 0.16, 1.1, 1.18, true);
+    jangguHit(ctx, now + 0.18, 'gung', 1.0);
+    kkwaenggwari(ctx, now + 0.20, 0.22, 0.82, false);
+    kkwaenggwari(ctx, now + 0.34, 0.40, 1.0, false);
+  } catch (_) {}
+}
+
+// 14) GO ("두둥! 딱!" / 3-GO+: "두두둥-챙!!")
 function playGoSfx(cnt) {
-  const base = cnt >= 3 ? [523, 659, 784, 1046, 1318] : [440, 554, 659, 880];
-  base.forEach((f, i) => playTone(f, i * 75, 0.24, 'triangle', 0.09));
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    if (cnt >= 3) {
+      jangguHit(ctx, now, 'gung', 1.0);
+      jangguHit(ctx, now + 0.10, 'gung', 1.15);
+      jangguHit(ctx, now + 0.20, 'gung', 1.3);
+      jangguHit(ctx, now + 0.21, 'chae', 1.15);
+      kkwaenggwari(ctx, now + 0.22, 0.42, 1.0, false);
+    } else if (cnt === 2) {
+      jangguHit(ctx, now, 'gung', 1.05);
+      jangguHit(ctx, now + 0.11, 'gung', 1.15);
+      jangguHit(ctx, now + 0.22, 'chae', 1.1);
+    } else {
+      jangguHit(ctx, now, 'gung', 1.05);
+      jangguHit(ctx, now + 0.13, 'chae', 1.0);
+    }
+  } catch (_) {}
+}
+
+// 15) Victory Pungmul Rhythm ("덩-기덕-쿵-더러러러-챙!!")
+function playWinSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    jangguHit(ctx, now, 'gung', 1.1);
+    jangguHit(ctx, now, 'chae', 0.95);
+    jangguHit(ctx, now + 0.13, 'chae', 0.85);
+    jangguHit(ctx, now + 0.20, 'chae', 0.95);
+    jangguHit(ctx, now + 0.30, 'gung', 1.15);
+    [0.40, 0.45, 0.50, 0.55].forEach(dt => jangguHit(ctx, now + dt, 'chae', 0.72));
+    jangguHit(ctx, now + 0.62, 'gung', 1.25);
+    kkwaenggwari(ctx, now + 0.62, 0.48, 1.05, false);
+  } catch (_) {}
+}
+
+// 16) Defeat Low Buk + Jing ("둥... 우웅...")
+function playLoseSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    jangguHit(ctx, now, 'gung', 0.95);
+    kkwaenggwari(ctx, now + 0.08, 0.65, 0.85, true);
+  } catch (_) {}
 }
 
 const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
@@ -806,7 +1119,7 @@ soundBtn.onclick = () => {
   muted = !muted;
   safeStore.set('g_muted', muted ? '1' : '0');
   renderSound();
-  if (!muted) playHwatuSlap(false);
+  if (!muted) playSlapHitSfx(false);
 };
 renderSound();
 
@@ -1088,8 +1401,29 @@ let bannerTimer = null;
 let fxTimer = null;
 let shakeTimer = null;
 let thumpTimer = null;
+let busyWatchdog = null;
 const slappedCardIds = new Set();
 const hiddenFloorIds = new Set();
+
+function setBusy(val) {
+  busy = !!val;
+  clearTimeout(busyWatchdog);
+  if (busy) {
+    const seq = matchSeq;
+    busyWatchdog = setTimeout(() => {
+      if (seq !== matchSeq || over || !busy) return;
+      const modalOpen = document.getElementById('modalOv').classList.contains('show');
+      if (modalOpen) return;
+      // Auto-recover if any animation/callback ever stalled
+      slappedCardIds.clear();
+      hiddenFloorIds.clear();
+      hideFxStage();
+      busy = false;
+      render();
+      maybeScheduleAI();
+    }, 7500);
+  }
+}
 
 function showBanner(txt) {
   const el = document.getElementById('bannerPop');
@@ -1165,7 +1499,8 @@ function flyAndSlapCard(opts, onLanded) {
     hiddenFloorIds.delete(opts.card.id);
     const curDest = document.querySelector(`#floorGrid .hw[data-id="${opts.card.id}"]`);
     if (curDest) curDest.style.opacity = '';
-    playHwatuSlap(!!opts.isMatch);
+    if (opts.isMatch) playSlapHitSfx(true);
+    else playDiscardSfx();
     if (opts.isMatch && opts.targetCardId != null) {
       const hitNode = document.querySelector(`#floorGrid .hw[data-id="${opts.targetCardId}"]`);
       if (hitNode) {
@@ -1187,8 +1522,12 @@ function flyAndSlapCard(opts, onLanded) {
         spawnSlapImpact(dr.left - tr.left + dr.width * 0.5, dr.top - tr.top + dr.height * 0.5);
       }
     }
-    if (onLanded) onLanded();
+    if (onLanded) {
+      try { onLanded(); } catch (_) { setBusy(false); render(); }
+    }
   };
+
+  if (opts.fromDeck) playDeckFlipSfx();
 
   if (!tbl || !layer || !destNode || !opts.fromRect || typeof destNode.animate !== 'function') {
     finalize();
@@ -1224,12 +1563,6 @@ function flyAndSlapCard(opts, onLanded) {
     { transform: `translate3d(${dx}px, ${dy}px, 0) scale(1) rotate(${tilt}deg)`, offset: 1 }
   ];
 
-  const anim = flyWrap.animate(keyframes, {
-    duration: opts.fromDeck ? 310 : 265,
-    easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)',
-    fill: 'forwards'
-  });
-
   let done = false;
   const finish = () => {
     if (done) return;
@@ -1237,9 +1570,18 @@ function flyAndSlapCard(opts, onLanded) {
     flyWrap.remove();
     finalize();
   };
-  anim.onfinish = finish;
-  anim.oncancel = finish;
-  setTimeout(finish, opts.fromDeck ? 360 : 320);
+  try {
+    const anim = flyWrap.animate(keyframes, {
+      duration: opts.fromDeck ? 310 : 265,
+      easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)',
+      fill: 'forwards'
+    });
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+    setTimeout(finish, opts.fromDeck ? 360 : 320);
+  } catch (_) {
+    finish();
+  }
 }
 
 function showSpecialFx(opts, onDone) {
@@ -1455,7 +1797,11 @@ function render() {
       if (m && m !== '0') floorEl.querySelectorAll(`.hw[data-m="${m}"]`).forEach(fn => fn.classList.add('hl-hover'));
     };
     node.onmouseleave = () => floorEl.querySelectorAll('.hl-hover').forEach(fn => fn.classList.remove('hl-hover'));
-    node.onclick = () => {
+    // Use pointerdown so hover lift never swallows clicks near the bottom edge
+    node.onpointerdown = e => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      hideTip(true);
       const cid = parseInt(node.dataset.id, 10);
       const cd = hands[me].find(c => c.id === cid);
       if (!cd) return;
@@ -1465,9 +1811,14 @@ function render() {
   });
 
   if (!over) {
-    document.getElementById('statusTxt').textContent = turn === me
-      ? '내 차례입니다. 패에 마우스를 올리면 바닥의 짝 패가 함께 표시됩니다.'
-      : (isLan ? '상대방이 패를 고르는 중...' : 'AI가 수를 계산하는 중...');
+    if (turn === me) {
+      const hasAnyMatch = hands[me].some(c => c.blank || fMonths.has(c.m));
+      document.getElementById('statusTxt').textContent = hasAnyMatch
+        ? '내 차례입니다. 패에 마우스를 올리면 바닥의 짝 패가 함께 표시됩니다.'
+        : '바닥에 맞는 패가 없습니다. 버릴 패 1장을 클릭해 내려놓으세요.';
+    } else {
+      document.getElementById('statusTxt').textContent = isLan ? '상대방이 패를 고르는 중...' : 'AI가 수를 계산하는 중...';
+    }
   }
 }
 
@@ -1510,15 +1861,18 @@ function showModal(title, desc, buttons) {
 }
 
 function finishGame(winIdx, reason) {
-  over = true; busy = false; pendingFlipCard = null;
+  over = true; setBusy(false); pendingFlipCard = null;
   let title = '', desc = reason || '';
-  if (winIdx === -1) title = '나가리 (무승부)';
-  else {
+  if (winIdx === -1) {
+    title = '나가리 (무승부)';
+    playDiscardSfx();
+  } else {
     const fs = finalScoreOf(winIdx);
     const ex = fs.extras.length ? ' [' + fs.extras.join(' · ') + ']' : '';
     title = (winIdx === myIdx ? '승리 ' : '패배 ') + `(${fs.total}점)`;
     desc = (reason ? reason + ' ' : '') + ex;
-    playSweepChime(winIdx === myIdx);
+    if (winIdx === myIdx) playWinSfx();
+    else playLoseSfx();
   }
   document.getElementById('statusTxt').textContent = title + (desc ? ' — ' + desc : '');
   showBanner(winIdx === -1 ? '나가리' : (winIdx === myIdx ? '승리' : '패배'));
@@ -1535,9 +1889,10 @@ function afterTurn(playerIdx) {
   const need = goCnt[playerIdx] === 0 ? 7 : (lastGoScore[playerIdx] + 1);
   if (sc.base >= need && hands[playerIdx].length > 0 && hands[1 - playerIdx].length > 0) {
     if (playerIdx === myIdx) {
-      busy = true;
+      setBusy(true);
       const fs = finalScoreOf(playerIdx);
       const ex = fs.extras.length ? ` · ${fs.extras.join(', ')}` : '';
+      playPromptSfx();
       showModal('고 / 스톱', `현재 ${sc.base}점 (${sc.tags.join('·') || '기본'})${ex} — 스톱 시 ${fs.total}점`, [
         { label: '고 (GO)', cls: 'primary', onClick: () => {
           goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
@@ -1554,7 +1909,7 @@ function afterTurn(playerIdx) {
             shake: cnt >= 3 ? 'heavy' : 'soft',
             sfx: () => playGoSfx(cnt)
           }, () => {
-            busy = false; turn = 1 - playerIdx; render(); maybeScheduleAI();
+            setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
           });
         }},
         { label: '스톱 (STOP)', cls: 'stop-btn', onClick: () => {
@@ -1578,7 +1933,7 @@ function afterTurn(playerIdx) {
           shake: cnt >= 3 ? 'heavy' : 'soft',
           sfx: () => playGoSfx(cnt)
         }, () => {
-          turn = 1 - playerIdx; busy = false; render();
+          turn = 1 - playerIdx; setBusy(false); render();
         });
       } else {
         finishGame(playerIdx, 'AI 스톱');
@@ -1591,7 +1946,17 @@ function afterTurn(playerIdx) {
     finishGame(s0 > s1 ? 0 : (s1 > s0 ? 1 : -1), s0 === s1 ? '동점 나가리' : '최종 점수 우세');
     return;
   }
-  turn = 1 - playerIdx; busy = false; render(); maybeScheduleAI();
+  // Guard against asymmetric empty-hand deadlock
+  let nextTurn = 1 - playerIdx;
+  if (hands[nextTurn].length === 0) {
+    if (hands[playerIdx].length > 0) nextTurn = playerIdx;
+    else {
+      const s0 = scoreOf(caps[0], 0).base + goCnt[0], s1 = scoreOf(caps[1], 1).base + goCnt[1];
+      finishGame(s0 > s1 ? 0 : (s1 > s0 ? 1 : -1), s0 === s1 ? '동점 나가리' : '최종 점수 우세');
+      return;
+    }
+  }
+  turn = nextTurn; setBusy(false); render(); maybeScheduleAI();
 }
 
 let blankIdSeq = 1000;
@@ -1607,6 +1972,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
   if (!played.blank && !isBomb) {
     const pMatches = floor.filter(c => c.m === played.m);
     if (pMatches.length === 2 && choicePickId == null && playerIdx === myIdx) {
+      playPromptSfx();
       showModal('가져올 패 선택', `${played.m}월 바닥 패가 2장 있습니다.`, pMatches.map(mc => ({
         card: mc,
         label: mc.name,
@@ -1619,7 +1985,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
   // Capture origin rect BEFORE mutating hand DOM
   const handOriginRect = getHandOriginRect(playerIdx, cardId);
 
-  busy = true;
+  setBusy(true);
   if (isLan && !fromRemote) LanGame.send({ t: 'play', idx: playerIdx, cid: cardId, pick: choicePickId, bomb: !!isBomb });
 
   // Stage 1: Play hand card(s) onto floor / match
@@ -1631,7 +1997,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
 
   if (played.blank) {
     hands[playerIdx].splice(hIdx, 1);
-    playHwatuSlap(false);
+    playDeckFlipSfx();
     showToast(`${actor}: 폭탄 패스`);
   } else if (isBomb) {
     // Bomb: remove all 3 cards of that month from hand, add 2 blank pass cards, ×2 mult
@@ -1776,7 +2142,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
               mode: 'pair',
               duration: 1600,
               shake: 'heavy',
-              sfx: playJackpotSfx
+              sfx: playTdadakSfx
             };
           } else {
             const picked = handMatchesBefore.find(c => c.id === choicePickId) || chooseBestFloorCard(handMatchesBefore, playerIdx);
@@ -1797,7 +2163,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
             mode: 'fan',
             duration: 1600,
             shake: 'heavy',
-            sfx: playJackpotSfx
+            sfx: playPpeokEatSfx
           };
         }
       }
@@ -1831,7 +2197,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
               mode: 'fan',
               duration: 1600,
               shake: 'heavy',
-              sfx: playJackpotSfx
+              sfx: playPpeokEatSfx
             };
           }
         }
@@ -1857,7 +2223,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
               mode: 'fan',
               duration: 1500,
               shake: 'soft',
-              sfx: playJackpotSfx
+              sfx: playSsakSfx
             };
           }
         }
@@ -1876,7 +2242,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         }
 
         if (wonCards.length >= 2) {
-          playSweepChime(false);
+          playCaptureSweepSfx(wonCards.length >= 4);
         }
         afterTurn(playerIdx);
       };
@@ -1886,6 +2252,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
           const fm = floor.filter(c => c.m === flipped.m);
           if (fm.length === 2) {
             render();
+            playPromptSfx();
             showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
               card: mc,
               label: mc.name,
@@ -1973,10 +2340,10 @@ function startMatch(seedVal) {
   hands[1].sort((a, b) => a.m - b.m);
   turn = 0; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
   kukjinAsPi = [null, null];
-  busy = false; over = false; lastSlamId = -1; pendingFlipCard = null;
+  setBusy(false); over = false; lastSlamId = -1; pendingFlipCard = null;
   showToast('새 판 시작');
   render();
-  playHwatuSlap(false);
+  playShuffleAndDealSfx();
 }
 
 // ============================================================
