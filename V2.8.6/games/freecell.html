@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프리셀</title>
+<style>
+:root{
+  --bar-bg:#f5f4f0;
+  --bar-border:rgba(24,24,27,0.10);
+  --table-bg:radial-gradient(ellipse at 50% 0%,#ebeae3 0%,#e2e0d7 68%,#d9d6cb 100%);
+  --slot-bg:rgba(24,24,27,0.055);
+  --slot-border:rgba(24,24,27,0.18);
+  --slot-ink:rgba(24,24,27,0.34);
+  --hover-shade:#e6e4dd;
+  --active-shade:#dad7ce;
+  --text-main:#18181b;
+  --text-sub:#52525b;
+  --text-muted:#71717a;
+  --popup-bg:#ffffff;
+  --popup-border:rgba(24,24,27,0.14);
+  --tooltip-bg:#18181b;
+  --tooltip-fg:#f4f4f5;
+  --tooltip-border:rgba(255,255,255,0.10);
+  --card-bg:#fdfcfa;
+  --card-border:rgba(24,24,27,0.18);
+  --card-shadow:0 2px 6px rgba(15,23,42,0.12),0 1px 2px rgba(15,23,42,0.08);
+  --card-lift-shadow:0 12px 26px rgba(15,23,42,0.26),0 4px 10px rgba(15,23,42,0.14);
+  --hint-ring:#16a34a;
+  --drop-ring:#52525b;
+  --suit-spade:#18181b;
+  --suit-club:#18181b;
+  --suit-heart:#c82333;
+  --suit-diamond:#c82333;
+  --court-gold:#b58e47;
+  --court-frame:rgba(24,24,27,0.11);
+  --status-accent:#b45309;
+  --card-w:74px;
+  --card-h:104px;
+  --col-gap:8px;
+}
+body.dark{
+  --bar-bg:#16191e;
+  --bar-border:rgba(255,255,255,0.08);
+  --table-bg:radial-gradient(ellipse at 50% 0%,#1d3c31 0%,#142a22 62%,#0e1e18 100%);
+  --slot-bg:rgba(0,0,0,0.20);
+  --slot-border:rgba(255,255,255,0.16);
+  --slot-ink:rgba(255,255,255,0.28);
+  --hover-shade:#262a33;
+  --active-shade:#333845;
+  --text-main:#f4f4f5;
+  --text-sub:#a1a1aa;
+  --text-muted:#71717a;
+  --popup-bg:#1e222a;
+  --popup-border:rgba(255,255,255,0.12);
+  --tooltip-bg:#272b34;
+  --tooltip-fg:#f4f4f5;
+  --tooltip-border:rgba(255,255,255,0.12);
+  --card-bg:#fbfaf6;
+  --card-border:rgba(15,23,42,0.28);
+  --card-shadow:0 2px 7px rgba(0,0,0,0.34),0 1px 2px rgba(0,0,0,0.24);
+  --card-lift-shadow:0 16px 32px rgba(0,0,0,0.48),0 5px 12px rgba(0,0,0,0.30);
+  --hint-ring:#4ade80;
+  --drop-ring:rgba(255,255,255,0.65);
+  --status-accent:#fbbf24;
+}
+body.deck-4c{
+  --suit-diamond:#1d5fd6;
+  --suit-club:#157a4c;
+}
+*{box-sizing:border-box;user-select:none;caret-color:transparent;-webkit-tap-highlight-color:transparent;}
+input{user-select:text;caret-color:auto;}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+  font-family:"Pretendard","Malgun Gothic","Nanum Gothic",sans-serif;
+  background:var(--bar-bg);color:var(--text-main);
+  word-break:keep-all;
+}
+.app{
+  display:flex;flex-direction:column;width:100%;height:100%;
+}
+
+/* Top Header Band (Modern Restraint: borderless flat controls, 1-step shade ladder) */
+.bar{
+  height:38px;flex:0 0 38px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:0 12px;
+  background:var(--bar-bg);
+  border-bottom:0.8px solid var(--bar-border);
+  position:relative;z-index:20;
+}
+.bar-group{display:flex;align-items:center;gap:2px;}
+.bar-sep{width:1px;height:14px;background:var(--bar-border);margin:0 4px;}
+.tb-btn{
+  appearance:none;border:none;background:transparent;color:var(--text-sub);
+  font-family:inherit;font-size:12px;font-weight:500;line-height:1;
+  height:26px;padding:0 8px;border-radius:4px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  transition:background-color .12s ease,color .12s ease;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.tb-btn:hover:not(:disabled){background:var(--hover-shade);color:var(--text-main);}
+.tb-btn.active{background:var(--active-shade);color:var(--text-main);font-weight:600;}
+.tb-btn:disabled{opacity:.36;cursor:default;}
+.tb-btn.icon-only{width:26px;padding:0;}
+.tb-btn svg{width:14px;height:14px;flex-shrink:0;}
+.tb-wrap{display:inline-flex;position:relative;}
+.seed-btn{font-weight:600;color:var(--text-main);padding:0 7px;}
+
+/* Difficulty segmented control (borderless shade ladder) */
+.diff-group{display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:5px;background:var(--slot-bg);}
+.diff-btn{
+  appearance:none;border:none;background:transparent;color:var(--text-sub);
+  font-family:inherit;font-size:11px;font-weight:500;line-height:1;
+  height:22px;padding:0 7px;border-radius:4px;cursor:pointer;
+  transition:background-color .12s ease,color .12s ease;
+}
+.diff-btn:hover{background:var(--hover-shade);color:var(--text-main);}
+.diff-btn.active{background:var(--active-shade);color:var(--text-main);font-weight:600;}
+
+/* Deal Number Popover */
+.deal-pop{
+  position:absolute;top:34px;left:12px;z-index:100;
+  background:var(--popup-bg);border:0.8px solid var(--popup-border);
+  border-radius:6px;padding:10px;width:228px;
+  box-shadow:0 10px 28px rgba(0,0,0,0.22);
+  display:none;flex-direction:column;gap:8px;
+}
+.deal-pop.open{display:flex;}
+.deal-pop-title{font-size:11.5px;font-weight:600;color:var(--text-main);}
+.deal-pop-row{display:flex;gap:6px;align-items:center;}
+.deal-pop input{
+  flex:1;min-width:0;height:28px;padding:0 8px;
+  border:0.8px solid var(--popup-border);border-radius:5px;
+  background:var(--bar-bg);color:var(--text-main);
+  font-family:inherit;font-size:12px;font-variant-numeric:tabular-nums;outline:none;
+}
+.deal-pop input::placeholder{color:var(--text-muted);font-size:11.5px;}
+.deal-pop input:focus{border-color:var(--text-sub);}
+.deal-pop-ok{
+  appearance:none;border:none;height:28px;padding:0 10px;border-radius:4px;
+  background:var(--text-main);color:var(--bar-bg);
+  font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.deal-pop-ok:hover{opacity:.88;}
+.deal-pop-hint{font-size:10.5px;color:var(--text-muted);line-height:1.35;}
+
+/* Main Felt Table */
+.table-stage{
+  flex:1;min-height:0;
+  background:var(--table-bg);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 12px 6px;
+}
+.table-stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.03;
+  background-image:radial-gradient(#ffffff 0.7px,transparent 0.7px);
+  background-size:6px 6px;
+}
+.board-wrap{
+  width:calc(var(--card-w) * 8 + var(--col-gap) * 7);
+  max-width:100%;
+  display:flex;flex-direction:column;flex:1;min-height:0;
+  position:relative;z-index:2;
+}
+.top-row{
+  display:grid;
+  grid-template-columns:repeat(4,var(--card-w)) 1fr repeat(4,var(--card-w));
+  column-gap:var(--col-gap);
+  align-items:center;
+  margin-bottom:14px;
+}
+.top-spacer{display:flex;align-items:center;justify-content:center;}
+.tableau{
+  display:grid;
+  grid-template-columns:repeat(8,var(--card-w));
+  column-gap:var(--col-gap);
+  flex:1;min-height:0;
+}
+.slot{
+  width:var(--card-w);height:var(--card-h);
+  border-radius:6px;
+  border:1px dashed var(--slot-border);
+  background:var(--slot-bg);
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:box-shadow .14s ease,border-color .14s ease,background-color .14s ease;
+}
+.slot-mark{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:var(--slot-ink);font-size:10.5px;font-weight:500;pointer-events:none;
+}
+.slot-mark svg{width:20px;height:20px;opacity:.75;}
+.slot.hint-target,.col.hint-target::after{
+  box-shadow:0 0 0 2px var(--hint-ring);
+}
+.slot.drop-over,.col.drop-over::after{
+  box-shadow:0 0 0 2px var(--drop-ring);
+  background:rgba(255,255,255,0.08);
+}
+.col{
+  position:relative;height:100%;cursor:pointer;border-radius:6px;
+}
+.col::after{
+  content:"";position:absolute;top:0;left:0;
+  width:var(--card-w);height:var(--card-h);
+  border-radius:6px;pointer-events:none;
+  border:1px dashed transparent;
+  transition:box-shadow .14s ease,border-color .14s ease,background-color .14s ease;
+}
+.col.is-empty::after{
+  border-color:var(--slot-border);
+  background:var(--slot-bg);
+}
+
+/* Authentic Playing Card */
+.card{
+  width:var(--card-w);height:var(--card-h);
+  border-radius:6px;
+  background:var(--card-bg);
+  border:0.8px solid var(--card-border);
+  box-shadow:var(--card-shadow);
+  position:absolute;left:0;top:0;
+  cursor:grab;
+  color:var(--suit-spade);
+  overflow:hidden;
+  will-change:transform;
+  transition:box-shadow .14s ease;
+}
+.card.s-S{color:var(--suit-spade);}
+.card.s-C{color:var(--suit-club);}
+.card.s-H{color:var(--suit-heart);}
+.card.s-D{color:var(--suit-diamond);}
+.card.movable:hover{
+  box-shadow:0 6px 15px rgba(0,0,0,0.28),0 2px 4px rgba(0,0,0,0.16);
+}
+.card.peeking{
+  z-index:80 !important;
+  transform:translateY(-10px) scale(1.03) !important;
+  box-shadow:var(--card-lift-shadow) !important;
+}
+.card.sel{
+  box-shadow:0 0 0 2px var(--drop-ring),var(--card-lift-shadow);
+  transform:translateY(-4px);
+}
+.card.hint-src{
+  box-shadow:0 0 0 2.5px var(--hint-ring),0 8px 18px rgba(0,0,0,0.28);
+}
+.card.dragging-ghost{opacity:.22;}
+.card.shake{animation:cardShake .22s ease;}
+@keyframes cardShake{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-4px);}
+  75%{transform:translateX(4px);}
+}
+
+/* Card Corner Indices */
+.c-corner{
+  position:absolute;display:flex;flex-direction:column;align-items:center;
+  width:15px;line-height:1;pointer-events:none;
+}
+.c-corner.tl{top:4px;left:3px;}
+.c-corner.br{bottom:4px;right:3px;transform:rotate(180deg);}
+.c-rank{
+  font-size:12px;font-weight:700;letter-spacing:-0.05em;
+  font-variant-numeric:tabular-nums;
+}
+.c-suit-sm{width:9px;height:9px;margin-top:1px;display:block;}
+
+/* Card Face Art (Pips & Court Frame) */
+.c-face{
+  position:absolute;inset:12px 15px;
+  pointer-events:none;
+}
+.c-pip{
+  position:absolute;width:13px;height:13px;
+  transform:translate(-50%,-50%);
+}
+.c-pip.inv{transform:translate(-50%,-50%) rotate(180deg);}
+.c-ace{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+}
+.c-ace svg{width:32px;height:32px;}
+.c-court{
+  position:absolute;inset:0;
+  border:0.8px solid var(--court-frame);
+  border-radius:3px;
+  background:linear-gradient(180deg,rgba(181,142,71,0.06) 0%,rgba(181,142,71,0.01) 50%,rgba(181,142,71,0.06) 100%);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.c-court svg{width:100%;height:100%;display:block;}
+
+/* Drag Layer & Victory Cascade */
+.drag-layer{position:fixed;inset:0;pointer-events:none;z-index:900;}
+canvas.cascade{position:fixed;inset:0;pointer-events:none;z-index:500;display:none;}
+
+/* Victory Banner (Zen floating toast) */
+.win-banner{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%) translateY(10px);
+  z-index:600;opacity:0;pointer-events:none;
+  background:var(--popup-bg);color:var(--text-main);
+  border:0.8px solid var(--popup-border);border-radius:10px;
+  padding:11px 18px;max-width:380px;
+  box-shadow:0 12px 30px rgba(0,0,0,0.32);
+  display:flex;align-items:center;gap:12px;
+  transition:opacity .22s ease,transform .22s ease;
+}
+.win-banner.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+.win-banner-txt{font-size:12.5px;font-weight:600;line-height:1.4;}
+.win-banner-sub{font-size:11px;font-weight:400;color:var(--text-sub);margin-top:1px;}
+.win-banner-btn{
+  appearance:none;border:none;border-radius:4px;height:26px;padding:0 10px;
+  background:var(--text-main);color:var(--bar-bg);
+  font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.win-banner-btn:hover{opacity:.88;}
+
+/* Slim Bottom Status Bar (UI_UX_DESIGN_PRINCIPLES.md: 21~22px, 10px, TextMuted) */
+.status-bar{
+  height:22px;flex:0 0 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 12px;
+  background:var(--bar-bg);
+  border-top:0.8px solid var(--bar-border);
+  font-size:10.5px;color:var(--text-muted);
+  font-variant-numeric:tabular-nums;
+  position:relative;z-index:20;
+}
+.status-left,.status-right{display:flex;align-items:center;gap:10px;min-width:0;}
+.status-msg{color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.status-msg.warn{color:var(--status-accent);font-weight:600;}
+
+/* Global Custom Tooltip (MY PDF Standard: 220ms / 650ms / 8000ms / Theme-synced) */
+.zen-tip{
+  position:fixed;z-index:2000;pointer-events:none;
+  padding:5px 8px;border-radius:4px;
+  background:var(--tooltip-bg);color:var(--tooltip-fg);
+  border:0.8px solid var(--tooltip-border);
+  font-size:11px;font-weight:500;line-height:1.25;white-space:nowrap;
+  box-shadow:0 4px 12px rgba(0,0,0,0.22);
+  opacity:0;transform:translateY(2px);
+  transition:opacity .1s ease,transform .1s ease;
+}
+.zen-tip.show{opacity:1;transform:translateY(0);}
+
+@media (max-width:675px){
+  :root{--card-w:clamp(38px,11.2vw,72px);--card-h:calc(var(--card-w) * 1.405);--col-gap:4px;}
+  .table-stage{padding:10px 6px 4px;}
+  .c-rank{font-size:10.5px;}
+  .c-face{inset:10px 10px;}
+  .c-pip{width:9px;height:9px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="bar-group">
+      <button type="button" class="tb-btn seed-btn" id="seedBtn" data-tooltip="게임 번호 직접 선택">#1</button>
+      <div class="diff-group" id="diffGroup" role="group" aria-label="난이도">
+        <button type="button" class="diff-btn" data-diff="easy" data-tooltip="초반 풀기 쉬운 검증 딜">쉬움</button>
+        <button type="button" class="diff-btn active" data-diff="normal" data-tooltip="MS 공식 1~32000 검증 딜">표준</button>
+        <button type="button" class="diff-btn" data-diff="hard" data-tooltip="깊은 전략이 필요한 검증 딜">도전</button>
+      </div>
+      <div class="bar-sep"></div>
+      <button type="button" class="tb-btn" id="newBtn" data-tooltip="새 게임 시작 (N)">새 게임</button>
+      <button type="button" class="tb-btn" id="replayBtn" data-tooltip="현재 번호 처음부터 (R)">다시하기</button>
+      <span class="tb-wrap" data-tooltip="이전 수 무르기 (Ctrl+Z)">
+        <button type="button" class="tb-btn" id="undoBtn" disabled>무르기</button>
+      </span>
+      <button type="button" class="tb-btn" id="hintBtn" data-tooltip="추천 수 보기 (H)">힌트</button>
+    </div>
+
+    <div class="bar-group">
+      <button type="button" class="tb-btn active" id="autoSafeBtn" data-tooltip="안전 카드 자동 올림 (A)">자동 올림</button>
+      <button type="button" class="tb-btn" id="colorModeBtn" data-tooltip="4색 카드 문양 전환">4색</button>
+      <div class="bar-sep"></div>
+      <button type="button" class="tb-btn icon-only" id="soundBtn" data-tooltip="효과음 켜기/끄기"></button>
+    </div>
+
+    <div class="deal-pop" id="dealPop">
+      <div class="deal-pop-title">MS 클래식 프리셀 딜 번호</div>
+      <div class="deal-pop-row">
+        <input type="number" id="dealInput" min="1" max="32000" placeholder="1 ~ 32000 입력">
+        <button type="button" class="deal-pop-ok" id="dealGoBtn">이동</button>
+      </div>
+      <div class="deal-pop-hint" id="dealPopHint">MS 공식 32,000딜 규격 적용 (불능 판 #11982 자동 제외)</div>
+    </div>
+  </header>
+
+  <main class="table-stage" id="tableStage">
+    <div class="board-wrap">
+      <div class="top-row" id="topRow"></div>
+      <div class="tableau" id="tableau"></div>
+    </div>
+    <div class="win-banner" id="winBanner">
+      <div>
+        <div class="win-banner-txt" id="winBannerTxt">게임 완성</div>
+        <div class="win-banner-sub" id="winBannerSub"></div>
+      </div>
+      <button type="button" class="win-banner-btn" id="winNextBtn">다음 판</button>
+    </div>
+  </main>
+
+  <footer class="status-bar">
+    <div class="status-left">
+      <span class="status-msg" id="statusMsg">클릭으로 자동 이동 · 드래그로 묶음 이동 · 우클릭 카드 엿보기</span>
+    </div>
+    <div class="status-right">
+      <span id="capEl">최대 5장</span>
+      <span id="movesEl">0수</span>
+      <span id="timeEl">00:00</span>
+      <span id="winsEl">승리 0</span>
+    </div>
+  </footer>
+</div>
+
+<div class="drag-layer" id="dragLayer"></div>
+<canvas class="cascade" id="cascadeC"></canvas>
+<div class="zen-tip" id="zenTip" role="tooltip"></div>
+
+<script src="./lan_client.js"></script>
+<script>
+(function(){
+'use strict';
+
+// ============================================================
+// 1. Theme Sync & Global Custom Tooltip (MY PDF 220/650/8000ms)
+// ============================================================
+const qs = new URLSearchParams(location.search);
+if (qs.get('theme') === 'dark') document.body.classList.add('dark');
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'theme') document.body.classList.toggle('dark', !!e.data.dark);
+});
+
+const safeStore = window.__safeStorage || {
+  get: (k, f) => { try { const v = localStorage.getItem(k); return v !== null ? v : (f !== undefined ? f : null); } catch (_) { return f !== undefined ? f : null; } },
+  set: (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} }
+};
+
+const tipEl = document.getElementById('zenTip');
+let tipShowTimer = 0, tipHideTimer = 0, tipTarget = null, tipLastClosed = 0;
+function hideTip(immediate) {
+  clearTimeout(tipShowTimer); clearTimeout(tipHideTimer);
+  if (tipEl.classList.contains('show')) {
+    tipEl.classList.remove('show');
+    tipLastClosed = immediate ? 0 : Date.now();
+  }
+  tipTarget = null;
+}
+function showTipFor(el) {
+  const text = el.getAttribute('data-tooltip');
+  if (!text) return;
+  tipEl.textContent = text;
+  tipEl.classList.add('show');
+  const r = el.getBoundingClientRect();
+  const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  let x = r.left + (r.width - tw) / 2;
+  let y = r.bottom + 6;
+  if (x < 6) x = 6;
+  if (x + tw > window.innerWidth - 6) x = window.innerWidth - tw - 6;
+  if (y + th > window.innerHeight - 6) y = r.top - th - 6;
+  tipEl.style.left = Math.round(x) + 'px';
+  tipEl.style.top = Math.round(y) + 'px';
+  clearTimeout(tipHideTimer);
+  tipHideTimer = setTimeout(() => hideTip(false), 8000);
+}
+document.addEventListener('pointerover', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-tooltip]') : null;
+  if (el === tipTarget) return;
+  clearTimeout(tipShowTimer);
+  if (!el) { hideTip(false); return; }
+  tipTarget = el;
+  const quick = (Date.now() - tipLastClosed) <= 650 || tipEl.classList.contains('show');
+  if (quick) showTipFor(el);
+  else tipShowTimer = setTimeout(() => { if (tipTarget === el) showTipFor(el); }, 220);
+});
+document.addEventListener('pointerout', e => {
+  if (!tipTarget) return;
+  const to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-tooltip]') : null;
+  if (to !== tipTarget) hideTip(false);
+});
+document.addEventListener('pointerdown', () => hideTip(true), true);
+document.addEventListener('click', () => hideTip(true), true);
+window.addEventListener('blur', () => hideTip(true));
+
+// ============================================================
+// 2. Procedural Card Audio (Tactile Paper Flick & Chime)
+// ============================================================
+let audioCtx = null;
+let muted = (qs.get('muted') === '1') || safeStore.get('g_muted') === '1';
+function ensureAudio() {
+  if (muted) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch (_) { return null; }
+}
+function playCardSnap(pitchMul = 1) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.045);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, 2.4);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400 * pitchMul, now);
+    filter.Q.setValueAtTime(1.1, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    src.start(now);
+  } catch (_) {}
+}
+function playFoundChime(rank) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const base = 440 * Math.pow(2, (rank - 1) / 14);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.015, now + 0.09);
+    gain.gain.setValueAtTime(0.065, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.12);
+  } catch (_) {}
+}
+function playSoftThud() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.exponentialRampToValueAtTime(85, now + 0.07);
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.085);
+  } catch (_) {}
+}
+function playWinChord() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+    setTimeout(() => {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.30);
+      } catch (_) {}
+    }, idx * 85);
+  });
+}
+
+const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+const soundBtn = document.getElementById('soundBtn');
+function renderSound() {
+  soundBtn.innerHTML = muted ? ICON_SOUND_OFF : ICON_SOUND_ON;
+  soundBtn.setAttribute('data-tooltip', muted ? '효과음 켜기' : '효과음 끄기');
+}
+soundBtn.onclick = () => {
+  muted = !muted;
+  safeStore.set('g_muted', muted ? '1' : '0');
+  renderSound();
+  if (!muted) playCardSnap(1.1);
+};
+renderSound();
+
+// ============================================================
+// 3. Authentic Vector Playing Card SVG Artwork
+// ============================================================
+const SUITS = ['C', 'D', 'H', 'S']; // MS FreeCell canonical suit order
+const RED = { S: false, C: false, H: true, D: true };
+const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUIT_PATHS = {
+  S: '<path fill="currentColor" d="M12 2.4C9.1 6.4 4.2 10.2 4.2 14.2c0 2.5 1.9 4.3 4.2 4.3 1.4 0 2.5-.7 3.1-1.7-.2 1.8-.9 3.4-2.2 4.4h5.4c-1.3-1-2-2.6-2.2-4.4.6 1 1.7 1.7 3.1 1.7 2.3 0 4.2-1.8 4.2-4.3 0-4-4.9-7.8-7.8-11.8z"/>',
+  H: '<path fill="currentColor" d="M12 20.8C12 20.8 3.6 15.1 3.6 9.3 3.6 6.2 5.9 4 8.7 4c1.6 0 2.7.8 3.3 2 .6-1.2 1.7-2 3.3-2 2.8 0 5.1 2.2 5.1 5.3 0 5.8-8.4 11.5-8.4 11.5z"/>',
+  D: '<path fill="currentColor" d="M12 2.4L19.6 12 12 21.6 4.4 12z"/>',
+  C: '<path fill="currentColor" d="M12 3.2a3.7 3.7 0 0 0-3.7 3.7c0 1.2.6 2.2 1.4 2.9a3.8 3.8 0 1 0-1.6 7.2c1.4 0 2.6-.7 3.3-1.8-.2 2-.9 3.8-2.1 5h5.4c-1.2-1.2-1.9-3-2.1-5 .7 1.1 1.9 1.8 3.3 1.8a3.8 3.8 0 1 0-1.6-7.2c.8-.7 1.4-1.7 1.4-2.9A3.7 3.7 0 0 0 12 3.2z"/>'
+};
+function suitSvg(s, cls) {
+  return `<svg class="${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${SUIT_PATHS[s]}</svg>`;
+}
+
+// Traditional Playing Card Pip Coordinates [x%, y%, inverted]
+const PIP_LAYOUTS = {
+  2: [[50, 18, 0], [50, 82, 1]],
+  3: [[50, 16, 0], [50, 50, 0], [50, 84, 1]],
+  4: [[26, 18, 0], [74, 18, 0], [26, 82, 1], [74, 82, 1]],
+  5: [[26, 18, 0], [74, 18, 0], [50, 50, 0], [26, 82, 1], [74, 82, 1]],
+  6: [[26, 16, 0], [74, 16, 0], [26, 50, 0], [74, 50, 0], [26, 84, 1], [74, 84, 1]],
+  7: [[26, 15, 0], [74, 15, 0], [50, 32, 0], [26, 50, 0], [74, 50, 0], [26, 85, 1], [74, 85, 1]],
+  8: [[26, 15, 0], [74, 15, 0], [50, 32, 0], [26, 50, 0], [74, 50, 0], [50, 68, 1], [26, 85, 1], [74, 85, 1]],
+  9: [[25, 13, 0], [75, 13, 0], [25, 37, 0], [75, 37, 0], [50, 50, 0], [25, 63, 1], [75, 63, 1], [25, 87, 1], [75, 87, 1]],
+  10: [[25, 12, 0], [75, 12, 0], [50, 24, 0], [25, 37, 0], [75, 37, 0], [25, 63, 1], [75, 63, 1], [50, 76, 1], [25, 88, 1], [75, 88, 1]]
+};
+
+function courtArtSvg(rank, suit) {
+  const crown = rank === 13
+    ? '<path d="M12 24 L15 14 L22 19 L28 11 L34 19 L41 14 L44 24 Z" fill="var(--court-gold)" opacity="0.88"/><rect x="12" y="25" width="32" height="3" rx="1.2" fill="currentColor" opacity="0.85"/>'
+    : rank === 12
+    ? '<path d="M14 24 L18 15 L24 20 L28 12 L32 20 L38 15 L42 24 Z" fill="var(--court-gold)" opacity="0.85"/><circle cx="28" cy="10" r="2.2" fill="currentColor" opacity="0.85"/><circle cx="18" cy="13.5" r="1.5" fill="var(--court-gold)"/><circle cx="38" cy="13.5" r="1.5" fill="var(--court-gold)"/>'
+    : '<path d="M15 24 C17 15 24 12 31 12 C37 12 41 15 41 24 Z" fill="currentColor" opacity="0.82"/><path d="M29 12 C34 7 40 7 43 11" fill="none" stroke="var(--court-gold)" stroke-width="2" stroke-linecap="round"/><rect x="14" y="24" width="28" height="2.6" rx="1" fill="var(--court-gold)"/>';
+  const sash = '<line x1="8" y1="42" x2="48" y2="42" stroke="var(--court-gold)" stroke-width="0.9" opacity="0.55"/>';
+  const suitInner = `<g transform="translate(18,31) scale(0.84)">${SUIT_PATHS[suit]}</g>`;
+  const lowerMirror = `<g transform="translate(56,84) rotate(180)">${crown}</g>`;
+  return `<svg viewBox="0 0 56 84" aria-hidden="true">${crown}${sash}${suitInner}${lowerMirror}</svg>`;
+}
+
+const cardFaceCache = new Map();
+function getCardInnerHtml(c) {
+  const key = c.s + c.r;
+  let cached = cardFaceCache.get(key);
+  if (cached) return cached;
+  let face = '';
+  if (c.r === 1) {
+    const ring = c.s === 'S' ? '<circle cx="12" cy="12" r="10.8" fill="none" stroke="var(--court-gold)" stroke-width="0.6" opacity="0.55"/>' : '';
+    face = `<div class="c-ace"><svg viewBox="0 0 24 24" aria-hidden="true">${ring}${SUIT_PATHS[c.s]}</svg></div>`;
+  } else if (c.r >= 11) {
+    face = `<div class="c-court">${courtArtSvg(c.r, c.s)}</div>`;
+  } else {
+    const pips = PIP_LAYOUTS[c.r].map(([x, y, inv]) =>
+      `<span class="c-pip${inv ? ' inv' : ''}" style="left:${x}%;top:${y}%">${suitSvg(c.s)}</span>`
+    ).join('');
+    face = pips;
+  }
+  const corner = `<span class="c-rank">${RANKS[c.r]}</span>${suitSvg(c.s, 'c-suit-sm')}`;
+  cached = `<div class="c-corner tl">${corner}</div><div class="c-face">${face}</div><div class="c-corner br">${corner}</div>`;
+  cardFaceCache.set(key, cached);
+  return cached;
+}
+
+// ============================================================
+// 4. Verified MS Classic FreeCell Deal Engine (#1 ~ #32000)
+// ============================================================
+const UNSOLVABLE_MS_SEEDS = new Set([11982]);
+function buildMsDeal(dealNum) {
+  // Exact Microsoft Windows FreeCell LCG algorithm
+  let state = (dealNum >>> 0);
+  function msRand() {
+    state = (Math.imul(state, 214013) + 2531011) >>> 0;
+    return (state >>> 16) & 0x7fff;
+  }
+  const deck = [];
+  for (let r = 1; r <= 13; r++) {
+    for (let si = 0; si < 4; si++) {
+      deck.push({ s: SUITS[si], r, id: SUITS[si] + r });
+    }
+  }
+  const out = [[], [], [], [], [], [], [], []];
+  let wLeft = 52;
+  for (let i = 0; i < 52; i++) {
+    const j = msRand() % wLeft;
+    out[i % 8].push(deck[j]);
+    deck[j] = deck[--wLeft];
+  }
+  return out;
+}
+
+// Evaluate deal accessibility for Easy / Hard curated selection (all 100% MS verified!)
+function scoreDealAccessibility(dealCols) {
+  let score = 0;
+  for (let c = 0; c < 8; c++) {
+    const pile = dealCols[c];
+    for (let i = 0; i < pile.length; i++) {
+      const card = pile[i];
+      const depthFromBottom = pile.length - 1 - i; // 0 = immediately playable
+      if (card.r === 1) score += (6 - depthFromBottom) * 5;
+      else if (card.r === 2) score += (6 - depthFromBottom) * 3;
+      else if (card.r === 3) score += (6 - depthFromBottom) * 1.5;
+      if (i > 0) {
+        const prev = pile[i - 1];
+        if (RED[prev.s] !== RED[card.s] && card.r === prev.r - 1) score += 4;
+      }
+    }
+  }
+  return score;
+}
+
+function pickSeedByDifficulty(diff) {
+  const randomValid = () => {
+    let s = 1 + Math.floor(Math.random() * 32000);
+    while (UNSOLVABLE_MS_SEEDS.has(s)) s = 1 + Math.floor(Math.random() * 32000);
+    return s;
+  };
+  if (diff === 'normal') return randomValid();
+  let bestSeed = randomValid();
+  let bestScore = scoreDealAccessibility(buildMsDeal(bestSeed));
+  for (let k = 0; k < 28; k++) {
+    const cand = randomValid();
+    const sc = scoreDealAccessibility(buildMsDeal(cand));
+    if ((diff === 'easy' && sc > bestScore) || (diff === 'hard' && sc < bestScore)) {
+      bestScore = sc;
+      bestSeed = cand;
+    }
+  }
+  return bestSeed;
+}
+
+// ============================================================
+// 5. Core Game State & Rules
+// ============================================================
+let seed = 1;
+let difficulty = safeStore.get('gfree_diff', 'normal');
+if (!['easy', 'normal', 'hard'].includes(difficulty)) difficulty = 'normal';
+let deck4c = safeStore.get('gfree_4c') === '1';
+let autoSafe = safeStore.get('gfree_autosafe') !== '0';
+let wins = Number(safeStore.get('gfree_wins') || 0);
+
+let free = [null, null, null, null];
+let found = [[], [], [], []];
+let cols = [[], [], [], [], [], [], [], []];
+let hist = [];
+let sel = null;
+let hintPair = null;
+let moves = 0;
+let sec = 0;
+let tId = null;
+let won = false;
+let autoFinishing = false;
+let autoTimer = 0;
+let cascadeRaf = 0;
+
+const seedBtn = document.getElementById('seedBtn');
+const diffGroup = document.getElementById('diffGroup');
+const undoBtn = document.getElementById('undoBtn');
+const autoSafeBtn = document.getElementById('autoSafeBtn');
+const colorModeBtn = document.getElementById('colorModeBtn');
+const dealPop = document.getElementById('dealPop');
+const dealInput = document.getElementById('dealInput');
+const dealPopHint = document.getElementById('dealPopHint');
+const statusMsg = document.getElementById('statusMsg');
+const capEl = document.getElementById('capEl');
+const movesEl = document.getElementById('movesEl');
+const timeEl = document.getElementById('timeEl');
+const winsEl = document.getElementById('winsEl');
+const winBanner = document.getElementById('winBanner');
+const winBannerTxt = document.getElementById('winBannerTxt');
+const winBannerSub = document.getElementById('winBannerSub');
+const dragLayer = document.getElementById('dragLayer');
+const cascadeC = document.getElementById('cascadeC');
+
+document.body.classList.toggle('deck-4c', deck4c);
+colorModeBtn.classList.toggle('active', deck4c);
+autoSafeBtn.classList.toggle('active', autoSafe);
+winsEl.textContent = '승리 ' + wins;
+diffGroup.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === difficulty));
+
+function fmtTime(s) {
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const r = String(s % 60).padStart(2, '0');
+  return m + ':' + r;
+}
+function setStatus(text, isWarn) {
+  statusMsg.textContent = text;
+  statusMsg.classList.toggle('warn', !!isWarn);
+}
+function stopCascade() {
+  cancelAnimationFrame(cascadeRaf);
+  cascadeC.style.display = 'none';
+}
+function stopAutoTimers() {
+  clearTimeout(autoTimer);
+  autoFinishing = false;
+}
+function startClock() {
+  clearInterval(tId);
+  tId = setInterval(() => {
+    if (!won && !window.__fcPaused && !(window.LanGame && LanGame.isPaused)) {
+      sec++;
+      timeEl.textContent = fmtTime(sec);
+    }
+  }, 1000);
+}
+
+function isValidRun(pile, startIdx) {
+  for (let k = startIdx; k < pile.length - 1; k++) {
+    const a = pile[k], b = pile[k + 1];
+    if (RED[a.s] === RED[b.s] || a.r !== b.r + 1) return false;
+  }
+  return true;
+}
+function maxSupermove(destIsEmptyCol) {
+  const emptyFree = free.filter(x => x === null).length;
+  let emptyCols = cols.filter(p => p.length === 0).length;
+  if (destIsEmptyCol && emptyCols > 0) emptyCols--;
+  return (emptyFree + 1) * (1 << Math.min(emptyCols, 6));
+}
+function canFound(c, fi) {
+  const p = found[fi];
+  if (!p.length) return c.r === 1;
+  const t = p[p.length - 1];
+  return t.s === c.s && c.r === t.r + 1;
+}
+function findFoundTarget(c) {
+  for (let f = 0; f < 4; f++) if (canFound(c, f)) return f;
+  return -1;
+}
+function canStackOn(topCard, movingCard) {
+  return RED[topCard.s] !== RED[movingCard.s] && movingCard.r === topCard.r - 1;
+}
+function isSafeToAutoFound(c) {
+  if (c.r <= 2) return true;
+  const oppRed = !RED[c.s];
+  let minOpp = 13;
+  for (const s of SUITS) {
+    if (RED[s] === oppRed) {
+      const pile = found.find(p => p.length && p[0].s === s);
+      const topR = pile ? pile[pile.length - 1].r : 0;
+      if (topR < minOpp) minOpp = topR;
+    }
+  }
+  return c.r <= minOpp + 1;
+}
+
+// Guaranteed-Win Detector: every tableau column is strictly descending (no card buried under a lower rank)
+function isGuaranteedWin() {
+  for (let c = 0; c < 8; c++) {
+    const p = cols[c];
+    for (let i = 0; i < p.length - 1; i++) {
+      if (p[i].r < p[i + 1].r) return false;
+    }
+  }
+  return true;
+}
+
+// ============================================================
+// 6. FLIP Smooth Flight Renderer
+// ============================================================
+function captureCardRects() {
+  const map = new Map();
+  document.querySelectorAll('.card[data-cid]').forEach(el => {
+    map.set(el.dataset.cid, el.getBoundingClientRect());
+  });
+  return map;
+}
+function animateFromRects(prevRects) {
+  if (!prevRects || prevRects.size === 0) return;
+  let flyOrder = 0;
+  document.querySelectorAll('.card[data-cid]').forEach(el => {
+    const oldR = prevRects.get(el.dataset.cid);
+    if (!oldR) return;
+    const newR = el.getBoundingClientRect();
+    const dx = oldR.left - newR.left;
+    const dy = oldR.top - newR.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    flyOrder++;
+    el.style.transition = 'none';
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    el.style.zIndex = String(120 + flyOrder);
+    el.getBoundingClientRect();
+    el.style.transition = 'transform 165ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 165ms ease';
+    el.style.transform = '';
+    const cleanup = () => {
+      el.style.zIndex = '';
+      el.style.transition = '';
+      el.removeEventListener('transitionend', cleanup);
+    };
+    el.addEventListener('transitionend', cleanup);
+    setTimeout(cleanup, 210);
+  });
+}
+
+function snap() {
+  hist.push(JSON.stringify({ free, found, cols, moves }));
+  if (hist.length > 400) hist.shift();
+}
+
+function undo() {
+  if (!hist.length) return;
+  stopAutoTimers();
+  stopCascade();
+  winBanner.classList.remove('show');
+  won = false;
+  const prev = captureCardRects();
+  const s = JSON.parse(hist.pop());
+  free = s.free; found = s.found; cols = s.cols; moves = s.moves;
+  sel = null; hintPair = null;
+  playCardSnap(0.85);
+  render(prev);
+  setStatus('이전 수로 되돌렸습니다.');
+}
+
+function deal(customSeed) {
+  stopAutoTimers();
+  stopCascade();
+  winBanner.classList.remove('show');
+  dealPop.classList.remove('open');
+
+  let chosen = customSeed ? Number(customSeed) : pickSeedByDifficulty(difficulty);
+  if (!Number.isFinite(chosen) || chosen < 1) chosen = 1;
+  if (chosen > 32000 && !IS_LAN) chosen = ((chosen - 1) % 32000) + 1;
+  if (UNSOLVABLE_MS_SEEDS.has(chosen) && !IS_LAN) chosen = 11983;
+
+  seed = chosen;
+  seedBtn.textContent = '#' + seed;
+  free = [null, null, null, null];
+  found = [[], [], [], []];
+  cols = buildMsDeal(seed);
+  hist = []; sel = null; hintPair = null;
+  moves = 0; sec = 0; won = false;
+  timeEl.textContent = '00:00';
+  setStatus('클릭으로 자동 이동 · 드래그로 묶음 이동 · 우클릭 카드 엿보기');
+  startClock();
+  render();
+  playCardSnap(1.05);
+}
+
+// ============================================================
+// 7. Auto-Safe Lift & Guaranteed-Win Rapid Auto-Finish
+// ============================================================
+function triggerAutoFinish() {
+  if (autoFinishing || won) return;
+  autoFinishing = true;
+  setStatus('승리 확정 — 남은 카드를 자동으로 정리합니다.');
+  const step = () => {
+    if (won || !autoFinishing) return;
+    // Always pick lowest rank available to fly smoothly in order
+    let best = null;
+    for (let i = 0; i < 4; i++) {
+      const c = free[i];
+      if (!c) continue;
+      const fi = findFoundTarget(c);
+      if (fi >= 0 && (!best || c.r < best.r)) best = { area: 'free', i, fi, r: c.r };
+    }
+    for (let i = 0; i < 8; i++) {
+      const p = cols[i];
+      if (!p.length) continue;
+      const c = p[p.length - 1];
+      const fi = findFoundTarget(c);
+      if (fi >= 0 && (!best || c.r < best.r)) best = { area: 'col', i, fi, r: c.r };
+    }
+    if (!best) { autoFinishing = false; return; }
+    const prev = captureCardRects();
+    const card = best.area === 'free' ? free[best.i] : cols[best.i].pop();
+    if (best.area === 'free') free[best.i] = null;
+    found[best.fi].push(card);
+    playFoundChime(card.r);
+    render(prev);
+    checkWin();
+    if (!won) autoTimer = setTimeout(step, 52);
+  };
+  autoTimer = setTimeout(step, 60);
+}
+
+function runAutoSafe() {
+  if (won) return;
+  if (isGuaranteedWin()) {
+    triggerAutoFinish();
+    return;
+  }
+  if (!autoSafe) return;
+  const step = () => {
+    if (won || autoFinishing) return;
+    if (isGuaranteedWin()) { triggerAutoFinish(); return; }
+    for (let i = 0; i < 4; i++) {
+      const c = free[i];
+      if (c && isSafeToAutoFound(c)) {
+        const fi = findFoundTarget(c);
+        if (fi >= 0) {
+          const prev = captureCardRects();
+          found[fi].push(c); free[i] = null;
+          playFoundChime(c.r);
+          render(prev);
+          checkWin();
+          if (!won) autoTimer = setTimeout(step, 70);
+          return;
+        }
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const p = cols[i];
+      if (p.length) {
+        const c = p[p.length - 1];
+        if (isSafeToAutoFound(c)) {
+          const fi = findFoundTarget(c);
+          if (fi >= 0) {
+            const prev = captureCardRects();
+            found[fi].push(p.pop());
+            playFoundChime(c.r);
+            render(prev);
+            checkWin();
+            if (!won) autoTimer = setTimeout(step, 70);
+            return;
+          }
+        }
+      }
+    }
+    checkDeadlock();
+  };
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(step, 75);
+}
+
+// ============================================================
+// 8. Smart One-Click Move, Tactical Hint & Deadlock Detector
+// ============================================================
+function executeMove(src, dstArea, dstIdx) {
+  if (won || autoFinishing) return false;
+  const moving = src.area === 'free' ? [free[src.i]] : cols[src.i].slice(src.idx);
+  if (!moving.length || !moving[0]) return false;
+  if (src.area === dstArea && src.i === dstIdx) return false;
+
+  const prev = captureCardRects();
+  let toFoundRank = 0;
+  if (dstArea === 'free' && moving.length === 1 && !free[dstIdx]) {
+    snap();
+    free[dstIdx] = moving[0];
+    if (src.area === 'free') free[src.i] = null; else cols[src.i].pop();
+  } else if (dstArea === 'found' && moving.length === 1 && canFound(moving[0], dstIdx)) {
+    snap();
+    found[dstIdx].push(moving[0]);
+    toFoundRank = moving[0].r;
+    if (src.area === 'free') free[src.i] = null; else cols[src.i].pop();
+  } else if (dstArea === 'col') {
+    const dest = cols[dstIdx];
+    const isEmpty = dest.length === 0;
+    if (moving.length <= maxSupermove(isEmpty) && (isEmpty || canStackOn(dest[dest.length - 1], moving[0]))) {
+      snap();
+      if (src.area === 'free') free[src.i] = null; else cols[src.i].splice(src.idx);
+      dest.push(...moving);
+    } else return false;
+  } else return false;
+
+  moves++;
+  sel = null;
+  hintPair = null;
+  if (toFoundRank) playFoundChime(toFoundRank); else playCardSnap(1.0);
+  render(prev);
+  checkWin();
+  if (!won) {
+    setStatus('클릭으로 자동 이동 · 드래그로 묶음 이동 · 우클릭 카드 엿보기');
+    runAutoSafe();
+    if (!autoSafe) checkDeadlock();
+  }
+  return true;
+}
+
+function smartMoveFrom(area, i, cardIdx, cardDomEl) {
+  if (won || autoFinishing || (window.LanGame && LanGame.isPaused)) return;
+  hintPair = null;
+  const idx = area === 'col' ? (cardIdx >= 0 ? cardIdx : cols[i].length - 1) : 0;
+  const moving = area === 'free' ? [free[i]] : cols[i].slice(idx);
+  if (!moving.length || !moving[0]) return;
+  if (area === 'col' && !isValidRun(cols[i], idx)) {
+    shakeCard(cardDomEl);
+    return;
+  }
+  const src = { area, i, idx };
+
+  // 1) Foundation (single card)
+  if (moving.length === 1) {
+    const fi = findFoundTarget(moving[0]);
+    if (fi >= 0) { executeMove(src, 'found', fi); return; }
+  }
+
+  // 2) Best non-empty Tableau column
+  let bestCol = -1, bestScore = -999;
+  for (let c = 0; c < 8; c++) {
+    if (area === 'col' && c === i) continue;
+    if (!cols[c].length) continue;
+    if (moving.length <= maxSupermove(false) && canStackOn(cols[c][cols[c].length - 1], moving[0])) {
+      // Prefer longer existing descending run
+      let runLen = 1;
+      for (let k = cols[c].length - 1; k > 0; k--) {
+        if (canStackOn(cols[c][k - 1], cols[c][k])) runLen++; else break;
+      }
+      const sc = runLen * 10 + (14 - cols[c].length);
+      if (sc > bestScore) { bestScore = sc; bestCol = c; }
+    }
+  }
+  if (bestCol >= 0) { executeMove(src, 'col', bestCol); return; }
+
+  // 3) Empty Tableau column (skip pointless move of an already-base run to another empty col)
+  const isBaseRun = (area === 'col' && idx === 0);
+  if (!isBaseRun && moving.length <= maxSupermove(true)) {
+    const emptyCol = cols.findIndex((p, ci) => p.length === 0 && !(area === 'col' && ci === i));
+    if (emptyCol >= 0) { executeMove(src, 'col', emptyCol); return; }
+  }
+
+  // 4) Empty FreeCell (single card from tableau)
+  if (area === 'col' && moving.length === 1) {
+    const ef = free.indexOf(null);
+    if (ef >= 0) { executeMove(src, 'free', ef); return; }
+  }
+
+  // 5) Fallback: if in FreeCell and empty col exists
+  if (area === 'free') {
+    const emptyCol = cols.findIndex(p => p.length === 0);
+    if (emptyCol >= 0) { executeMove(src, 'col', emptyCol); return; }
+  }
+
+  shakeCard(cardDomEl);
+}
+
+function shakeCard(el) {
+  playSoftThud();
+  if (!el) return;
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+}
+
+function nextNeededRankForSuit(s) {
+  const pile = found.find(p => p.length && p[0].s === s);
+  return pile ? pile[pile.length - 1].r + 1 : 1;
+}
+
+function evaluateBestHint() {
+  let best = null, bestScore = -1e9;
+  function consider(src, dst, score) {
+    if (score > bestScore) { bestScore = score; best = { src, dst }; }
+  }
+
+  // 1) FreeCell -> Foundation
+  for (let i = 0; i < 4; i++) {
+    const c = free[i];
+    if (!c) continue;
+    const fi = findFoundTarget(c);
+    if (fi >= 0) consider({ area: 'free', i, idx: 0 }, { area: 'found', i: fi }, 140 - c.r);
+  }
+  // 2) Tableau top -> Foundation
+  for (let i = 0; i < 8; i++) {
+    const p = cols[i];
+    if (!p.length) continue;
+    const c = p[p.length - 1];
+    const fi = findFoundTarget(c);
+    if (fi >= 0) consider({ area: 'col', i, idx: p.length - 1 }, { area: 'found', i: fi }, 135 - c.r);
+  }
+  // 3) FreeCell -> Non-empty Tableau
+  for (let i = 0; i < 4; i++) {
+    const c = free[i];
+    if (!c) continue;
+    for (let j = 0; j < 8; j++) {
+      if (cols[j].length && canStackOn(cols[j][cols[j].length - 1], c)) {
+        consider({ area: 'free', i, idx: 0 }, { area: 'col', i: j }, 72 + c.r);
+      }
+    }
+  }
+  // 4) Tableau run -> Tableau (non-empty or empty)
+  for (let i = 0; i < 8; i++) {
+    const p = cols[i];
+    if (!p.length) continue;
+    // Find longest valid run from bottom
+    let start = p.length - 1;
+    while (start > 0 && canStackOn(p[start - 1], p[start])) start--;
+    const movingLen = p.length - start;
+    const head = p[start];
+    const uncovered = start > 0 ? p[start - 1] : null;
+    const uncoversNeeded = uncovered && uncovered.r === nextNeededRankForSuit(uncovered.s);
+
+    for (let j = 0; j < 8; j++) {
+      if (i === j) continue;
+      const dest = cols[j];
+      const isEmpty = dest.length === 0;
+      if (movingLen > maxSupermove(isEmpty)) continue;
+      if (!isEmpty && !canStackOn(dest[dest.length - 1], head)) continue;
+      if (isEmpty && start === 0) continue; // pointless move of full column to empty column
+
+      let sc = isEmpty ? 38 : 56;
+      if (start === 0 && !isEmpty) sc += 32; // frees an entire empty column!
+      if (uncoversNeeded) sc += 45;
+      else if (uncovered && uncovered.r <= 3) sc += 20;
+      // Avoid breaking an already-aligned pair unnecessarily
+      consider({ area: 'col', i, idx: start }, { area: 'col', i: j }, sc);
+    }
+  }
+  // 5) FreeCell -> Empty Tableau
+  const emptyCol = cols.findIndex(p => p.length === 0);
+  if (emptyCol >= 0) {
+    for (let i = 0; i < 4; i++) {
+      if (free[i]) consider({ area: 'free', i, idx: 0 }, { area: 'col', i: emptyCol }, 30 + free[i].r);
+    }
+  }
+  // 6) Tableau top -> FreeCell (prefer uncovering an immediately needed Foundation card)
+  const ef = free.indexOf(null);
+  if (ef >= 0) {
+    for (let i = 0; i < 8; i++) {
+      const p = cols[i];
+      if (p.length <= 1) continue;
+      const under = p[p.length - 2];
+      let sc = 12;
+      if (under.r === nextNeededRankForSuit(under.s)) sc = 64;
+      else if (under.r <= 3) sc = 28;
+      // Prefer moving cards that don't break an existing valid run
+      if (canStackOn(under, p[p.length - 1])) sc -= 10;
+      consider({ area: 'col', i, idx: p.length - 1 }, { area: 'free', i: ef }, sc);
+    }
+  }
+  return best;
+}
+
+function hasAnyLegalMove() {
+  if (free.includes(null)) {
+    for (let i = 0; i < 8; i++) if (cols[i].length > 0) return true;
+  }
+  if (cols.some(p => p.length === 0)) return true;
+  for (let i = 0; i < 4; i++) {
+    const c = free[i];
+    if (!c) continue;
+    if (findFoundTarget(c) >= 0) return true;
+    for (let j = 0; j < 8; j++) if (cols[j].length && canStackOn(cols[j][cols[j].length - 1], c)) return true;
+  }
+  for (let i = 0; i < 8; i++) {
+    const p = cols[i];
+    if (!p.length) continue;
+    const top = p[p.length - 1];
+    if (findFoundTarget(top) >= 0) return true;
+    for (let j = 0; j < 8; j++) {
+      if (i !== j && cols[j].length && canStackOn(cols[j][cols[j].length - 1], top)) return true;
+    }
+  }
+  return false;
+}
+
+function checkDeadlock() {
+  if (won || autoFinishing) return;
+  if (!hasAnyLegalMove()) {
+    setStatus('더 이상 이동할 수 없습니다 · 무르기(Ctrl+Z) 또는 다시하기를 시도해 보세요.', true);
+    playSoftThud();
+  }
+}
+
+// ============================================================
+// 9. Drag & Drop (Supports Multi-Card Supermove + Live Highlight)
+// ============================================================
+let drag = null;
+let dragHoverTarget = null;
+function clearDropHover() {
+  if (dragHoverTarget) {
+    dragHoverTarget.classList.remove('drop-over');
+    dragHoverTarget = null;
+  }
+}
+function startDrag(e, area, i, idx, cardDomEl) {
+  if (e.button !== 0 || won || autoFinishing) return;
+  const moving = area === 'free' ? [free[i]] : cols[i].slice(idx);
+  if (!moving.length || !moving[0]) return;
+  if (area === 'col' && !isValidRun(cols[i], idx)) return;
+  const rect = cardDomEl.getBoundingClientRect();
+  drag = {
+    area, i, idx, moving, cardDomEl,
+    sx: e.clientX, sy: e.clientY,
+    ox: e.clientX - rect.left, oy: e.clientY - rect.top,
+    active: false, wrap: null, ghosts: []
+  };
+}
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.active && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) {
+    drag.active = true;
+    sel = null;
+    // Mark source cards as ghost
+    drag.moving.forEach(c => {
+      const g = document.querySelector(`.card[data-cid="${c.id}"]`);
+      if (g) { g.classList.add('dragging-ghost'); drag.ghosts.push(g); }
+    });
+    const wrap = document.createElement('div');
+    wrap.style.position = 'fixed';
+    wrap.style.pointerEvents = 'none';
+    drag.moving.forEach((c, k) => {
+      const el = createCardDom(c, k * 23, false, false, false);
+      el.style.boxShadow = 'var(--card-lift-shadow)';
+      wrap.appendChild(el);
+    });
+    dragLayer.appendChild(wrap);
+    drag.wrap = wrap;
+  }
+  if (drag.active && drag.wrap) {
+    drag.wrap.style.left = (e.clientX - drag.ox) + 'px';
+    drag.wrap.style.top = (e.clientY - drag.oy) + 'px';
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const target = under && under.closest ? under.closest('[data-drop-area]') : null;
+    if (target !== dragHoverTarget) {
+      clearDropHover();
+      if (target) {
+        target.classList.add('drop-over');
+        dragHoverTarget = target;
+      }
+    }
+  }
+});
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  clearDropHover();
+  d.ghosts.forEach(g => g.classList.remove('dragging-ghost'));
+  if (d.wrap) d.wrap.remove();
+  if (!d.active) return; // Normal click will handle smart move
+  d.justDragged = true;
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const target = under && under.closest ? under.closest('[data-drop-area]') : null;
+  if (target) {
+    const ok = executeMove({ area: d.area, i: d.i, idx: d.idx }, target.dataset.dropArea, Number(target.dataset.dropIdx));
+    if (!ok) playSoftThud();
+  }
+  // Suppress synthetic click right after drag
+  window.__fcSkipNextClick = true;
+  setTimeout(() => { window.__fcSkipNextClick = false; }, 60);
+});
+
+// ============================================================
+// 10. Render DOM
+// ============================================================
+function createCardDom(c, topPx, isSel, isHint, movable) {
+  const el = document.createElement('div');
+  el.className = `card s-${c.s}${movable ? ' movable' : ''}${isSel ? ' sel' : ''}${isHint ? ' hint-src' : ''}`;
+  el.dataset.cid = c.id;
+  el.style.top = topPx + 'px';
+  el.innerHTML = getCardInnerHtml(c);
+  return el;
+}
+
+const FREE_MARK = '<div class="slot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5" y="4" width="14" height="16" rx="2"/></svg></div>';
+const FOUND_MARKS = ['S', 'H', 'D', 'C'];
+
+function render(prevRects) {
+  movesEl.textContent = moves + '수';
+  undoBtn.disabled = hist.length === 0;
+  capEl.textContent = '최대 ' + maxSupermove(false) + '장';
+
+  const top = document.getElementById('topRow');
+  top.textContent = '';
+
+  // 4 FreeCells
+  free.forEach((c, i) => {
+    const s = document.createElement('div');
+    s.className = 'slot' + (hintPair && hintPair.dst.area === 'free' && hintPair.dst.i === i ? ' hint-target' : '');
+    s.dataset.dropArea = 'free';
+    s.dataset.dropIdx = i;
+    if (c) {
+      const isHint = !!(hintPair && hintPair.src.area === 'free' && hintPair.src.i === i);
+      const el = createCardDom(c, 0, false, isHint, true);
+      el.onpointerdown = e => startDrag(e, 'free', i, 0, el);
+      el.onclick = e => {
+        e.stopPropagation();
+        if (window.__fcSkipNextClick) return;
+        smartMoveFrom('free', i, 0, el);
+      };
+      s.appendChild(el);
+    } else {
+      s.innerHTML = FREE_MARK;
+    }
+    top.appendChild(s);
+  });
+
+  const spacer = document.createElement('div');
+  spacer.className = 'top-spacer';
+  top.appendChild(spacer);
+
+  // 4 Foundations
+  found.forEach((p, i) => {
+    const s = document.createElement('div');
+    s.className = 'slot' + (hintPair && hintPair.dst.area === 'found' && hintPair.dst.i === i ? ' hint-target' : '');
+    s.dataset.dropArea = 'found';
+    s.dataset.dropIdx = i;
+    if (p.length) {
+      const topCard = p[p.length - 1];
+      const el = createCardDom(topCard, 0, false, false, false);
+      el.style.cursor = 'default';
+      s.appendChild(el);
+    } else {
+      s.innerHTML = `<div class="slot-mark">${suitSvg(FOUND_MARKS[i])}</div>`;
+    }
+    top.appendChild(s);
+  });
+
+  // 8 Tableau Columns
+  const tab = document.getElementById('tableau');
+  tab.textContent = '';
+  const availH = Math.max(280, tab.clientHeight || 420);
+  const cardH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-h')) || 104;
+
+  cols.forEach((p, ci) => {
+    const col = document.createElement('div');
+    col.className = 'col' + (p.length === 0 ? ' is-empty' : '') + (hintPair && hintPair.dst.area === 'col' && hintPair.dst.i === ci ? ' hint-target' : '');
+    col.dataset.dropArea = 'col';
+    col.dataset.dropIdx = ci;
+
+    const maxStep = 26;
+    const step = p.length > 1 ? Math.min(maxStep, Math.max(15, Math.floor((availH - cardH - 8) / (p.length - 1)))) : maxStep;
+    const cap = maxSupermove(false);
+
+    p.forEach((c, ri) => {
+      const runLen = p.length - ri;
+      const movable = isValidRun(p, ri) && runLen <= cap;
+      const isHint = !!(hintPair && hintPair.src.area === 'col' && hintPair.src.i === ci && ri >= hintPair.src.idx);
+      const el = createCardDom(c, ri * step, false, isHint, movable);
+      if (!movable) el.style.cursor = 'default';
+
+      el.onpointerdown = e => {
+        if (e.button === 2) {
+          e.preventDefault();
+          el.classList.add('peeking');
+          const unpeek = () => { el.classList.remove('peeking'); window.removeEventListener('pointerup', unpeek); };
+          window.addEventListener('pointerup', unpeek);
+          return;
+        }
+        startDrag(e, 'col', ci, ri, el);
+      };
+      el.oncontextmenu = e => e.preventDefault();
+      el.onclick = e => {
+        e.stopPropagation();
+        if (window.__fcSkipNextClick) return;
+        smartMoveFrom('col', ci, ri, el);
+      };
+      col.appendChild(el);
+    });
+    tab.appendChild(col);
+  });
+
+  if (prevRects) animateFromRects(prevRects);
+}
+
+// ============================================================
+// 11. Victory Check & Classic Bouncing Card Cascade
+// ============================================================
+function startCascade() {
+  cascadeC.width = window.innerWidth;
+  cascadeC.height = window.innerHeight;
+  cascadeC.style.display = 'block';
+  const ctx = cascadeC.getContext('2d');
+  ctx.clearRect(0, 0, cascadeC.width, cascadeC.height);
+  const deck = [];
+  for (let r = 13; r >= 1; r--) for (const s of ['S', 'H', 'D', 'C']) deck.push({ s, r });
+  const sym = { S: '♠', H: '♥', D: '♦', C: '♣' };
+  let idx = 0, active = null;
+  function launch() {
+    if (idx >= deck.length) return;
+    const card = deck[idx++];
+    active = {
+      card,
+      x: cascadeC.width * 0.58 + (Math.random() - 0.5) * 200,
+      y: 64,
+      vx: (Math.random() < 0.5 ? -1 : 1) * (3.2 + Math.random() * 3.4),
+      vy: -2.2 - Math.random() * 2.8
+    };
+  }
+  launch();
+  function frame() {
+    if (!active) return;
+    active.x += active.vx;
+    active.y += active.vy;
+    active.vy += 0.44;
+    if (active.y + 104 > cascadeC.height) {
+      active.y = cascadeC.height - 104;
+      active.vy = -Math.abs(active.vy) * 0.80;
+    }
+    ctx.fillStyle = '#fdfcfa';
+    ctx.strokeStyle = 'rgba(24,24,27,0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(active.x, active.y, 74, 104, 6);
+    ctx.fill();
+    ctx.stroke();
+    const isRed = RED[active.card.s];
+    const col = deck4c
+      ? ({ S: '#18181b', H: '#c82333', D: '#1d5fd6', C: '#157a4c' }[active.card.s])
+      : (isRed ? '#c82333' : '#18181b');
+    ctx.fillStyle = col;
+    ctx.font = '700 13px Pretendard, sans-serif';
+    ctx.fillText(RANKS[active.card.r] + ' ' + sym[active.card.s], active.x + 8, active.y + 19);
+    ctx.font = '600 28px Pretendard, sans-serif';
+    ctx.fillText(sym[active.card.s], active.x + 26, active.y + 62);
+    if (active.x < -84 || active.x > cascadeC.width + 84) {
+      if (idx < deck.length) launch(); else return;
+    }
+    cascadeRaf = requestAnimationFrame(frame);
+  }
+  cascadeRaf = requestAnimationFrame(frame);
+}
+
+const IS_LAN = !!(window.LanGame && LanGame.isLan);
+function checkWin() {
+  const fcnt = found.reduce((a, b) => a + b.length, 0);
+  if (IS_LAN && !won) LanGame.send({ act: 'prog', fcnt, pct: Math.round(fcnt / 52 * 100), moves, sec });
+  if (!won && fcnt === 52) {
+    won = true;
+    autoFinishing = false;
+    clearInterval(tId);
+    wins++;
+    safeStore.set('gfree_wins', String(wins));
+    winsEl.textContent = '승리 ' + wins;
+    if (IS_LAN) {
+      LanGame.send({ act: 'win', moves, sec });
+      winBannerTxt.textContent = `LAN 승리 · #${seed}`;
+      winBannerSub.textContent = `${moves}수 · ${fmtTime(sec)}`;
+      LanGame.setPeerStatus('내 승리 (' + moves + '수)');
+    } else {
+      winBannerTxt.textContent = `딜 #${seed} 완성`;
+      winBannerSub.textContent = `${moves}수 · ${fmtTime(sec)} · 통산 ${wins}승`;
+    }
+    setStatus(`딜 #${seed} 완성 (${moves}수 · ${fmtTime(sec)})`);
+    winBanner.classList.add('show');
+    playWinChord();
+    startCascade();
+  }
+}
+
+// ============================================================
+// 12. UI Controls & IME-Safe Keyboard Shortcuts (e.code)
+// ============================================================
+diffGroup.addEventListener('click', e => {
+  const btn = e.target.closest('.diff-btn');
+  if (!btn || IS_LAN) return;
+  difficulty = btn.dataset.diff;
+  safeStore.set('gfree_diff', difficulty);
+  diffGroup.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
+  deal();
+});
+
+seedBtn.onclick = e => {
+  e.stopPropagation();
+  if (IS_LAN) return;
+  const open = !dealPop.classList.contains('open');
+  dealPop.classList.toggle('open', open);
+  if (open) {
+    dealInput.value = String(seed);
+    dealPopHint.textContent = 'MS 공식 32,000딜 규격 적용 (불능 판 #11982 자동 제외)';
+    setTimeout(() => { dealInput.focus(); dealInput.select(); }, 20);
+  }
+};
+function submitDealInput() {
+  const v = parseInt(dealInput.value, 10);
+  if (!Number.isFinite(v) || v < 1 || v > 32000) {
+    dealPopHint.textContent = '1부터 32000 사이의 숫자를 입력하세요.';
+    return;
+  }
+  if (UNSOLVABLE_MS_SEEDS.has(v)) {
+    dealPopHint.textContent = '#11982는 MS 공식 불능 판입니다. 다른 번호를 입력하세요.';
+    return;
+  }
+  dealPop.classList.remove('open');
+  deal(v);
+}
+document.getElementById('dealGoBtn').onclick = submitDealInput;
+dealInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); submitDealInput(); }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dealPop.classList.remove('open'); }
+});
+document.addEventListener('pointerdown', e => {
+  if (dealPop.classList.contains('open') && !dealPop.contains(e.target) && e.target !== seedBtn) {
+    dealPop.classList.remove('open');
+  }
+});
+
+document.getElementById('newBtn').onclick = () => deal();
+document.getElementById('replayBtn').onclick = () => deal(seed);
+document.getElementById('winNextBtn').onclick = () => deal();
+undoBtn.onclick = undo;
+
+autoSafeBtn.onclick = () => {
+  autoSafe = !autoSafe;
+  safeStore.set('gfree_autosafe', autoSafe ? '1' : '0');
+  autoSafeBtn.classList.toggle('active', autoSafe);
+  if (autoSafe) runAutoSafe();
+};
+
+colorModeBtn.onclick = () => {
+  deck4c = !deck4c;
+  safeStore.set('gfree_4c', deck4c ? '1' : '0');
+  document.body.classList.toggle('deck-4c', deck4c);
+  colorModeBtn.classList.toggle('active', deck4c);
+};
+
+document.getElementById('hintBtn').onclick = () => {
+  if (won || autoFinishing) return;
+  hintPair = evaluateBestHint();
+  if (hintPair) {
+    setStatus('초록색으로 강조된 카드를 이동해 보세요.');
+    playCardSnap(1.2);
+  } else {
+    setStatus('추천할 이동이 없습니다. 무르기(Ctrl+Z)를 시도해 보세요.', true);
+    playSoftThud();
+  }
+  render();
+};
+
+document.addEventListener('keydown', e => {
+  if (document.activeElement === dealInput) return;
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyH' && !IS_LAN) { e.preventDefault(); document.getElementById('hintBtn').click(); }
+  else if (e.code === 'KeyN' && !IS_LAN) { e.preventDefault(); deal(); }
+  else if (e.code === 'KeyR') { e.preventDefault(); deal(seed); }
+  else if (e.code === 'KeyA') { e.preventDefault(); autoSafeBtn.click(); }
+});
+
+window.addEventListener('resize', () => { if (!won) render(); });
+
+// ============================================================
+// 13. LAN 1:1 Same-Deal Mode & Initialization
+// ============================================================
+if (IS_LAN) {
+  document.getElementById('newBtn').style.display = 'none';
+  document.getElementById('hintBtn').style.display = 'none';
+  diffGroup.style.display = 'none';
+  document.getElementById('winNextBtn').style.display = 'none';
+  LanGame.mountBar({ roleLabel: '동일 딜', showProgress: true });
+  LanGame.onMessage(p => {
+    if (!p) return;
+    if (p.act === 'prog') {
+      LanGame.setPeerProgress(p.pct || 0);
+      LanGame.setPeerStatus('상대: ' + (p.fcnt || 0) + '/52장 · ' + (p.moves || 0) + '수');
+    } else if (p.act === 'win' && !won) {
+      won = true;
+      stopAutoTimers();
+      clearInterval(tId);
+      LanGame.setPeerProgress(100);
+      winBannerTxt.textContent = '상대방이 먼저 완성했습니다';
+      winBannerSub.textContent = `${p.moves || 0}수 · ${fmtTime(p.sec || 0)}`;
+      winBanner.classList.add('show');
+      LanGame.setPeerStatus('상대 승리 (' + fmtTime(p.sec || 0) + ')', true);
+    }
+  });
+  if (LanGame.onPause) LanGame.onPause(() => {});
+  LanGame.onSystem(ev => {
+    if (ev.type === 'lan-rematch-start') {
+      deal(LanGame.seed);
+      LanGame.setPeerProgress(0);
+      LanGame.setPeerStatus('상대: 0/52장 · 새 딜 시작');
+    }
+  });
+  deal(LanGame.seed);
+  LanGame.setPeerStatus('상대: 0/52장 · 동일 딜 시작');
+} else {
+  deal();
+}
+
+// ============================================================
+// 14. Stealth Bridge (Fixed tId Pause/Resume + ESC Layer Close)
+// ============================================================
+/*STEALTH_BRIDGE_START*/
+(function(){
+  const notifyEsc = () => {
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'stealth-escape' }, '*'); } catch (_) {}
+    try { if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify({ type: 'stealth-escape' })); } catch (_) {}
+  };
+  window.__stealthMute = () => {
+    try {
+      muted = true;
+      renderSound();
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    } catch (_) {}
+  };
+  window.__stealthPause = () => {
+    try {
+      window.__fcPaused = true;
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    } catch (_) {}
+  };
+  window.__stealthSetTheme = dark => { document.body.classList.toggle('dark', !!dark); };
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      hideTip(true);
+      if (dealPop.classList.contains('open')) {
+        e.preventDefault(); e.stopPropagation();
+        dealPop.classList.remove('open');
+        return;
+      }
+      e.preventDefault(); e.stopPropagation();
+      window.__stealthPause();
+      notifyEsc();
+    }
+  }, true);
+  window.addEventListener('blur', () => { window.__stealthPause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) window.__stealthPause(); });
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'stealth-pause') window.__stealthPause();
+    else if (d.type === 'stealth-mute') window.__stealthMute();
+    else if (d.type === 'theme') window.__stealthSetTheme(!!d.dark);
+  });
+  window.addEventListener('pointerdown', () => {
+    if (window.__fcPaused) window.__fcPaused = false;
+  }, true);
+})();
+/*STEALTH_BRIDGE_END*/
+})();
+</script>
+</body>
+</html>
