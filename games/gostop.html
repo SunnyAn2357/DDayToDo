@@ -736,8 +736,8 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
 }
 .modal-sub{white-space:pre-line;line-height:1.58!important;}
 .modal-btns{padding-bottom:8px;}
-.m-btn.cheat-rec{position:relative;}
-.m-btn.cheat-rec::after{
+.m-btn.cheat-rec,.pick-card-btn.cheat-rec{position:relative;}
+.m-btn.cheat-rec::after,.pick-card-btn.cheat-rec::after{
   content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
   width:5px;height:5px;border-radius:50%;
   background:var(--rec-dot,#6ee7b7);
@@ -2450,6 +2450,7 @@ function evalBestCardForPlayer(pIdx) {
   }
 
   const nextDeckCard = deck.length ? deck[deck.length - 1] : null;
+  const oppDeckCard = deck.length >= 2 ? deck[deck.length - 2] : null;
   const sMe = scoreOf(caps[pIdx], pIdx);
   const sOp = scoreOf(caps[opIdx], opIdx);
   const opHand = hands[opIdx] || [];
@@ -2529,31 +2530,59 @@ function evalBestCardForPlayer(pIdx) {
         if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) sc -= 120; // 쪽 회피
       }
     } else if (mode === 'win') {
-      // 승리 모드: 대승 유도 + "쪽" 적극 회피 + 따닥은 한두 판에 1번 이하
+      // 승리 모드 (V2.8.33): 2장 앞 수읽기(덱[-1], 덱[-2]) + 피박/광박/멍따 공세 + 쪽 회피 + 따닥 1~2판 1회
+      const opMatchThis = opHand.some(oc => oc.m === cd.m);
       if (fms.length > 0) {
+        const capPool = fms.length === 1 ? [cd, fms[0]]
+          : (fms.length === 2 ? [cd, chooseBestFloorCard(fms, pIdx)] : [cd, ...fms]);
+        const gainPi = capPool.reduce((sum, x) => sum + (x.t === 'p' ? (x.pi || 1) : (x.kukjin ? 2 : 0)), 0);
+        const gainG = capPool.filter(x => x.t === 'g').length;
+        const gainY = capPool.filter(x => x.t === 'y').length;
+
+        let atkBonus = 0;
+        // 박(×2) 공세: 광박 유지, 피박 유지(9장 이하 고사), 멍따 푸시
+        if (sOp.g === 0 && gainG > 0) atkBonus += 130;
+        if (sOp.pi <= 9 && gainPi > 0) atkBonus += gainPi * 42;
+        if (sMe.y >= 4 && gainY > 0) atkBonus += gainY * 48;
+        if (opMatchThis) atkBonus += 34; // 상대가 다음 턴 먹을 수 있는 바닥 패 선점 차단
+
         if (fms.length === 3) {
-          sc = 155 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + myVal * 1.25;
+          sc = 210 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + myVal * 1.4 + atkBonus;
         } else if (fms.length === 2) {
           const bf = chooseBestFloorCard(fms, pIdx);
-          sc = (myVal + cardStrategicValue(bf, caps[pIdx], caps[opIdx])) * 1.25 + 18;
+          sc = (myVal + cardStrategicValue(bf, caps[pIdx], caps[opIdx])) * 1.4 + 28 + atkBonus;
           if (nextDeckCard && nextDeckCard.m === cd.m) {
-            sc += (winAllowTdadak && !winTdadakUsed) ? 22 : -110;
+            sc += (winAllowTdadak && !winTdadakUsed) ? 38 : -110;
           }
         } else {
-          sc = (myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 1.25;
+          sc = (myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 1.4 + atkBonus;
           const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
-          if (unseen === 0) sc += 22;
-          if (nextDeckCard && nextDeckCard.m === cd.m) sc -= 55; // 뻑 회피 강화
+          if (unseen === 0) sc += 26;
+          if (nextDeckCard && nextDeckCard.m === cd.m) {
+            // 상대 손에 같은 월이 없으면 뻑으로 묶는 것도 덜 치명적, 있으면 회피
+            sc -= opMatchThis ? 140 : 65;
+          }
         }
-        if (floor.length === fms.length && deck.length > 0) sc += 62;
+        if (floor.length === fms.length && deck.length > 0) sc += 90;
+        // 덱 다음 패(상대 턴)가 현재 바닥에 남은 패를 싹쓸이하거나 뻑 먹지 않도록 감점 완화/가산
+        if (oppDeckCard && oppDeckCard.m === cd.m && fms.length === 1 && !(nextDeckCard && nextDeckCard.m === cd.m)) {
+          sc += 28; // 상대 덱 짝을 미리 제거
+        }
       } else {
-        let risk = myVal * 1.1 + opVal * 0.9;
-        if (opHand.some(oc => oc.m === cd.m)) risk += 44; // 상대 먹이 강력 차단
-        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk += 260; // 쪽 완벽 회피!
+        let risk = myVal * 1.2 + opVal * 1.15;
+        if (opMatchThis) {
+          risk += 68; // 상대 먹이 강력 차단
+          if (isBigCard) risk += 42;
+          if (sOp.g === 0 && cd.t === 'g') risk += 120;
+          if (sOp.pi <= 9 && cd.t === 'p') risk += (cd.pi || 1) * 38;
+          if (oppDeckCard && oppDeckCard.m === cd.m) risk += 85; // 상대 턴 따닥/뻑 위험!
+        }
+        if (oppDeckCard && oppDeckCard.m === cd.m) risk += 35; // 상대 덱이 내 버림패 먹는 것 방지
+        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk += 280; // 쪽 완벽 회피!
         const seenGone = capturedByMonth[cd.m] || 0;
-        if (seenGone >= 2) risk -= 32;
-        else if (seenGone === 1) risk -= 12;
-        if (handByMonth[cd.m] >= 2) risk += 16;
+        if (seenGone >= 2) risk -= 36;
+        else if (seenGone === 1) risk -= 14;
+        if (handByMonth[cd.m] >= 2) risk += 20;
         sc = -risk;
       }
     } else {
@@ -2898,7 +2927,8 @@ function showModal(title, desc, buttons, timeoutOpts) {
     const el = document.createElement('button');
     el.type = 'button';
     if (b.card) {
-      el.className = 'pick-card-btn';
+      el.className = 'pick-card-btn' + (b.recDot ? ' cheat-rec' : '');
+      if (b.recDot) el.style.setProperty('--rec-dot', b.recDot);
       el.innerHTML = cardHtml(b.card) + `<span>${b.label}</span>`;
     } else {
       el.className = 'm-btn ' + (b.cls || '') + (b.recDot ? ' cheat-rec' : '');
@@ -3066,13 +3096,18 @@ function evalGoStopRec(playerIdx, oppGo) {
     return 'go';
   }
   if (cheatMode === 'win') {
-    // 승리 모드: 상대 위협/막판/고득점 구간에서는 안전하게 스톱, 여유 있으면 고 추천
-    if (oppGo || sOp.base >= 5) return 'stop';
+    // 승리 모드 (무제한 고): 실제 역전/고박/막판 위험이 없으면 끝까지 GO 추천
+    if (oppGo || sOp.base >= 6) return 'stop';
     if (deck.length <= 2 || hands[playerIdx].length <= 1) return 'stop';
-    if (goCnt[playerIdx] >= 2 || fs.total >= 20) return 'stop';
-    const matchCnt = hands[playerIdx].filter(c => !c.blank && floor.some(f => f.m === c.m)).length;
-    if (matchCnt >= 2 || (deck.length >= 6 && sOp.base <= 2)) return 'go';
-    return 'stop';
+    const oppHand = hands[opIdx] || [];
+    const oppMatches = oppHand.filter(c => !c.blank && floor.some(f => f.m === c.m)).length;
+    if (sOp.base >= 5 && oppMatches >= 2) return 'stop';
+    if (sOp.base >= 4 && oppMatches >= 3) return 'stop';
+    // 상대가 곧 광박 탈출/3광·고도리 완성 직전이면 조기 잠금
+    const oppNextDeck = deck.length >= 1 ? deck[deck.length - 1] : null;
+    if (sOp.g === 2 && (oppHand.some(c => c.t === 'g') || (oppNextDeck && oppNextDeck.t === 'g')) && sOp.base >= 3) return 'stop';
+    if (sOp.birds === 2 && (oppHand.some(c => c.bird) || (oppNextDeck && oppNextDeck.bird)) && sOp.base >= 2) return 'stop';
+    return 'go';
   }
   // 보통 모드: 무리 없는 기본 기준
   return (goCnt[playerIdx] === 0 && deck.length >= 6 && sOp.base <= 3 && sc.base <= 9) ? 'go' : 'stop';
@@ -3312,9 +3347,16 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         choicePickId = pMatches[0].id;
       } else {
         playPromptSfx();
+        const recPickId = cheatOn
+          ? (cheatMode === 'lose'
+              ? pMatches.slice().sort((a, b) => cardStrategicValue(a, caps[playerIdx], caps[1 - playerIdx]) - cardStrategicValue(b, caps[playerIdx], caps[1 - playerIdx]))[0].id
+              : pickBestFloorCard(pMatches).id)
+          : null;
+        const pDot = cheatOn ? cheatRecDotColor() : '';
         showModal('가져올 패 선택', `${played.m}월 바닥 패가 2장 있습니다.`, pMatches.map(mc => ({
           card: mc,
           label: mc.name,
+          recDot: mc.id === recPickId ? pDot : '',
           onClick: () => playTurn(playerIdx, cardId, mc.id, false, false)
         })), {
           onTimeout: () => playTurn(playerIdx, cardId, pickBestFloorCard(pMatches).id, false, false)
@@ -3629,9 +3671,16 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
             if (playerIdx === myIdx) {
               render();
               playPromptSfx();
+              const recDeckPickId = cheatOn
+                ? (cheatMode === 'lose'
+                    ? fm.slice().sort((a, b) => cardStrategicValue(a, caps[playerIdx], caps[1 - playerIdx]) - cardStrategicValue(b, caps[playerIdx], caps[1 - playerIdx]))[0].id
+                    : pickBestFloorCard(fm).id)
+                : null;
+              const dDot = cheatOn ? cheatRecDotColor() : '';
               showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
                 card: mc,
                 label: mc.name,
+                recDot: mc.id === recDeckPickId ? dDot : '',
                 onClick: () => {
                   if (isLan) LanGame.send({ t: 'dpick', idx: playerIdx, cid: mc.id });
                   finishResolve(mc.id);
