@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAN 대전 로비</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-hover:#f1f5f9;--line:rgba(15,23,42,.10);
+  --text:#0f172a;--sub:#475569;--muted:#64748b;--accent:#4f46e5;--accent-soft:rgba(79,70,229,.10);
+  --ok:#16a34a;--ok-soft:rgba(22,163,74,.10);--err:#dc2626;--kbd-bg:#f1f5f9;--kbd-b:rgba(15,23,42,.14);
+}
+body.dark{
+  --bg:#141821;--surface:rgba(255,255,255,.04);--surface-hover:rgba(255,255,255,.08);--line:rgba(226,232,240,.10);
+  --text:#f1f5f9;--sub:#cbd5e1;--muted:#8896ab;--accent:#818cf8;--accent-soft:rgba(129,140,248,.16);
+  --ok:#4ade80;--ok-soft:rgba(74,222,128,.12);--err:#f87171;--kbd-bg:rgba(255,255,255,.07);--kbd-b:rgba(226,232,240,.14);
+}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:12px 14px 10px;font-family:"Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:0;overflow:hidden;-webkit-font-smoothing:antialiased;}
+svg{display:block;flex-shrink:0;}
+.top-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+.ip-group{display:flex;align-items:center;gap:7px;min-width:0;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.55;transition:all .15s;}
+.dot.on{background:var(--ok);opacity:1;box-shadow:0 0 0 3px var(--ok-soft);}
+.ip-lbl{font-size:11px;font-weight:500;color:var(--muted);}
+.ip-val{font-family:"JetBrains Mono","D2Coding",monospace;font-size:13.5px;font-weight:600;color:var(--text);user-select:text;}
+.icon-btn{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:11px;font-weight:500;cursor:pointer;}
+.icon-btn:hover{background:var(--surface-hover);color:var(--text);}
+.listen-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--sub);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;}
+.listen-btn:hover{border-color:var(--accent);color:var(--accent);}
+.listen-btn.on{background:var(--ok-soft);border-color:rgba(74,222,128,.35);color:var(--ok);}
+.invite-bar{display:none;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:7px 10px;border-radius:8px;background:var(--accent-soft);border-left:3px solid var(--accent);}
+.invite-bar.show{display:flex;}
+.invite-txt{font-size:11.5px;font-weight:600;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.invite-acts{display:flex;gap:5px;flex-shrink:0;}
+.connect-sec{padding:10px 0 9px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:5px;}
+.connect-row{display:flex;align-items:center;gap:6px;}
+.ip-input-wrap{flex:1;display:flex;align-items:center;gap:6px;padding:0 9px;height:31px;border-radius:7px;background:var(--surface);border:1px solid var(--line);}
+.ip-input-wrap:focus-within{border-color:var(--accent);}
+.ip-input-wrap input{flex:1;min-width:0;border:none;background:transparent;color:var(--text);outline:none;font-family:"JetBrains Mono","D2Coding",monospace;font-size:12px;user-select:text;}
+.btn-primary{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 12px;border-radius:7px;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;}
+.btn-primary:hover:not(:disabled){opacity:.9;}
+.btn-primary:disabled{opacity:.42;cursor:not-allowed;}
+.btn-ghost-danger{height:31px;padding:0 10px;border-radius:7px;border:1px solid rgba(248,113,113,.35);background:transparent;color:var(--err);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;}
+.btn-sm{height:24px;padding:0 9px;font-size:11px;border-radius:6px;}
+.status-msg{font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;}
+.status-msg.err{color:var(--err);}.status-msg.ok{color:var(--ok);}
+.peers{display:flex;flex-wrap:wrap;gap:4px;}.peers:empty{display:none;}
+.peer-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--sub);font-size:10.5px;font-family:"JetBrains Mono","D2Coding",monospace;cursor:pointer;}
+.peer-chip:hover{border-color:var(--accent);color:var(--accent);}
+.peer-del{opacity:.5;padding-left:2px;font-family:sans-serif;font-size:12px;line-height:1;}
+.peer-del:hover{opacity:1;color:var(--err);}
+.games-sec{padding:10px 0 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.sec-title{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--sub);}
+.sec-cnt{font-size:11px;color:var(--muted);font-weight:500;}
+.sub-opt{display:none;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.sub-opt.show{display:inline-flex;}
+.sub-opt select{font-family:inherit;font-size:11px;padding:2px 6px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--text);outline:none;}
+.game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.g-chip{height:36px;padding:0 7px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--sub);display:flex;align-items:center;gap:6px;font-family:inherit;font-size:11.5px;font-weight:500;cursor:pointer;transition:all .12s;text-align:left;min-width:0;}
+.g-chip:hover{background:var(--surface-hover);color:var(--text);}
+.g-chip.active{background:var(--accent-soft);border-color:rgba(99,102,241,.55);color:var(--accent);font-weight:700;}
+.g-badge{width:21px;height:21px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--tint,#eef2ff);color:var(--ac,#4f46e5);}
+body.dark .g-badge{background:color-mix(in srgb,var(--ac,#818cf8) 22%,transparent);color:color-mix(in srgb,var(--ac,#818cf8) 72%,#fff);}
+.g-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.guide-sec{padding-top:9px;display:flex;flex-direction:column;gap:5px;}
+.guide-top{display:flex;align-items:baseline;gap:7px;min-width:0;}
+.guide-name{font-size:12.5px;font-weight:700;color:var(--text);flex-shrink:0;}
+.guide-desc{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.guide-keys{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:11px;color:var(--muted);}
+.key-item{display:inline-flex;align-items:center;gap:4px;}
+kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--kbd-bg);border:1px solid var(--kbd-b);font-family:"JetBrains Mono","Pretendard",monospace;font-size:10px;font-weight:600;color:var(--text);line-height:1.45;}
+</style>
+</head>
+<body>
+
+<div class="top-strip">
+  <div class="ip-group">
+    <span class="dot" id="listenDot"></span>
+    <span class="ip-lbl">내 IP</span>
+    <span class="ip-val" id="myIpEl">확인 중...</span>
+    <button id="copyIpBtn" class="icon-btn" title="내 IP 복사">복사</button>
+  </div>
+  <button id="listenBtn" class="listen-btn"><span id="listenTxt">대전 대기 OFF</span></button>
+</div>
+
+<div class="invite-bar" id="incomingBox">
+  <span class="invite-txt" id="incomingTitle">대전 신청이 도착했습니다</span>
+  <div class="invite-acts">
+    <button id="acceptBtn" class="btn-primary btn-sm">수락</button>
+    <button id="declineBtn" class="btn-ghost-danger btn-sm">거절</button>
+  </div>
+</div>
+
+<div class="connect-sec">
+  <div class="connect-row">
+    <div class="ip-input-wrap">
+      <input id="peerIpInput" type="text" placeholder="상대방 IP (예: 10.10.20.35)" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="inviteBtn" class="btn-primary">대전 신청</button>
+    <button id="cancelBtn" class="btn-ghost-danger" style="display:none;">취소</button>
+  </div>
+  <div class="status-msg" id="statusMsg">상대방도 '대전 대기 ON' 상태여야 연결됩니다. (포트 47890)</div>
+  <div class="peers" id="recentPeers"></div>
+</div>
+
+<div class="games-sec">
+  <div class="sec-head">
+    <span class="sec-title"><span>대전 게임</span><span class="sec-cnt">정예 16종</span></span>
+    <div class="sub-opt" id="optMine"><span>난이도</span><select id="mineDiff"><option value="easy">초급 9×9</option><option value="med" selected>중급 16×16</option></select></div>
+    <div class="sub-opt" id="optSudoku"><span>난이도</span><select id="sudokuDiff"><option value="easy">쉬움</option><option value="med" selected>보통</option><option value="hard">어려움</option></select></div>
+  </div>
+  <div class="game-grid" id="gameGrid"></div>
+</div>
+
+<div class="guide-sec">
+  <div class="guide-top">
+    <span class="guide-name" id="guideName">포트리스</span>
+    <span class="guide-desc" id="guideDesc">궤적 가이드·드래그 조준으로 지형을 부수는 탱크 포격전</span>
+  </div>
+  <div class="guide-keys" id="guideKeys"></div>
+</div>
+
+<script src="./lan_client.js"></script>
+<script src="./game_kit.js"></script>
+<script>
+GameKit.initTheme();
+GameKit.createInput({ allowPause: false });
+
+const GAMES = [
+  { k:'P', name:'포트리스', tint:'#ffedd5', ac:'#ea580c', desc:'궤적 가이드·드래그 조준으로 지형을 부수는 탱크 포격전', keys:[['드래그','조준·발사'],['←/→','이동'],['1/2','탄종']], svg:'<path d="M5 14h10l2-4 4-2-1 2.5-3 1.5 2 5H5z"/><rect x="4" y="17" width="16" height="3.2" rx="1.6"/>' },
+  { k:'H', name:'고도리', tint:'#fee2e2', ac:'#dc2626', desc:'48장 전통 화투 일러스트로 겨루는 1:1 맞고', keys:[['클릭','패 내기 / 고·스톱 선택']], svg:'<rect x="4.5" y="3" width="15" height="18" rx="2"/><circle cx="12" cy="10.5" r="3.5"/><path d="M7.5 17.5h9"/>' },
+  { k:'K', name:'주먹다짐', tint:'#f3e8ff', ac:'#9333ea', desc:'원버튼 3단 콤보와 필살기 컷인이 있는 1:1 격투', keys:[['A/D','이동'],['J/Z 연타','3단 콤보'],['K/X','킥'],['L/Space','필살기']], svg:'<path d="M6 11h4V6h3v4h3V7h3v8c0 3.3-2.7 5.5-6 5.5h-3C7.2 20.5 5 18.3 5 15.5V12z"/>' },
+  { k:'V', name:'총싸움', tint:'#ccfbf1', ac:'#0d9488', desc:'샷건·기관단총·레일건을 활용하는 엄폐 아레나 슈터', keys:[['WASD','이동'],['마우스','조준·발사'],['R','재장전'],['Shift','대시']], svg:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2"/>' },
+  { k:'W', name:'페르시아', tint:'#fef3c7', ac:'#b45309', desc:'자동 매달리기·예고 패링으로 5개 방을 탈출', keys:[['←/→','이동'],['↑','점프'],['↓/S/X','패링'],['Space/Z','칼 베기']], svg:'<path d="M19 4l-8 8 2.5 2.5 7-8z"/><path d="M7.5 12.5l4 4M9.5 14.5L5 19"/>' },
+  { k:'U', name:'너구리', tint:'#fef3c7', ac:'#d97706', desc:'낮은 안전 점프와 사다리로 사과를 모으는 액션', keys:[['←/→','이동'],['↑/↓','사다리'],['Space','점프'],['P','일시정지']], svg:'<path d="M12 20c-5 0-8-4-8-8 0-3 1.5-5 2-8l4 2.5h4L18 4c.5 3 2 5 2 8 0 4-3 8-8 8z"/><circle cx="8.5" cy="13" r="1"/><circle cx="15.5" cy="13" r="1"/>' },
+  { k:'E', name:'보글보글', tint:'#e0f2fe', ac:'#0284c7', desc:'거품 밟고 점프 & 연쇄 팝 아케이드 액션', keys:[['←/→','이동'],['↑','점프/버블점프'],['Space/Z','거품']], svg:'<circle cx="9" cy="9" r="5"/><circle cx="17" cy="16.5" r="3.5"/>' },
+  { k:'I', name:'1945', tint:'#e0e7ff', ac:'#4f46e5', desc:'자동연사·마우스 드래그 지원 전투기 보스 슈팅', keys:[['드래그/방향키','이동'],['X/B/우클릭','폭탄']], svg:'<path d="M12 2l2.5 7L21 14v2.5l-6.5-2-.5 4.5 3 2v1l-5-1.5L7 22v-1l3-2-.5-4.5-6.5 2V14l6.5-5z"/>' },
+  { k:'X', name:'팩맨', tint:'#fef9c3', ac:'#ca8a04', desc:'코너 자동 회전 지원 네온 미로 점수 배틀', keys:[['방향키/WASD','이동'],['P','일시정지']], svg:'<path d="M12 12l7.8-4.8a9 9 0 1 0 0 9.6z"/><circle cx="13.5" cy="7.5" r="1"/>' },
+  { k:'B', name:'벽돌깨기', tint:'#fce7f3', ac:'#db2777', desc:'캡슐 아이템과 폭탄 벽돌 연쇄 폭파 서바이벌', keys:[['마우스/←→','패들 이동'],['클릭/Space','발사']], svg:'<rect x="3" y="4" width="7" height="4" rx="1"/><rect x="12" y="4" width="9" height="4" rx="1"/><rect x="7" y="18.5" width="10" height="2.5" rx="1"/>' },
+  { k:'T', name:'테트리스', tint:'#cffafe', ac:'#0891b2', desc:'줄을 지워 방해줄을 보내는 실시간 블록 대전', keys:[['←/→','이동'],['↑/X','회전'],['Space','하드드롭'],['C','홀드']], svg:'<rect x="3" y="8" width="6" height="6" rx="1"/><rect x="9" y="8" width="6" height="6" rx="1"/><rect x="15" y="8" width="6" height="6" rx="1"/><rect x="9" y="14" width="6" height="6" rx="1"/>' },
+  { k:'O', name:'오목', tint:'#ecfccb', ac:'#65a30d', desc:'15×15 원목 바둑판 실시간 1:1 렌주룰 대국', keys:[['클릭','교차점 착수']], svg:'<path d="M4 4h16M4 12h16M4 20h16M4 4v16M12 4v16M20 4v16"/><circle cx="8" cy="8" r="2.8"/><circle cx="16" cy="16" r="2.8"/>' },
+  { k:'M', name:'지뢰찾기', tint:'#ffe4e6', ac:'#e11d48', desc:'동일 시드 지뢰판을 먼저 완주하는 스피드 레이스', keys:[['좌클릭','열기'],['우클릭','깃발']], svg:'<circle cx="12" cy="12.5" r="5.5"/><path d="M12 3v3.5M12 18.5V22M3 12.5h3M18 12.5h3"/>' },
+  { k:'S', name:'스도쿠', tint:'#ede9fe', ac:'#7c3aed', desc:'동일 시드 9×9 퍼즐을 먼저 완성하는 두뇌 대결', keys:[['클릭','선택'],['1~9','입력'],['N','메모']], svg:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>' },
+  { k:'F', name:'프리셀', tint:'#dcfce7', ac:'#16a34a', desc:'동일 카드 배치 52장 정리 카드 레이스', keys:[['드래그/클릭','이동'],['더블클릭','홈 이동']], svg:'<path d="M12 3C9 7.5 4.5 10 4.5 14c0 2.8 2.3 4.5 4.7 4.5 1.4 0 2.3-.7 2.8-1.7.5 1 1.4 1.7 2.8 1.7 2.4 0 4.7-1.7 4.7-4.5 0-4-4.5-6.5-7.5-11z"/>' },
+  { k:'2', name:'2048', tint:'#ffedd5', ac:'#d97706', desc:'동일 시드에서 더 높은 점수를 겨루는 배틀', keys:[['방향키/WASD','타일 밀기']], svg:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>' }
+];
+const GMAP = {}; GAMES.forEach(g => GMAP[g.k] = g);
+
+const gridEl = document.getElementById('gameGrid');
+gridEl.innerHTML = GAMES.map((g, i) =>
+  `<button type="button" class="g-chip${i === 0 ? ' active' : ''}" data-k="${g.k}" style="--tint:${g.tint};--ac:${g.ac};">` +
+  `<span class="g-badge"><svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${g.svg}</svg></span>` +
+  `<span class="g-nm">${g.name}</span></button>`
+).join('');
+
+const myIpEl = document.getElementById('myIpEl'), listenDot = document.getElementById('listenDot');
+const listenBtn = document.getElementById('listenBtn'), listenTxt = document.getElementById('listenTxt');
+const copyIpBtn = document.getElementById('copyIpBtn'), peerIpInput = document.getElementById('peerIpInput');
+const inviteBtn = document.getElementById('inviteBtn'), cancelBtn = document.getElementById('cancelBtn');
+const recentPeersEl = document.getElementById('recentPeers'), incomingBox = document.getElementById('incomingBox');
+const incomingTitle = document.getElementById('incomingTitle'), acceptBtn = document.getElementById('acceptBtn'), declineBtn = document.getElementById('declineBtn');
+const statusMsg = document.getElementById('statusMsg'), optMine = document.getElementById('optMine'), optSudoku = document.getElementById('optSudoku');
+const guideName = document.getElementById('guideName'), guideDesc = document.getElementById('guideDesc'), guideKeys = document.getElementById('guideKeys');
+
+let selectedGame = 'P', isListening = false, currentState = 'idle', myIp = '';
+function setMsg(text, cls) { statusMsg.textContent = text; statusMsg.className = 'status-msg' + (cls ? ' ' + cls : ''); }
+function updateSubOpts() { optMine.classList.toggle('show', selectedGame === 'M'); optSudoku.classList.toggle('show', selectedGame === 'S'); }
+function renderGuide(k) {
+  const info = GMAP[k] || { name:k, desc:'', keys:[] };
+  guideName.textContent = info.name; guideDesc.textContent = info.desc;
+  guideKeys.innerHTML = info.keys.map(([key, act]) => `<span class="key-item"><kbd>${key}</kbd><span>${act}</span></span>`).join('');
+}
+gridEl.querySelectorAll('.g-chip').forEach(ch => {
+  ch.onclick = () => {
+    gridEl.querySelectorAll('.g-chip').forEach(x => x.classList.remove('active'));
+    ch.classList.add('active'); selectedGame = ch.dataset.k; updateSubOpts(); renderGuide(selectedGame);
+  };
+});
+function buildOpts() {
+  if (selectedGame === 'M') return JSON.stringify({ diff: document.getElementById('mineDiff').value });
+  if (selectedGame === 'S') return JSON.stringify({ diff: document.getElementById('sudokuDiff').value });
+  return '{}';
+}
+listenBtn.onclick = () => LanGame.sendHost({ type:'lan-set-listen', enable:!isListening });
+copyIpBtn.onclick = () => {
+  if (!myIp) return; try { navigator.clipboard.writeText(myIp); } catch (_) {}
+  LanGame.sendHost({ type:'lan-copy-ip', ip:myIp }); setMsg(`내 IP (${myIp})가 복사되었습니다.`, 'ok');
+};
+inviteBtn.onclick = () => {
+  const ip = (peerIpInput.value || '').trim();
+  if (!ip) { setMsg('상대방 IP를 입력하세요.', 'err'); peerIpInput.focus(); return; }
+  const info = GMAP[selectedGame];
+  setMsg(`${ip}에 ${info ? info.name : selectedGame} 대전 신청 중...`, '');
+  LanGame.sendHost({ type:'lan-invite', ip, game:selectedGame, opts:buildOpts() });
+};
+peerIpInput.addEventListener('keydown', e => { if (e.key === 'Enter' && currentState === 'idle') inviteBtn.click(); });
+cancelBtn.onclick = () => { LanGame.sendHost({ type:'lan-leave' }); setMsg('대전 신청을 취소했습니다.', ''); };
+acceptBtn.onclick = () => LanGame.sendHost({ type:'lan-accept' });
+declineBtn.onclick = () => LanGame.sendHost({ type:'lan-decline' });
+
+function renderStatus(st) {
+  if (!st) return;
+  myIp = st.localIp || ''; myIpEl.textContent = myIp || '감지 실패';
+  isListening = !!st.listening; currentState = st.state || 'idle';
+  listenDot.classList.toggle('on', isListening); listenBtn.classList.toggle('on', isListening);
+  listenTxt.textContent = isListening ? '대전 대기 ON' : '대전 대기 OFF';
+  const busy = currentState === 'inviting' || currentState === 'in_match';
+  inviteBtn.style.display = currentState === 'inviting' ? 'none' : '';
+  cancelBtn.style.display = currentState === 'inviting' ? '' : 'none';
+  inviteBtn.disabled = busy; peerIpInput.disabled = busy;
+  if (currentState === 'incoming' && st.pendingInvite) {
+    const inv = st.pendingInvite, info = GMAP[inv.gameKey];
+    const who = inv.fromName ? `${inv.fromIp} (${inv.fromName})` : inv.fromIp;
+    incomingTitle.textContent = `${who} · [${info ? info.name : inv.gameKey}] 대전 신청`;
+    incomingBox.classList.add('show');
+  } else incomingBox.classList.remove('show');
+  if (currentState === 'inviting') setMsg(`${st.peerIp || ''} 응답 대기 중...`, '');
+  else if (currentState === 'in_match') setMsg(`${st.peerIp || ''}와(과) 대전 연결됨`, 'ok');
+  recentPeersEl.textContent = '';
+  (st.recentPeers || []).forEach(p => {
+    const chip = document.createElement('span'); chip.className = 'peer-chip';
+    const ls = document.createElement('span'); ls.textContent = (p.ip || '') + (p.name ? ' · ' + p.name : '');
+    const ds = document.createElement('span'); ds.className = 'peer-del'; ds.textContent = '×';
+    chip.append(ls, ds);
+    chip.onclick = (e) => { if (e.target.classList.contains('peer-del')) LanGame.sendHost({ type:'lan-remove-peer', ip:p.ip }); else peerIpInput.value = p.ip; };
+    recentPeersEl.appendChild(chip);
+  });
+}
+
+LanGame.onSystem(ev => {
+  if (ev.type === 'lan-status') renderStatus(ev);
+  else if (ev.type === 'lan-error') setMsg(ev.message || '연결 오류', 'err');
+  else if (ev.type === 'lan-disconnected') setMsg(ev.reason || '연결이 종료되었습니다.', 'err');
+});
+renderGuide(selectedGame);
+LanGame.sendHost({ type:'lan-get-status' });
+(function(){
+  const SEQ=['KeyF','KeyJ','KeyF','KeyJ','KeyF','KeyJ'];
+  let pos=0, dot=null, dt=null;
+  function flashDot(on){
+    if(!dot){
+      dot=document.createElement('div');
+      dot.style.cssText='position:fixed;right:6px;bottom:6px;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:9999;transition:opacity .25s;';
+      document.body.appendChild(dot);
+    }
+    dot.style.background=on?'#10b981':'#ef4444';
+    dot.style.opacity='0.75';
+    clearTimeout(dt);
+    dt=setTimeout(()=>{if(dot)dot.style.opacity='0';},900);
+  }
+  document.addEventListener('keydown',e=>{
+    const t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.code===SEQ[pos]){
+      pos++;
+      if(pos===SEQ.length){
+        pos=0;
+        let next=true;
+        try{
+          next=sessionStorage.getItem('__gg_dbg')!=='1';
+          sessionStorage.setItem('__gg_dbg',next?'1':'0');
+        }catch(_){}
+        flashDot(next);
+      }
+    }else{
+      pos=(e.code===SEQ[0])?1:0;
+    }
+  });
+})();
+</script>
+</body>
+</html>

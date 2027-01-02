@@ -713,6 +713,27 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
   transition:opacity .1s ease,transform .1s ease;
 }
 .zen-tip.show{opacity:1;transform:translateY(0);}
+.cheat-peek{
+  position:absolute;right:8px;top:52%;transform:translateY(-50%);
+  z-index:18;display:none;flex-direction:column;gap:5px;
+  padding:6px 8px;border-radius:8px;pointer-events:none;
+  background:rgba(8,14,18,0.82);border:1px solid rgba(16,185,129,0.45);
+  box-shadow:0 8px 20px rgba(0,0,0,0.48);max-width:210px;
+}
+.cheat-peek.show{display:flex;}
+.cheat-row{display:flex;flex-direction:column;gap:2px;}
+.cheat-lbl{font-size:9px;font-weight:700;color:#6ee7b7;letter-spacing:.03em;}
+.cheat-cards{display:flex;flex-wrap:wrap;gap:2px;align-items:center;}
+.cheat-cards .hw.sm{width:24px;height:38px;}
+.hw.cheat-best{
+  box-shadow:0 0 0 2.5px #10b981,0 0 18px rgba(16,185,129,0.82)!important;
+  transform:translateY(-5px);
+}
+.hw.cheat-best::before{
+  content:"추천";position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  font-size:8px;font-weight:800;color:#ecfdf5;background:#059669;
+  padding:1px 4px;border-radius:4px;white-space:nowrap;z-index:6;pointer-events:none;
+}
 </style>
 </head>
 <body>
@@ -2337,6 +2358,91 @@ function renderCapZone(containerId, tagsId, summaryId, ptsId, playerIdx) {
   }
 }
 
+let cheatOn = (() => {
+  try { return sessionStorage.getItem('__gg_dbg') === '1'; } catch (_) { return false; }
+})();
+
+function evalBestCardForPlayer(pIdx) {
+  const hand = hands[pIdx];
+  const opIdx = 1 - pIdx;
+  if (!hand || !hand.length) return null;
+  const capturedByMonth = {};
+  [...caps[0], ...caps[1]].forEach(c => { capturedByMonth[c.m] = (capturedByMonth[c.m] || 0) + 1; });
+  const handByMonth = {};
+  hand.forEach(c => { if (!c.blank) handByMonth[c.m] = (handByMonth[c.m] || 0) + 1; });
+
+  // Bomb opportunity (3 in hand + 1 on floor)
+  for (const mStr of Object.keys(handByMonth)) {
+    const m = Number(mStr);
+    if (handByMonth[m] === 3 && floor.filter(c => c.m === m).length === 1) {
+      const bc = hand.find(c => c.m === m);
+      if (bc) return bc.id;
+    }
+  }
+  const nextDeckCard = deck.length ? deck[deck.length - 1] : null;
+  let bestId = null, bestScore = -1e9;
+  for (const cd of hand) {
+    if (cd.blank) {
+      if (8 > bestScore) { bestScore = 8; bestId = cd.id; }
+      continue;
+    }
+    const fms = floor.filter(c => c.m === cd.m);
+    let sc = 0;
+    if (fms.length > 0) {
+      if (fms.length === 3) {
+        sc = 115 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + cardStrategicValue(cd, caps[pIdx], caps[opIdx]);
+      } else if (fms.length === 2) {
+        const bf = chooseBestFloorCard(fms, pIdx);
+        sc = cardStrategicValue(cd, caps[pIdx], caps[opIdx]) + cardStrategicValue(bf, caps[pIdx], caps[opIdx]) + 10;
+      } else {
+        sc = cardStrategicValue(cd, caps[pIdx], caps[opIdx]) + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx]);
+        const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
+        if (unseen === 0) sc += 16;
+      }
+      if (floor.length === fms.length && deck.length > 0) sc += 45;
+      if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 36; // avoid ppeok!
+      if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 0) sc += 28; // bonus jjok!
+    } else {
+      let risk = cardStrategicValue(cd, caps[pIdx], caps[opIdx]);
+      risk += cardStrategicValue(cd, caps[opIdx], caps[pIdx]) * 0.65;
+      if (hands[opIdx] && hands[opIdx].some(oc => oc.m === cd.m)) risk += 26; // avoid feeding opponent!
+      if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk -= 40; // instant jjok!
+      const seenGone = capturedByMonth[cd.m] || 0;
+      if (seenGone >= 2) risk -= 30;
+      else if (seenGone === 1) risk -= 10;
+      if (handByMonth[cd.m] >= 2) risk += 12;
+      sc = -risk;
+    }
+    if (sc > bestScore) { bestScore = sc; bestId = cd.id; }
+  }
+  return bestId;
+}
+
+function updateCheatPeekOverlay() {
+  let bar = document.getElementById('cheatPeekBar');
+  if (!bar) {
+    const tbl = document.querySelector('.table') || document.body;
+    bar = document.createElement('div');
+    bar.id = 'cheatPeekBar';
+    bar.className = 'cheat-peek';
+    bar.innerHTML = '<div class="cheat-row"><div class="cheat-lbl">상대 패</div><div class="cheat-cards" id="cheatOpCards"></div></div><div class="cheat-row"><div class="cheat-lbl">덱 다음 4장</div><div class="cheat-cards" id="cheatDeckCards"></div></div>';
+    tbl.appendChild(bar);
+  }
+  if (!cheatOn || over || busy) {
+    bar.classList.remove('show');
+    return;
+  }
+  bar.classList.add('show');
+  const op = 1 - myIdx;
+  const opWrap = document.getElementById('cheatOpCards');
+  const dkWrap = document.getElementById('cheatDeckCards');
+  if (opWrap) opWrap.innerHTML = (hands[op] || []).map(cd => cardHtml(cd, 'sm')).join('');
+  if (dkWrap) {
+    const upcoming = deck.slice(-4).reverse();
+    dkWrap.innerHTML = upcoming.map(cd => cardHtml(cd, 'sm')).join('');
+  }
+}
+
 function render() {
   const me = myIdx, op = 1 - myIdx;
   const sMe = scoreOf(caps[me], me), sOp = scoreOf(caps[op], op);
@@ -2400,14 +2506,17 @@ function render() {
   const fMonths = new Set(floor.map(c => c.m));
   const myMonthCnt = {};
   hands[me].forEach(c => { if (!c.blank) myMonthCnt[c.m] = (myMonthCnt[c.m] || 0) + 1; });
+  const cheatBestId = (cheatOn && !over && !busy && turn === me) ? evalBestCardForPlayer(me) : null;
   const handEl = document.getElementById('myHand');
   handEl.innerHTML = hands[me].map(cd => {
     const can = !over && !busy && turn === me && !(window.LanGame && LanGame.isPeerPaused);
     const isBomb = can && !cd.blank && myMonthCnt[cd.m] === 3 && floor.filter(f => f.m === cd.m).length === 1;
     const isMatch = can && !cd.blank && fMonths.has(cd.m);
-    const cls = (can ? 'clickable ' : '') + (isBomb ? 'bomb-ready' : (isMatch ? 'match' : ''));
+    const isBest = cheatBestId !== null && cd.id === cheatBestId;
+    const cls = (can ? 'clickable ' : '') + (isBomb ? 'bomb-ready ' : (isMatch ? 'match ' : '')) + (isBest ? 'cheat-best' : '');
     return cardHtml(cd, cls.trim());
   }).join('');
+  updateCheatPeekOverlay();
 
   handEl.querySelectorAll('.hw.clickable').forEach(node => {
     node.onmouseenter = () => {
@@ -3389,8 +3498,22 @@ document.getElementById('newBtn').onclick = () => {
   startMatch();
 };
 
+const _CHEAT_SEQ = ['KeyF','KeyJ','KeyF','KeyJ','KeyF','KeyJ'];
+let _cheatPos = 0;
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === _CHEAT_SEQ[_cheatPos]) {
+    _cheatPos++;
+    if (_cheatPos === _CHEAT_SEQ.length) {
+      _cheatPos = 0;
+      cheatOn = !cheatOn;
+      try { sessionStorage.setItem('__gg_dbg', cheatOn ? '1' : '0'); } catch (_) {}
+      render();
+      return;
+    }
+  } else {
+    _cheatPos = (e.code === _CHEAT_SEQ[0]) ? 1 : 0;
+  }
   if (e.code === 'KeyN' && !isLan) { e.preventDefault(); document.getElementById('newBtn').click(); }
   else if (e.code === 'KeyM') { e.preventDefault(); monthToggleBtn.click(); }
 });
