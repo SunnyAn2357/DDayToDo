@@ -1658,7 +1658,7 @@ function buildDeck() {
   add(9,'y','국화 국진',{kukjin:true}); add(9,'t','국화 청단',{rib:'b'}); add(9,'p','국화 피'); add(9,'p','국화 피');
   add(10,'y','단풍 사슴'); add(10,'t','단풍 청단',{rib:'b'}); add(10,'p','단풍 피'); add(10,'p','단풍 피');
   add(11,'g','오동 봉황광',{kwang:true}); add(11,'p','오동 쌍피',{pi:2}); add(11,'p','오동 피'); add(11,'p','오동 피');
-  add(12,'g','비광',{kwang:true,rain:true}); add(12,'y','비 제비'); add(12,'t','비띠'); add(12,'p','비 쌍피',{pi:2});
+  add(12,'g','비광',{kwang:true,rain:true}); add(12,'y','비 제비',{rainBird:true}); add(12,'t','비띠'); add(12,'p','비 쌍피',{pi:2});
   return c;
 }
 
@@ -1772,11 +1772,11 @@ function shuffle(arr, rng) {
 }
 
 function calcRawScore(capList, useKukjinPi) {
-  let g = 0, hasRain = false, birds = 0, y = 0, t = 0, r = 0, b = 0, c = 0, pi = 0;
+  let g = 0, hasRain = false, birds = 0, hasRainBird = false, y = 0, t = 0, r = 0, b = 0, c = 0, pi = 0;
   for (const cd of capList) {
     if (cd.kukjin && useKukjinPi) { pi += 2; continue; }
     if (cd.t === 'g') { g++; if (cd.rain) hasRain = true; }
-    else if (cd.t === 'y') { y++; if (cd.bird) birds++; }
+    else if (cd.t === 'y') { y++; if (cd.bird) birds++; if (cd.rainBird) hasRainBird = true; }
     else if (cd.t === 't') { t++; if (cd.rib === 'r') r++; if (cd.rib === 'b') b++; if (cd.rib === 'c') c++; }
     else pi += (cd.pi || 1);
   }
@@ -1785,13 +1785,14 @@ function calcRawScore(capList, useKukjinPi) {
   else if (g === 4) { s += 4; tags.push('사광'); }
   else if (g === 3) { s += hasRain ? 2 : 3; tags.push(hasRain ? '비삼광' : '삼광'); }
   if (birds === 3) { s += 5; tags.push('고도리'); }
+  else if (birds === 2 && hasRainBird) { s += 3; tags.push('비고도리'); }
   if (r === 3) { s += 3; tags.push('홍단'); }
   if (b === 3) { s += 3; tags.push('청단'); }
   if (c === 3) { s += 3; tags.push('초단'); }
   if (y >= 5) { s += (y - 4); tags.push('열' + y); }
   if (t >= 5) { s += (t - 4); tags.push('띠' + t); }
   if (pi >= 10) { s += (pi - 9); tags.push('피' + pi); }
-  return { base: s, tags, pi, y, t, g, birds, r, b, c, useKukjinPi };
+  return { base: s, tags, pi, y, t, g, birds, hasRainBird, r, b, c, useKukjinPi };
 }
 
 function scoreOf(capList, playerIdx) {
@@ -1854,8 +1855,15 @@ function cardStrategicValue(cd, aiCaps, plCaps) {
     if (cd.bird) {
       v += 24;
       if (sAi.birds === 2) v += 110; // completes 고도리 (+5 pts)!
+      else if (sAi.birds === 1 && sAi.hasRainBird) v += 72; // completes 비고도리 (+3 pts)!
       else if (sAi.birds === 1) v += 28;
       if (sPl.birds === 2) v += 115; // blocks player 고도리!
+      else if (sPl.birds === 1 && sPl.hasRainBird) v += 75; // blocks player 비고도리!
+    } else if (cd.rainBird) {
+      v += 12;
+      if (sAi.birds === 2) v += 72; // completes 비고도리 (+3 pts)!
+      else if (sAi.birds === 1) v += 18;
+      if (sPl.birds === 2) v += 75; // blocks player 비고도리!
     }
     if (sAi.y >= 4) v += 20;
     if (sPl.y >= 6) v += 26; // block 멍따
@@ -3187,9 +3195,14 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
     hands[playerIdx].push({ id: blankIdSeq++, m: 0, t: 'p', name: '폭탄 패스', blank: true });
     hands[playerIdx].push({ id: blankIdSeq++, m: 0, t: 'p', name: '폭탄 패스', blank: true });
     handMatchesBefore = floor.filter(c => c.m === m);
+    const isLastTurnPre = deck.length <= 1;
     shakeMult[playerIdx] *= 2;
-    tookPi++;
-    evt.push('폭탄 ×2');
+    if (!isLastTurnPre) {
+      tookPi++;
+      evt.push('폭탄 ×2');
+    } else {
+      evt.push('폭탄 ×2 (마지막 패: 피×)');
+    }
     showToast(`${actor}: ${m}월 폭탄!`);
     preFx = {
       __bombDrop: true,
@@ -3258,6 +3271,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         const wonCards = [];
         let postFx = null;
 
+      const isLastTurn = deck.length === 0;
       if (isBomb) {
         wonCards.push(...playedCards, ...handMatchesBefore);
         floor = floor.filter(c => c.m !== played.m);
@@ -3267,8 +3281,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         if (handMatchesBefore.length === 0) {
           if (sameMonthFlip) {
             wonCards.push(played, flipped);
-            // 마지막 패/마지막 덱에서는 쪽(피 뺏기 및 연출) 미적용
-            const isLastTurn = hands[playerIdx].length === 0 || deck.length === 0;
+            // 마지막 패에서는 쪽 불인정 (피 뺏기 및 연출 없음)
             if (!isLastTurn) {
               tookPi++;
               evt.push('쪽');
@@ -3282,6 +3295,8 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
                 shake: 'heavy',
                 sfx: playJjeokSfx
               };
+            } else {
+              evt.push('쪽(마지막 패: 피×)');
             }
           } else {
             floor.push(played);
@@ -3289,62 +3304,78 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
           }
         } else if (handMatchesBefore.length === 1) {
           if (sameMonthFlip) {
-            // 뻑! (All 3 stay stacked on the floor!)
-            floor.push(played, flipped);
-            lastSlamId = flipped.id;
-            evt.push('뻑');
-            postFx = {
-              kind: 'ppeok',
-              title: `${actor === '나' ? '' : actor + ' '}뻑!`,
-              sub: `${played.m}월 석 장 묶임 · 다음 4장째 대박 기회`,
-              cards: [handMatchesBefore[0], played, flipped],
-              mode: 'stack',
-              duration: 1450,
-              shake: 'soft',
-              sfx: playPpeokSfx
-            };
+            if (isLastTurn) {
+              // 마지막 패에서는 뻑 불인정: 낸 패+바닥 패 2장을 가져오고 뒷패만 바닥에 남김
+              wonCards.push(played, handMatchesBefore[0]);
+              floor = floor.filter(c => c.id !== handMatchesBefore[0].id);
+              if (flipped) { floor.push(flipped); lastSlamId = flipped.id; }
+              evt.push('마지막 패(뻑 무효)');
+            } else {
+              // 뻑! (All 3 stay stacked on the floor!)
+              floor.push(played, flipped);
+              lastSlamId = flipped.id;
+              evt.push('뻑');
+              postFx = {
+                kind: 'ppeok',
+                title: `${actor === '나' ? '' : actor + ' '}뻑!`,
+                sub: `${played.m}월 석 장 묶임 · 다음 4장째 대박 기회`,
+                cards: [handMatchesBefore[0], played, flipped],
+                mode: 'stack',
+                duration: 1450,
+                shake: 'soft',
+                sfx: playPpeokSfx
+              };
+            }
           } else {
             wonCards.push(played, handMatchesBefore[0]);
             floor = floor.filter(c => c.id !== handMatchesBefore[0].id);
           }
         } else if (handMatchesBefore.length === 2) {
           if (sameMonthFlip) {
-            // 따닥! (Sweep all 4!)
+            // 따닥! (마지막 패에서도 4장은 획득, 피 뺏기만 불인정)
             wonCards.push(played, flipped, ...handMatchesBefore);
             floor = floor.filter(c => c.m !== played.m);
-            tookPi++;
-            evt.push('따닥');
-            postFx = {
-              kind: 'ddadak',
-              title: `${actor === '나' ? '' : actor + ' '}따닥!`,
-              sub: `${played.m}월 네 장 한 방 싹쓸이`,
-              cards: [played, handMatchesBefore[0], flipped, handMatchesBefore[1]],
-              mode: 'pair',
-              duration: 1600,
-              shake: 'heavy',
-              sfx: playTdadakSfx
-            };
+            if (!isLastTurn) {
+              tookPi++;
+              evt.push('따닥');
+              postFx = {
+                kind: 'ddadak',
+                title: `${actor === '나' ? '' : actor + ' '}따닥!`,
+                sub: `${played.m}월 네 장 한 방 싹쓸이`,
+                cards: [played, handMatchesBefore[0], flipped, handMatchesBefore[1]],
+                mode: 'pair',
+                duration: 1600,
+                shake: 'heavy',
+                sfx: playTdadakSfx
+              };
+            } else {
+              evt.push('따닥(마지막 패: 피×)');
+            }
           } else {
             const picked = handMatchesBefore.find(c => c.id === choicePickId) || chooseBestFloorCard(handMatchesBefore, playerIdx);
             wonCards.push(played, picked);
             floor = floor.filter(c => c.id !== picked.id);
           }
         } else {
-          // 뻑 먹기 (3 on floor + 1 in hand = sweep all 4 + steal 1 pi!)
+          // 뻑 먹기 / 싼 거 가져가기 (마지막 패에서도 4장은 획득, 피 뺏기만 불인정)
           wonCards.push(played, ...handMatchesBefore);
           floor = floor.filter(c => c.m !== played.m);
-          tookPi++;
-          evt.push('뻑 먹기');
-          postFx = {
-            kind: 'ppeok-eat',
-            title: `${actor === '나' ? '' : actor + ' '}뻑 먹기!`,
-            sub: `${played.m}월 묶인 4장 통째로 획득`,
-            cards: [...handMatchesBefore, played],
-            mode: 'fan',
-            duration: 1600,
-            shake: 'heavy',
-            sfx: playPpeokEatSfx
-          };
+          if (!isLastTurn) {
+            tookPi++;
+            evt.push('뻑 먹기');
+            postFx = {
+              kind: 'ppeok-eat',
+              title: `${actor === '나' ? '' : actor + ' '}뻑 먹기!`,
+              sub: `${played.m}월 묶인 4장 통째로 획득`,
+              cards: [...handMatchesBefore, played],
+              mode: 'fan',
+              duration: 1600,
+              shake: 'heavy',
+              sfx: playPpeokEatSfx
+            };
+          } else {
+            evt.push('뻑 먹기(마지막 패: 피×)');
+          }
         }
       }
 
@@ -3367,22 +3398,26 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
           } else {
             wonCards.push(flipped, ...fm);
             floor = floor.filter(c => c.m !== flipped.m);
-            tookPi++;
-            evt.push('뻑 먹기');
-            postFx = {
-              kind: 'ppeok-eat',
-              title: `${actor === '나' ? '' : actor + ' '}뻑 먹기!`,
-              sub: `덱 ${flipped.m}월로 4장 통째로 획득`,
-              cards: [...fm, flipped],
-              mode: 'fan',
-              duration: 1600,
-              shake: 'heavy',
-              sfx: playPpeokEatSfx
-            };
+            if (!isLastTurn) {
+              tookPi++;
+              evt.push('뻑 먹기');
+              postFx = {
+                kind: 'ppeok-eat',
+                title: `${actor === '나' ? '' : actor + ' '}뻑 먹기!`,
+                sub: `덱 ${flipped.m}월로 4장 통째로 획득`,
+                cards: [...fm, flipped],
+                mode: 'fan',
+                duration: 1600,
+                shake: 'heavy',
+                sfx: playPpeokEatSfx
+              };
+            } else {
+              evt.push('뻑 먹기(마지막 패: 피×)');
+            }
           }
         }
 
-        const isSsak = floor.length === 0 && deck.length > 0 && wonCards.length > 0;
+        const isSsak = floor.length === 0 && !isLastTurn && wonCards.length > 0;
         if (isSsak) {
           tookPi++;
           evt.push('싹쓸이');
