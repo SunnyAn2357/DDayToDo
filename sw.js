@@ -1,8 +1,8 @@
 /* =====================================================================
  * PWA Service Worker for D-Day 일정관리 (PWA Icon & Maskable Support)
  * ===================================================================== */
-const APP_VERSION = '2.8.25';
-const CACHE_NAME = 'todo-pwa-v2.8.25';
+const APP_VERSION = '2.8.26';
+const CACHE_NAME = 'todo-pwa-v2.8.26';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
