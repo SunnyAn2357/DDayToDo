@@ -108,7 +108,7 @@ canvas{border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.24);cursor:point
     <option value="1" selected>흑돌 선공</option>
     <option value="2">백돌 후공</option>
   </select>
-  <button id="renjuBtn" class="active" title="흑돌 쌍삼(3-3) 금수 규칙">3-3 금수</button>
+  <button id="renjuBtn" class="active" title="흑돌 정식 렌주 금수 (3-3 / 4-4 / 장목)">렌주 금수</button>
   <button id="numBtn" title="돌 위에 수순 번호 표시">수순</button>
   <button id="undoBtn">무르기</button>
   <button id="resignBtn" class="danger" title="현재 대국 기권">기권</button>
@@ -157,7 +157,7 @@ canvas{border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.24);cursor:point
   <button id="rpLast">&gt;&gt;</button>
 </div>
 <div class="msg" id="msg">흑돌 차례입니다. 원하는 교차점을 클릭하세요.</div>
-<div class="sub">15×15 오목 · 턴 타이머 15초(시간패) · 착수 불가 즉시 판정 · 승자 선공(흑돌) · 대전 무르기 불가</div>
+<div class="sub">15×15 오목 · 턴 타이머 15초(시간패) · 렌주 금수(3-3·4-4·장목) · 승자 선공(흑돌) · 대전 무르기 불가</div>
 
 <script src="./lan_client.js"></script>
 <script>
@@ -278,7 +278,7 @@ function updateUndoState(){
   resignBtn.disabled=over;
   if(IS_LAN){
     renjuBtn.disabled=!over&&history.length>0;
-    renjuBtn.title=renjuBtn.disabled?'대국 중에는 금수 규칙을 변경할 수 없습니다.':'흑돌 쌍삼(3-3) 금수 규칙';
+    renjuBtn.title=renjuBtn.disabled?'대국 중에는 금수 규칙을 변경할 수 없습니다.':'흑돌 정식 렌주 금수 (3-3 / 4-4 / 장목)';
   }
 }
 
@@ -442,27 +442,51 @@ function init(){
 function checkWin(r,c,p){
   for(const [dr,dc] of DIRS){
     const pts=[[r,c]];
-    for(let s=1;s<5;s++){const nr=r+dr*s,nc=c+dc*s;if(inB(nr,nc)&&board[nr][nc]===p)pts.push([nr,nc]);else break;}
-    for(let s=1;s<5;s++){const nr=r-dr*s,nc=c-dc*s;if(inB(nr,nc)&&board[nr][nc]===p)pts.unshift([nr,nc]);else break;}
-    if(pts.length>=5)return pts;
+    for(let s=1;s<6;s++){const nr=r+dr*s,nc=c+dc*s;if(inB(nr,nc)&&board[nr][nc]===p)pts.push([nr,nc]);else break;}
+    for(let s=1;s<6;s++){const nr=r-dr*s,nc=c-dc*s;if(inB(nr,nc)&&board[nr][nc]===p)pts.unshift([nr,nc]);else break;}
+    if(p===1&&renju){if(pts.length===5)return pts;}
+    else{if(pts.length>=5)return pts;}
   }
   return null;
 }
 
-function isDoubleThree(r,c){
-  if(!renju||board[r][c]!==0)return false;
+function lineStr(r,c,dr,dc,span){
+  let s='';
+  for(let k=-span;k<=span;k++){
+    const nr=r+dr*k,nc=c+dc*k;
+    s+=inB(nr,nc)?String(board[nr][nc]):'9';
+  }
+  return s;
+}
+
+// Returns '' if legal, or '장목' | '4-4' | '3-3' when forbidden for Black under Renju rule
+function getForbiddenReason(r,c){
+  if(!renju||board[r][c]!==0)return '';
   board[r][c]=1;
-  let openThrees=0;
+  let exactFive=false,overline=false,fours=0,openThrees=0;
   for(const [dr,dc] of DIRS){
-    let line='';
-    for(let s=-4;s<=4;s++){
-      const nr=r+dr*s,nc=c+dc*s;
-      line+=inB(nr,nc)?String(board[nr][nc]):'9';
-    }
-    if(line.includes('01110')||line.includes('010110')||line.includes('011010'))openThrees++;
+    let cnt=1;
+    for(let s=1;s<6;s++){const nr=r+dr*s,nc=c+dc*s;if(inB(nr,nc)&&board[nr][nc]===1)cnt++;else break;}
+    for(let s=1;s<6;s++){const nr=r-dr*s,nc=c-dc*s;if(inB(nr,nc)&&board[nr][nc]===1)cnt++;else break;}
+    if(cnt===5)exactFive=true;
+    if(cnt>=6)overline=true;
+    const ls=lineStr(r,c,dr,dc,5);
+    // Count fours (patterns with 4 blacks + 1 empty that make 5)
+    if(/01111|11110|10111|11011|11101/.test(ls))fours++;
+    // Count open threes
+    if(/01110|010110|011010/.test(ls))openThrees++;
   }
   board[r][c]=0;
-  return openThrees>=2;
+  // Exact five ALWAYS wins, overriding 3-3/4-4
+  if(exactFive)return '';
+  if(overline)return '장목';
+  if(fours>=2)return '4-4';
+  if(openThrees>=2)return '3-3';
+  return '';
+}
+
+function isDoubleThree(r,c){
+  return !!getForbiddenReason(r,c);
 }
 
 function hasLegalMove(p){
@@ -509,7 +533,7 @@ function place(r,c,p,isAi){
   // Next player has no legal move left (e.g. only 3-3 forbidden spots remain for Black) -> decide immediately!
   if(!hasLegalMove(turn)){
     if(turn===1){
-      finishGame(2,'흑돌 착수 가능 위치 없음 (금수 패)',false);
+      finishGame(2,'흑돌 착수 가능 위치 없음 (렌주 금수 패)',false);
     }else{
       finishGame(0,'더 이상 착수할 곳이 없음',false);
     }
@@ -681,7 +705,7 @@ canvas.addEventListener('click',e=>{
   if(IS_LAN&&LanGame.isPeerPaused)return;
   const pos=getGridPos(e);if(!pos)return;
   const [r,c]=pos;if(board[r][c]!==0)return;
-  if(human===1&&isDoubleThree(r,c)){msgEl.textContent='흑돌 3-3 쌍삼 금수 자리입니다. 다른 곳에 두세요.';return;}
+  if(human===1){const fb=getForbiddenReason(r,c);if(fb){msgEl.textContent=`흑돌 ${fb} 금수 자리입니다. 다른 곳에 두세요.`;return;}}
   place(r,c,human,false);
   if(IS_LAN){
     LanGame.send({act:'move',r,c});
