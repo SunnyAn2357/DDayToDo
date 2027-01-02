@@ -2450,8 +2450,12 @@ function evalBestCardForPlayer(pIdx) {
   }
 
   const nextDeckCard = deck.length ? deck[deck.length - 1] : null;
+  const sMe = scoreOf(caps[pIdx], pIdx);
   const sOp = scoreOf(caps[opIdx], opIdx);
   const opHand = hands[opIdx] || [];
+  const needPiShield = (sMe.pi < 9);
+  const needGShield = (sMe.g === 0 && sOp.g >= 2);
+  const needMungShield = (sOp.y >= 5);
   let bestId = null, bestScore = -1e9;
 
   for (const cd of hand) {
@@ -2467,35 +2471,60 @@ function evalBestCardForPlayer(pIdx) {
     let sc = 0;
 
     if (mode === 'lose') {
-      // 루즈 모드: 나는 점수 억제, 상대는 7~12점대로 자연스럽게 승리하도록 유도
+      // 루즈 모드 (V2.8.32): 피박(9장)·광박·멍따 방어 최우선, 조금만(7~12점 노박) 지도록 유도
+      const isDefendMode = needPiShield || needGShield || needMungShield || (sOp.base >= 5);
       if (fms.length > 0) {
-        if (fms.length === 3) {
-          sc = -220 - myVal;
-        } else if (fms.length === 2) {
-          const worstFloor = fms.slice().sort((a, b) => cardStrategicValue(a, caps[pIdx], caps[opIdx]) - cardStrategicValue(b, caps[pIdx], caps[opIdx]))[0];
-          sc = -(myVal + cardStrategicValue(worstFloor, caps[pIdx], caps[opIdx])) * 0.9 - 15;
-          if (nextDeckCard && nextDeckCard.m === cd.m) sc -= 120; // 따닥 회피
+        const capPool = fms.length === 1 ? [cd, fms[0]]
+          : (fms.length === 2 ? [cd, chooseBestFloorCard(fms, pIdx)] : [cd, ...fms]);
+        const gainPi = capPool.reduce((sum, x) => sum + (x.t === 'p' ? (x.pi || 1) : (x.kukjin ? 2 : 0)), 0);
+        const gainG = capPool.filter(x => x.t === 'g').length;
+        const gainY = capPool.filter(x => x.t === 'y').length;
+        let shieldBonus = 0;
+        if (needPiShield && gainPi > 0) shieldBonus += 75 * gainPi;
+        if (needGShield && gainG > 0) shieldBonus += 140;
+        if (needMungShield && gainY > 0) shieldBonus += 85 * gainY;
+
+        if (shieldBonus > 0) {
+          sc = shieldBonus + (fms.length === 3 ? 25 : 0);
+          if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 28; // 방어 중엔 뻑 피하기
+        } else if (isDefendMode) {
+          // 상대 5점+ 또는 박 미탈출: 보통 모드 수준으로 격차 방어
+          sc = (myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 0.45;
+          if (fms.length === 3) sc += 30;
+          if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 25;
         } else {
-          sc = -(myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 0.85;
-          if (nextDeckCard && nextDeckCard.m === cd.m) sc += 25; // 뻑으로 흘려주기
+          // 박 방어 완료 & 상대 아직 여유: 큰 득점만 억제하며 자연스럽게 양보
+          if (fms.length === 3) {
+            sc = -150 - myVal;
+          } else if (fms.length === 2) {
+            const worstFloor = fms.slice().sort((a, b) => cardStrategicValue(a, caps[pIdx], caps[opIdx]) - cardStrategicValue(b, caps[pIdx], caps[opIdx]))[0];
+            sc = -(myVal + cardStrategicValue(worstFloor, caps[pIdx], caps[opIdx])) * 0.6 - 10;
+            if (nextDeckCard && nextDeckCard.m === cd.m) sc -= 95; // 따닥 회피
+          } else {
+            sc = -(myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 0.5;
+            if (nextDeckCard && nextDeckCard.m === cd.m) sc += 18; // 뻑으로 흘려주기
+          }
+          if (floor.length === fms.length && deck.length > 0) sc -= 65; // 싹쓸이 회피
         }
-        if (floor.length === fms.length && deck.length > 0) sc -= 95; // 싹쓸이 회피
       } else {
         const feedsOp = opHand.some(oc => oc.m === cd.m);
-        if (sOp.base < 7) {
-          // 아직 7점 미만: 상대가 먹을 수 있는 패를 적절히 내줌
-          sc = feedsOp ? (60 + Math.min(opVal, 55) * 0.55) : (20 - myVal * 0.15);
-          if (cd.t === 'g' && sOp.g >= 2) sc += 25;
-        } else if (sOp.base <= 11) {
-          // 7~11점 구간: 12점 넘지 않도록 잔패/일반 패 위주로만 먹임
-          if (feedsOp) {
-            sc = isBigCard ? -10 : (55 - opVal * 0.2);
-          } else {
-            sc = isBigCard ? -25 : 22;
-          }
+        if (isDefendMode) {
+          // 방어 모드: 큰 패/박 유발 패 먹이 금지, 안전한 버림패 선택
+          let risk = opVal * 0.8 + myVal * 0.5;
+          if (feedsOp) risk += isBigCard ? 58 : 24;
+          if (needPiShield && cd.t === 'p') risk += (cd.pi || 1) * 32;
+          if (needGShield && cd.t === 'g') risk += 80;
+          if (needMungShield && cd.t === 'y') risk += 55;
+          const seenGone = capturedByMonth[cd.m] || 0;
+          if (seenGone >= 2) risk -= 25;
+          sc = -risk;
         } else {
-          // 이미 12점 이상: 추가 대량 실점 최소화
-          sc = isBigCard ? -45 : (feedsOp ? 8 : 30);
+          // 여유 구간(박 탈출 완료 & 상대 5점 미만): 잔패 위주로만 조금씩 양보
+          if (feedsOp) {
+            sc = isBigCard ? -30 : (45 - opVal * 0.25);
+          } else {
+            sc = isBigCard ? -18 : 20;
+          }
         }
         if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) sc -= 120; // 쪽 회피
       }
@@ -3030,7 +3059,10 @@ function evalGoStopRec(playerIdx, oppGo) {
   const sOp = scoreOf(caps[opIdx], opIdx);
   const fs = finalScoreOf(playerIdx);
   if (cheatMode === 'lose') {
-    // 루즈 모드: 스톱해서 이기지 않도록 고(GO) 추천
+    // 루즈 모드: 고박(×2) 위험이 있으면 안전하게 스톱, 충분히 안전할 때만 고 추천
+    if (oppGo || sOp.base >= 4) return 'stop';
+    if (sc.pi < 9 || (sc.g === 0 && sOp.g >= 2)) return 'stop';
+    if (deck.length <= 4 || hands[playerIdx].length <= 2) return 'stop';
     return 'go';
   }
   if (cheatMode === 'win') {
