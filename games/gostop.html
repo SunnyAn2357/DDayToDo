@@ -2698,6 +2698,8 @@ function scheduleAutoRematchIfNeeded() {
 
 let winJjokCount = 0;
 let winTdadakCount = 0;
+let roundAllowOneJjok = false;   // W 모드: 약 22% 판에서만 1회 허용 (나머지 78%는 회피)
+let roundAllowOneTdadak = false; // W 모드: 약 35% 판에서만 1회 허용 (2회+는 항상 차단)
 
 // ============================================================
 // 5-B. Exact Rule Simulator & 3 Distinct Cheat Engines (N / L / W)
@@ -3091,7 +3093,7 @@ function loseOpMovePreference(st, mv) {
   return fs.total * 130 + fs.w.base * 100 + fs.w.y * 45 + (fs.w.pi - sOp.pi) * 14 + (mv.isBomb ? 420 : 0) + (res.didShake ? 260 : 0) + (res.didPpeok ? -160 : 0);
 }
 
-function loseSearch(st, depth, meIdx, deadline) {
+function loseSearch(st, depth, meIdx, deadline, jUsed, tUsed) {
   const opIdx = 1 - meIdx;
   if (st.hands[0].length === 0 && st.hands[1].length === 0) {
     const s0 = scoreOf(st.caps[0]).base + st.goCnt[0];
@@ -3114,6 +3116,10 @@ function loseSearch(st, depth, meIdx, deadline) {
       const mv = moves[i];
       const res = simApplyMove(st, mv);
       const ns = res.state;
+      let pen = 0;
+      let nj = !!jUsed, nt = !!tUsed;
+      if (res.didJjok) { if (jUsed) pen -= 140000; else { pen -= 48000; nj = true; } }
+      if (res.didTdadak) { if (tUsed) pen -= 140000; else { pen -= 48000; nt = true; } }
       const sc = scoreOf(ns.caps[p]);
       const need = ns.goCnt[p] === 0 ? 7 : (ns.lastGoScore[p] + 1);
       let val;
@@ -3125,12 +3131,13 @@ function loseSearch(st, depth, meIdx, deadline) {
         } else {
           const goSt = simCloneState(ns);
           goSt.goCnt[p]++; goSt.lastGoScore[p] = sc.base;
-          val = Math.max(stopVal, loseSearch(goSt, depth - 1, meIdx, deadline));
+          val = Math.max(stopVal, loseSearch(goSt, depth - 1, meIdx, deadline, nj, nt));
         }
       } else {
-        val = loseSearch(ns, depth - 1, meIdx, deadline);
+        val = loseSearch(ns, depth - 1, meIdx, deadline, nj, nt);
       }
       if (mv.isBomb || res.didShake) val -= 2200; // 내 배수 폭발 자제
+      val += pen;
       if (val > best) best = val;
     }
     return best;
@@ -3156,11 +3163,11 @@ function loseSearch(st, depth, meIdx, deadline) {
         } else {
           const goSt = simCloneState(ns);
           goSt.goCnt[p]++; goSt.lastGoScore[p] = sc.base;
-          const goVal = loseSearch(goSt, depth - 1, meIdx, deadline);
+          const goVal = loseSearch(goSt, depth - 1, meIdx, deadline, !!jUsed, !!tUsed);
           val = Math.min(stopVal, goVal); // worst-case for me
         }
       } else {
-        val = loseSearch(ns, depth - 1, meIdx, deadline);
+        val = loseSearch(ns, depth - 1, meIdx, deadline, !!jUsed, !!tUsed);
       }
       vals.push(val);
     }
@@ -3173,6 +3180,8 @@ function loseSearchBestMove(pIdx) {
   const st = simMakeCurrentState(pIdx);
   const moves = simGenerateMoves(st, true);
   if (!moves.length) return null;
+  const jUsed0 = winJjokCount >= 1;
+  const tUsed0 = winTdadakCount >= 1;
   const totalRem = st.hands[0].length + st.hands[1].length;
   const maxDepth = totalRem <= 9 ? totalRem : 5;
   const deadline = performance.now() + 92;
@@ -3189,6 +3198,10 @@ function loseSearchBestMove(pIdx) {
       const mv = ranked[i].mv;
       const res = simApplyMove(st, mv);
       const ns = res.state;
+      let pen = 0;
+      let nj = jUsed0, nt = tUsed0;
+      if (res.didJjok) { if (jUsed0) pen -= 140000; else { pen -= 48000; nj = true; } }
+      if (res.didTdadak) { if (tUsed0) pen -= 140000; else { pen -= 48000; nt = true; } }
       const sc = scoreOf(ns.caps[pIdx]);
       const need = ns.goCnt[pIdx] === 0 ? 7 : (ns.lastGoScore[pIdx] + 1);
       let val;
@@ -3199,13 +3212,13 @@ function loseSearchBestMove(pIdx) {
         else {
           const goSt = simCloneState(ns);
           goSt.goCnt[pIdx]++; goSt.lastGoScore[pIdx] = sc.base;
-          val = Math.max(stopVal, loseSearch(goSt, d - 1, pIdx, deadline));
+          val = Math.max(stopVal, loseSearch(goSt, d - 1, pIdx, deadline, nj, nt));
         }
       } else {
-        val = loseSearch(ns, d - 1, pIdx, deadline);
+        val = loseSearch(ns, d - 1, pIdx, deadline, nj, nt);
       }
       if (mv.isBomb || res.didShake) val -= 2400;
-      nextRanked.push({ mv, score: val });
+      nextRanked.push({ mv, score: val + pen });
     }
     nextRanked.sort((a, b) => b.score - a.score);
     ranked = nextRanked;
@@ -3216,19 +3229,20 @@ function loseSearchBestMove(pIdx) {
 function loseBestFloorPickId(pIdx, playedCard, matches, isDeckPhase) {
   if (!matches || matches.length < 2) return matches && matches[0] ? matches[0].id : null;
   const deadline = performance.now() + 45;
+  const jUsed0 = winJjokCount >= 1, tUsed0 = winTdadakCount >= 1;
   let bestId = matches[0].id, bestScore = -1e9;
   for (const mc of matches) {
     let scVal;
     if (!isDeckPhase) {
       const st = simMakeCurrentState(pIdx);
       const res = simApplyMove(st, { card: playedCard, isBomb: false, pickId: mc.id });
-      scVal = loseSearch(res.state, 3, pIdx, deadline);
+      scVal = loseSearch(res.state, 3, pIdx, deadline, jUsed0 || res.didJjok, tUsed0 || res.didTdadak);
     } else {
       const ns = simMakeCurrentState(1 - pIdx);
       ns.caps[pIdx].push(playedCard, mc);
       ns.floor = ns.floor.filter(c => c.id !== mc.id);
       if (ns.hands[1 - pIdx].length === 0 && ns.hands[pIdx].length > 0) ns.turn = pIdx;
-      scVal = loseSearch(ns, 3, pIdx, deadline);
+      scVal = loseSearch(ns, 3, pIdx, deadline, jUsed0, tUsed0);
     }
     if (scVal > bestScore) { bestScore = scVal; bestId = mc.id; }
   }
@@ -3245,7 +3259,7 @@ function loseEvalGoStop(pIdx, oppGo) {
   const goSt = simCloneState(curSt);
   goSt.goCnt[pIdx]++; goSt.lastGoScore[pIdx] = sc.base;
   goSt.turn = 1 - pIdx;
-  const goVal = loseSearch(goSt, Math.min(4, hands[0].length + hands[1].length), pIdx, performance.now() + 60);
+  const goVal = loseSearch(goSt, Math.min(4, hands[0].length + hands[1].length), pIdx, performance.now() + 60, winJjokCount >= 1, winTdadakCount >= 1);
   // 고박 위험 없이 상대 7~9점 무박 패배를 설계할 수 있을 때만 GO 추천
   return goVal > stopVal + 4000 ? 'go' : 'stop';
 }
@@ -3356,8 +3370,8 @@ function winAbSearch(st, depth, alpha, beta, meIdx, deadline, jUsed, tUsed) {
     let pen = 0;
     let nj = jUsed, nt = tUsed;
     if (maximizing) {
-      if (res.didJjok) { if (jUsed) pen -= 90000; else { pen -= 1800; nj = true; } }
-      if (res.didTdadak) { if (tUsed) pen -= 90000; else { pen -= 1200; nt = true; } }
+      if (res.didJjok) { if (jUsed || !roundAllowOneJjok) pen -= 110000; else { pen -= 4500; nj = true; } }
+      if (res.didTdadak) { if (tUsed || !roundAllowOneTdadak) pen -= 110000; else { pen -= 3500; nt = true; } }
     }
     const sc = scoreOf(ns.caps[p]);
     const need = ns.goCnt[p] === 0 ? 7 : (ns.lastGoScore[p] + 1);
@@ -3417,8 +3431,8 @@ function winSearchBestMove(pIdx) {
       const ns = res.state;
       let pen = 0;
       let nj = jUsed0, nt = tUsed0;
-      if (res.didJjok) { if (jUsed0) pen -= 90000; else { pen -= 1800; nj = true; } }
-      if (res.didTdadak) { if (tUsed0) pen -= 90000; else { pen -= 1200; nt = true; } }
+      if (res.didJjok) { if (jUsed0 || !roundAllowOneJjok) pen -= 110000; else { pen -= 4500; nj = true; } }
+      if (res.didTdadak) { if (tUsed0 || !roundAllowOneTdadak) pen -= 110000; else { pen -= 3500; nt = true; } }
       if (res.didPpeok) pen -= 420;
 
       const sc = scoreOf(ns.caps[pIdx]);
@@ -4882,6 +4896,8 @@ function startMatch(seedVal) {
   hands[1].sort((a, b) => a.m - b.m);
   // 치트/자동 모드(autoPlayOn / cheatOn / cheatMode)는 사용자가 직접 끄기 전까지 다음 판에도 유지!
   winJjokCount = 0; winTdadakCount = 0;
+  roundAllowOneJjok = Math.random() < 0.22;
+  roundAllowOneTdadak = Math.random() < 0.35;
   pickAutoRoundPlan();
   turn = lastWinnerIdx; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
   kukjinAsPi = [null, null];
