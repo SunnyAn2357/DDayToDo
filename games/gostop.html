@@ -735,6 +735,15 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
   padding:1px 4px;border-radius:4px;white-space:nowrap;z-index:6;pointer-events:none;
 }
 .modal-sub{white-space:pre-line;line-height:1.58!important;}
+.modal-btns{padding-bottom:8px;}
+.m-btn.cheat-rec{position:relative;}
+.m-btn.cheat-rec::after{
+  content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;
+  background:var(--rec-dot,#6ee7b7);
+  box-shadow:0 0 6px var(--rec-dot,#6ee7b7);
+  pointer-events:none;
+}
 .bomb-drop-card{
   position:absolute;width:54px;height:84px;z-index:30;pointer-events:none;
   transform-origin:center center;
@@ -2863,7 +2872,8 @@ function showModal(title, desc, buttons, timeoutOpts) {
       el.className = 'pick-card-btn';
       el.innerHTML = cardHtml(b.card) + `<span>${b.label}</span>`;
     } else {
-      el.className = 'm-btn ' + (b.cls || '');
+      el.className = 'm-btn ' + (b.cls || '') + (b.recDot ? ' cheat-rec' : '');
+      if (b.recDot) el.style.setProperty('--rec-dot', b.recDot);
       el.textContent = b.label;
     }
     el.onclick = () => { stopTurnTimer(); ov.classList.remove('show'); b.onClick(); };
@@ -3008,6 +3018,34 @@ function finishGame(winIdx, reason, overridePts) {
   }
 }
 
+function cheatRecDotColor() {
+  if (cheatMode === 'lose') return '#93c5fd';
+  if (cheatMode === 'win') return '#fcd34d';
+  return '#6ee7b7';
+}
+
+function evalGoStopRec(playerIdx, oppGo) {
+  const opIdx = 1 - playerIdx;
+  const sc = scoreOf(caps[playerIdx], playerIdx);
+  const sOp = scoreOf(caps[opIdx], opIdx);
+  const fs = finalScoreOf(playerIdx);
+  if (cheatMode === 'lose') {
+    // 루즈 모드: 스톱해서 이기지 않도록 고(GO) 추천
+    return 'go';
+  }
+  if (cheatMode === 'win') {
+    // 승리 모드: 상대 위협/막판/고득점 구간에서는 안전하게 스톱, 여유 있으면 고 추천
+    if (oppGo || sOp.base >= 5) return 'stop';
+    if (deck.length <= 2 || hands[playerIdx].length <= 1) return 'stop';
+    if (goCnt[playerIdx] >= 2 || fs.total >= 20) return 'stop';
+    const matchCnt = hands[playerIdx].filter(c => !c.blank && floor.some(f => f.m === c.m)).length;
+    if (matchCnt >= 2 || (deck.length >= 6 && sOp.base <= 2)) return 'go';
+    return 'stop';
+  }
+  // 보통 모드: 무리 없는 기본 기준
+  return (goCnt[playerIdx] === 0 && deck.length >= 6 && sOp.base <= 3 && sc.base <= 9) ? 'go' : 'stop';
+}
+
 function afterTurn(playerIdx) {
   const sc = scoreOf(caps[playerIdx], playerIdx);
   const need = goCnt[playerIdx] === 0 ? 7 : (lastGoScore[playerIdx] + 1);
@@ -3031,9 +3069,11 @@ function afterTurn(playerIdx) {
       const opEx = opFs.extras.length ? ` · ${opFs.extras.join(', ')}` : '';
       const oppGoNote = oppGo ? '\n※ 상대 고박 역전 ×2 적용!' : '';
       const cmpLines =
-        `나: 기본 ${sc.base}점 (광${sc.g}·열${sc.y}·띠${sc.t}·피${sc.p}) · GO ${goCnt[playerIdx]}회 · 예상 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)})${ex}` +
-        `\n상대: 기본 ${opSc.base}점 (광${opSc.g}·열${opSc.y}·띠${opSc.t}·피${opSc.p}) · GO ${goCnt[opIdx]}회 · 예상 ${opFs.total}점 (${formatWon(opFs.total * WON_PER_PT)})${opEx}` +
+        `나: 기본 ${sc.base}점 (광${sc.g}·열${sc.y}·띠${sc.t}·피${sc.pi}) · GO ${goCnt[playerIdx]}회 · 예상 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)})${ex}` +
+        `\n상대: 기본 ${opSc.base}점 (광${opSc.g}·열${opSc.y}·띠${opSc.t}·피${opSc.pi}) · GO ${goCnt[opIdx]}회 · 예상 ${opFs.total}점 (${formatWon(opFs.total * WON_PER_PT)})${opEx}` +
         oppGoNote;
+      const gsRec = cheatOn ? evalGoStopRec(playerIdx, oppGo) : null;
+      const gsDot = cheatOn ? cheatRecDotColor() : '';
       playPromptSfx();
       if (hasKuk) {
         const fsY = calcFinalWithKukjin(playerIdx, false);
@@ -3043,7 +3083,7 @@ function afterTurn(playerIdx) {
           '고 / 스톱 · 9월 국진 선택',
           `${cmpLines}\n\n국진 정산 선택 → 열끗: ${fsY.total}점 (${formatWon(fsY.total * WON_PER_PT)}) · 쌍피: ${fsP.total}점 (${formatWon(fsP.total * WON_PER_PT)})`,
           [
-            { label: '고 (GO)', cls: 'primary', onClick: () => {
+            { label: '고 (GO)', cls: 'primary', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
               goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
               const cnt = goCnt[playerIdx];
               const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
@@ -3061,12 +3101,12 @@ function afterTurn(playerIdx) {
                 setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
               });
             }},
-            { label: `스톱 · 열 (${fsY.total}점)`, cls: 'stop-btn', onClick: () => {
+            { label: `스톱 · 열 (${fsY.total}점)`, cls: 'stop-btn', recDot: (gsRec === 'stop' && !bestPi) ? gsDot : '', onClick: () => {
               kukjinAsPi[playerIdx] = false;
               if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: false });
               finishGame(playerIdx, (fsY.tags.join('·') || '기본') + ' · 국진 열 적용' + (oppGo ? ' 역전 스톱' : ' 스톱'));
             }},
-            { label: `스톱 · 쌍피 (${fsP.total}점)`, cls: 'stop-btn', onClick: () => {
+            { label: `스톱 · 쌍피 (${fsP.total}점)`, cls: 'stop-btn', recDot: (gsRec === 'stop' && bestPi) ? gsDot : '', onClick: () => {
               kukjinAsPi[playerIdx] = true;
               if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: true });
               finishGame(playerIdx, (fsP.tags.join('·') || '기본') + ' · 국진 쌍피 적용' + (oppGo ? ' 역전 스톱' : ' 스톱'));
@@ -3082,7 +3122,7 @@ function afterTurn(playerIdx) {
         );
       } else {
         showModal('고 / 스톱 결정', `${cmpLines}\n\n스톱 시 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)}) 획득`, [
-          { label: '고 (GO)', cls: 'primary', onClick: () => {
+          { label: '고 (GO)', cls: 'primary', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
             goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
             const cnt = goCnt[playerIdx];
             const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
@@ -3100,7 +3140,7 @@ function afterTurn(playerIdx) {
               setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
             });
           }},
-          { label: '스톱 (STOP)', cls: 'stop-btn', onClick: () => {
+          { label: '스톱 (STOP)', cls: 'stop-btn', recDot: gsRec === 'stop' ? gsDot : '', onClick: () => {
             if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
             finishGame(playerIdx, (sc.tags.join('·') || '기본') + (oppGo ? ' 역전 스톱 승리' : ' 스톱 승리'));
           }}
