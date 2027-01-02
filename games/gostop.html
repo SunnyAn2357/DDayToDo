@@ -1699,6 +1699,9 @@ const savedSoloMoneyRaw = parseInt(safeStore.get('ggo_money', String(START_MONEY
 const initialSoloMoney = (!Number.isNaN(savedSoloMoneyRaw) && savedSoloMoneyRaw > 0) ? savedSoloMoneyRaw : START_MONEY;
 let lanMatchEnded = false;
 let pendingDeckPickResolve = null;
+let lanMsgQueue = [];
+let lanPendingDeckPicks = [];
+let lanDrainScheduled = false;
 
 // Persistent Solo (vs AI) cumulative score & W/L/D record
 let soloRec = { netPts: 0, wins: 0, losses: 0, draws: 0 };
@@ -2017,6 +2020,7 @@ function setBusy(val) {
     const seq = matchSeq;
     busyWatchdog = setTimeout(() => {
       if (seq !== matchSeq || over || !busy) return;
+      if (pendingDeckPickResolve) return; // waiting for peer's dpick
       const modalOpen = document.getElementById('modalOv').classList.contains('show');
       if (modalOpen) return;
       // Auto-recover if any animation/callback ever stalled
@@ -2025,8 +2029,11 @@ function setBusy(val) {
       hideFxStage();
       busy = false;
       render();
+      drainLanQueue();
       maybeScheduleAI();
     }, 7500);
+  } else {
+    drainLanQueue();
   }
 }
 
@@ -2559,17 +2566,24 @@ function evalBestCardForPlayer(pIdx) {
           const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
           if (unseen === 0) sc += 26;
           if (nextDeckCard && nextDeckCard.m === cd.m) {
-            // 상대 손에 같은 월이 없으면 뻑으로 묶는 것도 덜 치명적, 있으면 회피
-            sc -= opMatchThis ? 140 : 65;
+            // 뻑 자폭 방지: atkBonus보다 큰 강한 감점으로 뻑 회피
+            sc -= opMatchThis ? 340 : 280;
           }
         }
         if (floor.length === fms.length && deck.length > 0) sc += 90;
-        // 덱 다음 패(상대 턴)가 현재 바닥에 남은 패를 싹쓸이하거나 뻑 먹지 않도록 감점 완화/가산
+        // deck[-1]이 바닥에 남아 상대 먹이가 되는 위험 계산
+        if (nextDeckCard && nextDeckCard.m !== cd.m) {
+          const deckMatchesFloor = floor.some(f => f.m === nextDeckCard.m && (fms.length !== 1 || f.id !== fms[0].id));
+          if (!deckMatchesFloor && opHand.some(oc => oc.m === nextDeckCard.m)) {
+            sc -= 26;
+          }
+        }
+        // 덱 다음 패(상대 턴)가 현재 바닥에 남은 패를 싹쓸이하거나 뻑 먹지 않도록 가산
         if (oppDeckCard && oppDeckCard.m === cd.m && fms.length === 1 && !(nextDeckCard && nextDeckCard.m === cd.m)) {
-          sc += 28; // 상대 덱 짝을 미리 제거
+          sc += 32; // 상대 덱 짝을 미리 제거
         }
       } else {
-        let risk = myVal * 1.2 + opVal * 1.15;
+        let risk = myVal * 1.1 + opVal * 1.1;
         if (opMatchThis) {
           risk += 68; // 상대 먹이 강력 차단
           if (isBigCard) risk += 42;
@@ -2577,8 +2591,8 @@ function evalBestCardForPlayer(pIdx) {
           if (sOp.pi <= 9 && cd.t === 'p') risk += (cd.pi || 1) * 38;
           if (oppDeckCard && oppDeckCard.m === cd.m) risk += 85; // 상대 턴 따닥/뻑 위험!
         }
-        if (oppDeckCard && oppDeckCard.m === cd.m) risk += 35; // 상대 덱이 내 버림패 먹는 것 방지
-        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk += 280; // 쪽 완벽 회피!
+        if (oppDeckCard && oppDeckCard.m === cd.m) risk += 28; // 상대 덱이 내 버림패 먹는 것 방지
+        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk += 240; // 쪽 회피!
         const seenGone = capturedByMonth[cd.m] || 0;
         if (seenGone >= 2) risk -= 36;
         else if (seenGone === 1) risk -= 14;
@@ -3083,6 +3097,28 @@ function cheatRecDotColor() {
   return '#6ee7b7';
 }
 
+function oppCanWinNextTurn(opIdx) {
+  const need = goCnt[opIdx] === 0 ? 7 : (lastGoScore[opIdx] + 1);
+  const opHand = hands[opIdx] || [];
+  const oppDeck = deck.length >= 1 ? deck[deck.length - 1] : null;
+  for (const hc of opHand) {
+    if (hc.blank) continue;
+    const fms = floor.filter(f => f.m === hc.m);
+    if (fms.length === 0) continue;
+    const gained = fms.length === 3 ? [hc, ...fms]
+      : (fms.length === 2 ? [hc, chooseBestFloorCard(fms, opIdx)] : [hc, fms[0]]);
+    if (oppDeck && oppDeck.m !== hc.m) {
+      const dfm = floor.filter(f => f.m === oppDeck.m && !gained.some(g => g.id === f.id));
+      if (dfm.length >= 1) gained.push(oppDeck, ...dfm.slice(0, dfm.length === 3 ? 3 : 1));
+    } else if (oppDeck && oppDeck.m === hc.m && fms.length === 2) {
+      gained.push(oppDeck, ...fms.filter(f => !gained.some(g => g.id === f.id)));
+    }
+    const sim = scoreOf([...caps[opIdx], ...gained], opIdx);
+    if (sim.base >= need) return true;
+  }
+  return false;
+}
+
 function evalGoStopRec(playerIdx, oppGo) {
   const opIdx = 1 - playerIdx;
   const sc = scoreOf(caps[playerIdx], playerIdx);
@@ -3096,17 +3132,10 @@ function evalGoStopRec(playerIdx, oppGo) {
     return 'go';
   }
   if (cheatMode === 'win') {
-    // 승리 모드 (무제한 고): 실제 역전/고박/막판 위험이 없으면 끝까지 GO 추천
+    // 승리 모드 (무제한 고 + 역전 시뮬레이션): 다음 턴 상대 역전 가능성이 있으면 즉시 스톱
     if (oppGo || sOp.base >= 6) return 'stop';
     if (deck.length <= 2 || hands[playerIdx].length <= 1) return 'stop';
-    const oppHand = hands[opIdx] || [];
-    const oppMatches = oppHand.filter(c => !c.blank && floor.some(f => f.m === c.m)).length;
-    if (sOp.base >= 5 && oppMatches >= 2) return 'stop';
-    if (sOp.base >= 4 && oppMatches >= 3) return 'stop';
-    // 상대가 곧 광박 탈출/3광·고도리 완성 직전이면 조기 잠금
-    const oppNextDeck = deck.length >= 1 ? deck[deck.length - 1] : null;
-    if (sOp.g === 2 && (oppHand.some(c => c.t === 'g') || (oppNextDeck && oppNextDeck.t === 'g')) && sOp.base >= 3) return 'stop';
-    if (sOp.birds === 2 && (oppHand.some(c => c.bird) || (oppNextDeck && oppNextDeck.bird)) && sOp.base >= 2) return 'stop';
+    if (oppCanWinNextTurn(opIdx)) return 'stop';
     return 'go';
   }
   // 보통 모드: 무리 없는 기본 기준
@@ -3694,6 +3723,11 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
               });
               return;
             } else if (isLan) {
+              if (lanPendingDeckPicks.length > 0) {
+                const bufferedCid = lanPendingDeckPicks.shift();
+                finishResolve(bufferedCid);
+                return;
+              }
               pendingDeckPickResolve = (cid) => finishResolve(cid);
               return;
             }
@@ -3789,6 +3823,7 @@ function startMatch(seedVal) {
   cheatMode = 'normal'; winAllowTdadak = (Math.random() < 0.55); winTdadakUsed = false;
   turn = lastWinnerIdx; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
   kukjinAsPi = [null, null];
+  lanMsgQueue = []; lanPendingDeckPicks = []; pendingDeckPickResolve = null;
   setBusy(true); over = false; lastSlamId = -1; pendingFlipCard = null;
   render();
   playShuffleAndDealSfx();
@@ -3891,39 +3926,67 @@ document.addEventListener('keydown', e => {
   else if (e.code === 'KeyM') { e.preventDefault(); monthToggleBtn.click(); }
 });
 
+function drainLanQueue() {
+  if (!isLan || over || busy || lanDrainScheduled || lanMsgQueue.length === 0) return;
+  lanDrainScheduled = true;
+  setTimeout(() => {
+    lanDrainScheduled = false;
+    if (over || busy || lanMsgQueue.length === 0) return;
+    const next = lanMsgQueue[0];
+    if (next.t === 'play' && turn !== next.idx) return;
+    lanMsgQueue.shift();
+    processLanMsg(next);
+  }, 40);
+}
+
+function processLanMsg(msg) {
+  if (!msg || over) return;
+  if (msg.t === 'play') {
+    if (busy || turn !== msg.idx) {
+      lanMsgQueue.push(msg);
+      return;
+    }
+    playTurn(msg.idx, msg.cid, msg.pick, true, !!msg.bomb);
+  } else if (msg.t === 'dpick') {
+    if (typeof pendingDeckPickResolve === 'function') {
+      const fn = pendingDeckPickResolve;
+      pendingDeckPickResolve = null;
+      fn(msg.cid);
+    } else {
+      lanPendingDeckPicks.push(msg.cid);
+    }
+  } else if (msg.t === 'gs') {
+    if (busy) {
+      lanMsgQueue.push(msg);
+      return;
+    }
+    if (msg.act === 'go') {
+      setBusy(true);
+      goCnt[msg.idx]++; lastGoScore[msg.idx] = msg.base;
+      const cnt = goCnt[msg.idx];
+      render();
+      showSpecialFx({
+        kind: 'go',
+        tone: 'bad',
+        title: cnt >= 3 ? `상대 ${cnt} GO! ×${Math.pow(2, cnt - 2)}` : `상대 ${cnt} GO!`,
+        sub: `상대 ${msg.base}점에서 계속 진행`,
+        cards: [],
+        duration: 1250,
+        shake: cnt >= 3 ? 'heavy' : 'soft',
+        sfx: () => playBadFxSfx(true)
+      }, () => {
+        turn = 1 - msg.idx; setBusy(false); render();
+      });
+    } else if (msg.act === 'stop') {
+      if (typeof msg.kukPi === 'boolean') kukjinAsPi[msg.idx] = msg.kukPi;
+      finishGame(msg.idx, '상대 스톱');
+    }
+  }
+}
+
 if (window.LanGame) {
   LanGame.onMessage(msg => {
-    if (!msg) return;
-    if (msg.t === 'play') playTurn(msg.idx, msg.cid, msg.pick, true, !!msg.bomb);
-    else if (msg.t === 'dpick') {
-      if (typeof pendingDeckPickResolve === 'function') {
-        const fn = pendingDeckPickResolve;
-        pendingDeckPickResolve = null;
-        fn(msg.cid);
-      }
-    }
-    else if (msg.t === 'gs') {
-      if (msg.act === 'go') {
-        goCnt[msg.idx]++; lastGoScore[msg.idx] = msg.base;
-        const cnt = goCnt[msg.idx];
-        render();
-        showSpecialFx({
-          kind: 'go',
-          tone: 'bad',
-          title: cnt >= 3 ? `상대 ${cnt} GO! ×${Math.pow(2, cnt - 2)}` : `상대 ${cnt} GO!`,
-          sub: `상대 ${msg.base}점에서 계속 진행`,
-          cards: [],
-          duration: 1250,
-          shake: cnt >= 3 ? 'heavy' : 'soft',
-          sfx: () => playBadFxSfx(true)
-        }, () => {
-          turn = 1 - msg.idx; setBusy(false); render();
-        });
-      } else if (msg.act === 'stop') {
-        if (typeof msg.kukPi === 'boolean') kukjinAsPi[msg.idx] = msg.kukPi;
-        finishGame(msg.idx, '상대 스톱');
-      }
-    }
+    processLanMsg(msg);
   });
   LanGame.onSystem(ev => {
     if (ev.type === 'lan-rematch-start') {
