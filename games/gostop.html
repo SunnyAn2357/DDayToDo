@@ -186,52 +186,55 @@ body{display:flex;flex-direction:column;}
 .deck-stack.empty::before,.deck-stack.empty::after{display:none;}
 .deck-stack.shuffling::before{
   opacity:.95;
-  animation:deckRiffleLeft .44s cubic-bezier(.22,.9,.32,1) forwards;
+  animation:deckRiffleLeft 1.05s cubic-bezier(.22,.82,.32,1) forwards;
 }
 .deck-stack.shuffling::after{
   opacity:.95;
-  animation:deckRiffleRight .44s cubic-bezier(.22,.9,.32,1) forwards;
+  animation:deckRiffleRight 1.05s cubic-bezier(.22,.82,.32,1) forwards;
 }
 .deck-stack.shuffling .hw{
-  animation:deckTopCut .68s cubic-bezier(.2,.95,.3,1) forwards;
+  animation:deckTopCut 1.35s cubic-bezier(.2,.88,.3,1) forwards;
   box-shadow:0 0 18px rgba(250,204,21,0.55),0 6px 16px rgba(0,0,0,0.6);
 }
 @keyframes deckRiffleLeft{
   0%{transform:translate(3px,3px) rotate(0deg);}
-  18%{transform:translate(-26px,-6px) rotate(-14deg);}
+  18%{transform:translate(-28px,-6px) rotate(-14deg);}
   36%{transform:translate(18px,4px) rotate(9deg);}
-  54%{transform:translate(-20px,-3px) rotate(-11deg);}
+  54%{transform:translate(-22px,-3px) rotate(-11deg);}
   74%{transform:translate(10px,2px) rotate(5deg);}
   100%{transform:translate(3px,3px) rotate(0deg);}
 }
 @keyframes deckRiffleRight{
   0%{transform:translate(1.5px,1.5px) rotate(0deg);}
-  20%{transform:translate(28px,-5px) rotate(14deg);}
+  20%{transform:translate(30px,-5px) rotate(14deg);}
   38%{transform:translate(-18px,5px) rotate(-9deg);}
-  58%{transform:translate(22px,-2px) rotate(11deg);}
+  58%{transform:translate(24px,-2px) rotate(11deg);}
   78%{transform:translate(-9px,2px) rotate(-5deg);}
   100%{transform:translate(1.5px,1.5px) rotate(0deg);}
 }
 @keyframes deckTopCut{
   0%{transform:translate(0,0) scale(1) rotate(0deg);}
-  16%{transform:translate(0,-10px) scale(1.06) rotate(-5deg);}
+  16%{transform:translate(0,-12px) scale(1.06) rotate(-5deg);}
   32%{transform:translate(4px,2px) scale(1.02) rotate(4deg);}
-  48%{transform:translate(-3px,-6px) scale(1.05) rotate(-3deg);}
+  48%{transform:translate(-3px,-8px) scale(1.05) rotate(-3deg);}
   64%{transform:translate(0,0) scale(1.08) rotate(0deg);}
   78%{transform:translate(0,-2px) scale(0.98) rotate(0deg);}
   100%{transform:translate(0,0) scale(1) rotate(0deg);}
 }
 .deal-fly{
-  position:absolute;inset:0;border-radius:5px;pointer-events:none;z-index:4;
-  background:linear-gradient(145deg,#b91c1c 0%,#7f1d1d 55%,#450a0a 100%);
-  border:1.5px solid #fca5a5;
-  box-shadow:0 6px 14px rgba(0,0,0,0.55);
+  position:absolute;left:var(--sx,0px);top:var(--sy,0px);width:50px;height:78px;
+  border-radius:5px;pointer-events:none;z-index:25;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(255,215,170,0.18) 0%,transparent 58%),
+    repeating-linear-gradient(45deg,#991b1b,#991b1b 3px,#7f1d1d 3px,#7f1d1d 6px);
+  border:1.8px solid #fca5a5;
+  box-shadow:0 8px 18px rgba(0,0,0,0.62);
   opacity:0;
-  animation:dealFlyOut .32s cubic-bezier(.16,.84,.36,1) forwards;
+  animation:dealFlyOut .52s cubic-bezier(.18,.82,.32,1) forwards;
 }
 @keyframes dealFlyOut{
   0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg);}
-  70%{opacity:.95;}
+  75%{opacity:.95;}
   100%{opacity:0;transform:translate(var(--dx,200px),var(--dy,0px)) scale(.82) rotate(var(--drot,12deg));}
 }
 .event-log{
@@ -452,6 +455,43 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
   overflow:hidden;
 }
 .fx-stage.show{opacity:1;}
+.fx-stage.fx-good{
+  background:radial-gradient(circle at 50% 46%,rgba(250,204,21,0.22) 0%,rgba(24,18,8,0.68) 65%,rgba(8,6,4,0.86) 100%);
+}
+.fx-stage.fx-bad{
+  background:radial-gradient(circle at 50% 46%,rgba(127,29,29,0.42) 0%,rgba(28,8,12,0.84) 60%,rgba(6,4,6,0.94) 100%);
+}
+.fx-stage.fx-bad .fx-rays{
+  background:repeating-conic-gradient(from 0deg,transparent 0deg 14deg,rgba(185,28,28,0.28) 14deg 18deg,transparent 18deg 36deg);
+  filter:blur(2px);
+}
+.fx-stage.fx-bad .fx-ring{
+  border-color:#ef4444;
+  box-shadow:0 0 36px rgba(220,38,38,0.75),inset 0 0 24px rgba(127,29,29,0.55);
+}
+.fx-stage.fx-bad .fx-title{
+  color:#fecaca;
+  text-shadow:0 5px 0 rgba(40,6,8,0.88),0 10px 26px rgba(0,0,0,0.95),0 0 32px rgba(220,38,38,0.88),0 0 10px #991b1b;
+}
+.fx-stage.show.fx-bad .fx-title{
+  animation:fxBadSlam .48s cubic-bezier(.16,.9,.28,1) .04s forwards;
+}
+@keyframes fxBadSlam{
+  0%{transform:translateY(-64px) scale(1.65) rotate(-5deg);opacity:0;}
+  48%{transform:translateY(6px) scale(.92) rotate(2deg);opacity:1;}
+  70%{transform:translateY(-4px) scale(1.04) rotate(-1deg);opacity:1;}
+  100%{transform:translateY(0) scale(1) rotate(0deg);opacity:1;}
+}
+.fx-shard{
+  position:absolute;left:0;top:0;
+  width:9px;height:14px;border-radius:1px;
+  background:linear-gradient(180deg,#fca5a5 0%,#b91c1c 60%,#450a0a 100%);
+  box-shadow:0 0 8px rgba(220,38,38,0.72);
+  transform:translate(-50%,-50%) scale(.4);opacity:0;
+}
+.fx-stage.show .fx-shard{
+  animation:fxShardFall .82s cubic-bezier(.32,.04,.68,.88) var(--pd,0ms) forwards;
+}
 
 .fx-rays{
   position:absolute;left:50%;top:46%;width:760px;height:760px;border-radius:50%;
@@ -500,6 +540,11 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
   0%{transform:translate(-50%,-50%) scale(.4) rotate(0deg);opacity:1;}
   72%{opacity:.95;}
   100%{transform:translate(calc(-50% + var(--px,0px)),calc(-50% + var(--py,0px))) scale(var(--ps,1)) rotate(var(--pr,180deg));opacity:0;}
+}
+@keyframes fxShardFall{
+  0%{transform:translate(-50%,-50%) scale(.9) rotate(0deg);opacity:1;}
+  25%{transform:translate(calc(-50% + var(--px,0px) * .55),calc(-50% + var(--py,0px) * .35 - 18px)) scale(1) rotate(calc(var(--pr,90deg) * .5));opacity:1;}
+  100%{transform:translate(calc(-50% + var(--px,0px)),calc(-50% + var(--py,0px) + 170px)) scale(.55) rotate(var(--pr,220deg));opacity:0;}
 }
 
 .fx-flash{
@@ -1028,31 +1073,47 @@ function playShuffleAndDealSfx() {
 let shuffleFxTimer = null;
 function playShuffleVisual() {
   const stack = document.getElementById('deckStack');
+  const layer = document.getElementById('slapLayer');
   if (!stack) return;
   clearTimeout(shuffleFxTimer);
   stack.classList.remove('shuffling');
-  stack.querySelectorAll('.deal-fly').forEach(el => el.remove());
+  if (layer) layer.querySelectorAll('.deal-fly').forEach(el => el.remove());
   void stack.offsetWidth;
   stack.classList.add('shuffling');
 
-  // Fire 4 quick card-back deal streaks synced to "탁-탁-탁-탁" (0.45~0.66s)
-  const targets = [
-    { dx: 185, dy: -165, rot: -14, delay: 420 },
-    { dx: 195, dy: 155,  rot: 12,  delay: 490 },
-    { dx: 250, dy: -10,  rot: 6,   delay: 560 },
-    { dx: 330, dy: 8,    rot: -8,  delay: 630 }
-  ];
-  targets.forEach(t => {
-    const el = document.createElement('div');
-    el.className = 'deal-fly';
-    el.style.cssText = `--dx:${t.dx}px;--dy:${t.dy}px;--drot:${t.rot}deg;animation-delay:${t.delay}ms;`;
-    stack.appendChild(el);
-  });
+  if (layer) {
+    const lr = layer.getBoundingClientRect();
+    const sr = stack.getBoundingClientRect();
+    const sx = sr.left - lr.left;
+    const sy = sr.top - lr.top;
+    const midX = lr.width * 0.5;
+    const topY = lr.height * 0.14;
+    const botY = lr.height * 0.80;
+    const cenY = lr.height * 0.46;
+
+    // 8 staggered card-back deal streaks flying to opponent, player, and floor
+    const targets = [
+      { dx: midX - sx - 55, dy: topY - sy, rot: -16, delay: 480 },
+      { dx: midX - sx - 35, dy: botY - sy, rot: 12,  delay: 590 },
+      { dx: midX - sx - 20, dy: cenY - sy, rot: -8,  delay: 700 },
+      { dx: midX - sx + 55, dy: topY - sy, rot: 14,  delay: 810 },
+      { dx: midX - sx + 45, dy: botY - sy, rot: -10, delay: 920 },
+      { dx: midX - sx + 95, dy: cenY - sy, rot: 7,   delay: 1030 },
+      { dx: midX - sx + 10, dy: botY - sy, rot: 15,  delay: 1140 },
+      { dx: midX - sx - 10, dy: topY - sy, rot: -12, delay: 1250 }
+    ];
+    targets.forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'deal-fly';
+      el.style.cssText = `--sx:${sx.toFixed(1)}px;--sy:${sy.toFixed(1)}px;--dx:${t.dx.toFixed(1)}px;--dy:${t.dy.toFixed(1)}px;--drot:${t.rot}deg;animation-delay:${t.delay}ms;`;
+      layer.appendChild(el);
+    });
+  }
 
   shuffleFxTimer = setTimeout(() => {
     stack.classList.remove('shuffling');
-    stack.querySelectorAll('.deal-fly').forEach(el => el.remove());
-  }, 1050);
+    if (layer) layer.querySelectorAll('.deal-fly').forEach(el => el.remove());
+  }, 1800);
 }
 
 // 2) Discard onto empty felt ("툭")
@@ -1168,6 +1229,40 @@ function playTickWarningSfx() {
     g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
     osc.connect(g); g.connect(audioMaster);
     osc.start(now); osc.stop(now + 0.06);
+  } catch (_) {}
+}
+
+// Extra: Bad/Unfavorable Event SFX (low dissonant jing + dark sub-bass drop + descending wah)
+function playBadFxSfx(heavy) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const sub = ctx.createOscillator(), sg = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(heavy ? 128 : 108, now);
+    sub.frequency.exponentialRampToValueAtTime(34, now + (heavy ? 0.42 : 0.30));
+    sg.gain.setValueAtTime(heavy ? 0.28 : 0.20, now);
+    sg.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.46 : 0.34));
+    sub.connect(sg); sg.connect(audioMaster);
+    sub.start(now); sub.stop(now + (heavy ? 0.48 : 0.36));
+
+    const freqs = heavy ? [185, 196, 130.8] : [220, 233.1];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, now + idx * 0.03);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + (heavy ? 0.56 : 0.40));
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(620, now);
+      lp.frequency.exponentialRampToValueAtTime(180, now + (heavy ? 0.56 : 0.40));
+      g.gain.setValueAtTime(0.001, now + idx * 0.03);
+      g.gain.exponentialRampToValueAtTime(heavy ? 0.085 : 0.06, now + idx * 0.03 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.58 : 0.42));
+      osc.connect(lp); lp.connect(g); g.connect(audioMaster);
+      osc.start(now + idx * 0.03); osc.stop(now + (heavy ? 0.60 : 0.44));
+    });
   } catch (_) {}
 }
 
@@ -1452,8 +1547,8 @@ function formatSignedPts(n) { return (n > 0 ? '+' : '') + n + '점'; }
 let bankruptCnt = Math.max(0, parseInt(safeStore.get('ggo_bankrupt', '0'), 10) || 0);
 const savedSoloMoneyRaw = parseInt(safeStore.get('ggo_money', String(START_MONEY)), 10);
 const initialSoloMoney = (!Number.isNaN(savedSoloMoneyRaw) && savedSoloMoneyRaw > 0) ? savedSoloMoneyRaw : START_MONEY;
-let money = isLan ? [START_MONEY, START_MONEY] : [initialSoloMoney, START_MONEY];
 let lanMatchEnded = false;
+let pendingDeckPickResolve = null;
 
 // Persistent Solo (vs AI) cumulative score & W/L/D record
 let soloRec = { netPts: 0, wins: 0, losses: 0, draws: 0 };
@@ -1479,7 +1574,13 @@ try {
 
 function getPeerRecord() {
   if (!lanRecords[peerKey] || typeof lanRecords[peerKey] !== 'object') {
-    lanRecords[peerKey] = { myPts: 0, peerPts: 0, wins: 0, losses: 0, draws: 0, lastPlayed: '' };
+    lanRecords[peerKey] = {
+      myPts: 0, peerPts: 0,
+      wins: 0, losses: 0, draws: 0,
+      matchWins: 0, matchLosses: 0,
+      myMoney: START_MONEY, peerMoney: START_MONEY,
+      lastPlayed: ''
+    };
   }
   const r = lanRecords[peerKey];
   r.myPts = parseInt(r.myPts, 10) || 0;
@@ -1487,7 +1588,21 @@ function getPeerRecord() {
   r.wins = Math.max(0, parseInt(r.wins, 10) || 0);
   r.losses = Math.max(0, parseInt(r.losses, 10) || 0);
   r.draws = Math.max(0, parseInt(r.draws, 10) || 0);
+  r.matchWins = Math.max(0, parseInt(r.matchWins, 10) || 0);
+  r.matchLosses = Math.max(0, parseInt(r.matchLosses, 10) || 0);
+  const mm = parseInt(r.myMoney, 10);
+  const pm = parseInt(r.peerMoney, 10);
+  r.myMoney = (!Number.isNaN(mm) && mm > 0) ? mm : START_MONEY;
+  r.peerMoney = (!Number.isNaN(pm) && pm > 0) ? pm : START_MONEY;
   return r;
+}
+
+let money = [initialSoloMoney, START_MONEY];
+if (isLan) {
+  const _initRec = getPeerRecord();
+  money = [START_MONEY, START_MONEY];
+  money[myIdx] = _initRec.myMoney;
+  money[1 - myIdx] = _initRec.peerMoney;
 }
 
 function saveSoloWallet() {
@@ -2007,23 +2122,41 @@ function showSpecialFx(opts, onDone) {
     }).join('');
   }
 
+  const titleStr = String(opts.title || '');
+  const isBad = opts.tone === 'bad' || opts.kind === 'ppeok' || titleStr.startsWith('상대 ') || titleStr.startsWith('AI ');
+  st.classList.toggle('fx-bad', isBad);
+  st.classList.toggle('fx-good', !isBad);
+
   const burstEl = document.getElementById('fxBurst');
   if (burstEl) {
     const isHeavy = opts.shake === 'heavy' || opts.kind === 'bomb' || opts.kind === 'ddadak' || opts.kind === 'go' || opts.kind === 'ppeok-eat';
     const sparkCnt = isHeavy ? 22 : 14;
     let sparks = '';
-    for (let i = 0; i < sparkCnt; i++) {
-      const angle = (Math.PI * 2 * i / sparkCnt) + (Math.random() - 0.5) * 0.25;
-      const dist = (isHeavy ? 125 : 95) + Math.random() * (isHeavy ? 135 : 85);
-      const px = Math.round(Math.cos(angle) * dist);
-      const py = Math.round(Math.sin(angle) * dist);
-      const ps = (0.75 + Math.random() * 0.95).toFixed(2);
-      const pd = Math.round(Math.random() * 90);
-      const pr = Math.round((Math.random() - 0.5) * 320);
-      const w = i % 3 === 0 ? 11 : 7;
-      const h = i % 3 === 0 ? 11 : (i % 2 === 0 ? 4 : 7);
-      const br = i % 2 === 0 ? '999px' : '2px';
-      sparks += `<span class="fx-spark" style="--px:${px}px;--py:${py}px;--ps:${ps};--pd:${pd}ms;--pr:${pr}deg;width:${w}px;height:${h}px;border-radius:${br};"></span>`;
+    if (isBad) {
+      // Falling crimson/slate shards for unlucky / opponent events
+      for (let i = 0; i < sparkCnt; i++) {
+        const px = Math.round((Math.random() - 0.5) * 320);
+        const py = Math.round(90 + Math.random() * 190);
+        const pd = Math.round(Math.random() * 140);
+        const pr = Math.round((Math.random() - 0.5) * 260);
+        const w = 6 + (i % 4) * 3;
+        const h = 14 + (i % 3) * 7;
+        sparks += `<span class="fx-shard" style="--px:${px}px;--py:${py}px;--pd:${pd}ms;--pr:${pr}deg;width:${w}px;height:${h}px;"></span>`;
+      }
+    } else {
+      for (let i = 0; i < sparkCnt; i++) {
+        const angle = (Math.PI * 2 * i / sparkCnt) + (Math.random() - 0.5) * 0.25;
+        const dist = (isHeavy ? 125 : 95) + Math.random() * (isHeavy ? 135 : 85);
+        const px = Math.round(Math.cos(angle) * dist);
+        const py = Math.round(Math.sin(angle) * dist);
+        const ps = (0.75 + Math.random() * 0.95).toFixed(2);
+        const pd = Math.round(Math.random() * 90);
+        const pr = Math.round((Math.random() - 0.5) * 320);
+        const w = i % 3 === 0 ? 11 : 7;
+        const h = i % 3 === 0 ? 11 : (i % 2 === 0 ? 4 : 7);
+        const br = i % 2 === 0 ? '999px' : '2px';
+        sparks += `<span class="fx-spark" style="--px:${px}px;--py:${py}px;--ps:${ps};--pd:${pd}ms;--pr:${pr}deg;width:${w}px;height:${h}px;border-radius:${br};"></span>`;
+      }
     }
     burstEl.innerHTML = sparks;
   }
@@ -2033,10 +2166,17 @@ function showSpecialFx(opts, onDone) {
     tbl.classList.add(opts.shake === 'heavy' ? 'fx-shake-heavy' : 'fx-shake-soft');
     shakeTimer = setTimeout(() => tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft'), 560);
   }
-  if (opts.sfx) opts.sfx();
+  if (isBad) {
+    playBadFxSfx(opts.kind === 'ppeok' || opts.shake === 'heavy');
+    if (opts.sfx && opts.kind === 'ppeok') opts.sfx();
+  } else if (opts.sfx) {
+    opts.sfx();
+  }
   if (opts.title) {
-    const cleanCall = String(opts.title).replace(/×\d+/g, '').replace(/\(.*?\)/g, '').replace(/AI |상대 /g, '').trim();
-    if (cleanCall) speakCall(cleanCall, { rate: 1.24, pitch: 1.18 });
+    const cleanCall = titleStr.replace(/×\d+/g, '').replace(/\(.*?\)/g, '').replace(/AI |상대 /g, '').trim();
+    if (cleanCall) {
+      speakCall(cleanCall, isBad ? { rate: 0.96, pitch: 0.76 } : { rate: 1.24, pitch: 1.22 });
+    }
   }
 
   const dur = opts.duration || 1450;
@@ -2134,8 +2274,8 @@ function render() {
   if (walletBar) {
     if (isLan) {
       const rec = getPeerRecord();
-      walletBar.textContent = `${peerKey} 누적 ${rec.myPts}:${rec.peerPts} · ${formatWon(money[me])} / ${formatWon(money[op])}`;
-      walletBar.setAttribute('data-tooltip', `상대(${peerKey}) 누적 전적: ${rec.wins}승 ${rec.losses}패 ${rec.draws}무 · 누적 점수 나 ${rec.myPts}점 : 상대 ${rec.peerPts}점 · 1점=1,000원`);
+      walletBar.textContent = `${peerKey} · 매치 ${rec.matchWins}승${rec.matchLosses}패 · 판 ${rec.wins}승${rec.losses}패 (${rec.myPts}:${rec.peerPts}) · ${formatWon(money[me])} / ${formatWon(money[op])}`;
+      walletBar.setAttribute('data-tooltip', `상대(${peerKey}) 매치(파산) 전적: ${rec.matchWins}승 ${rec.matchLosses}패 · 판 전적: ${rec.wins}승 ${rec.losses}패 ${rec.draws}무 · 누적 점수 나 ${rec.myPts}점 : 상대 ${rec.peerPts}점`);
     } else {
       walletBar.textContent = `${formatWon(money[me])} · 파산 ${bankruptCnt}회 · 누적 ${formatSignedPts(soloRec.netPts)}`;
       walletBar.setAttribute('data-tooltip', `AI 누적 전적: ${soloRec.wins}승 ${soloRec.losses}패 ${soloRec.draws}무 · 누적 점수 ${formatSignedPts(soloRec.netPts)} · 1점=1,000원`);
@@ -2498,24 +2638,41 @@ function finishGame(winIdx, reason, overridePts) {
         desc = `${reason ? reason + ' ' : ''}${ex} · ${soloRecTxt} · 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회)`;
       }
     } else {
-      // LAN match: persist cumulative score per peer IP; auto-end when either side goes bankrupt
+      // LAN match: persist cumulative score, money continuity & bankruptcy match W/L per peer IP
       const rec = getPeerRecord();
       if (isMeWin) { rec.myPts += fs.total; rec.wins++; }
       else { rec.peerPts += fs.total; rec.losses++; }
+      rec.myMoney = Math.max(0, money[myIdx]);
+      rec.peerMoney = Math.max(0, money[1 - myIdx]);
       rec.lastPlayed = new Date().toISOString();
-      saveLanRecords();
-      const lanRecTxt = `${peerKey} 누적 ${rec.myPts}:${rec.peerPts} (${rec.wins}승 ${rec.losses}패)`;
 
       if (money[0] <= 0 || money[1] <= 0) {
         lanMatchEnded = true;
         showLanEndModal = true;
         const iWonMatch = money[myIdx] > 0;
-        title = iWonMatch ? '대전 최종 승리 (상대방 파산!)' : '파산 — 대전 자동 종료';
-        desc = `${fs.total}점 정산 (${signWon})${ex} · ${lanRecTxt} · 최종 보유금: 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
-        modalBtns = [{ label: '확인', cls: 'primary', onClick: () => {} }];
+        if (iWonMatch) rec.matchWins++;
+        else rec.matchLosses++;
+        // Reset next match wallet to 300,000 while keeping all records!
+        rec.myMoney = START_MONEY;
+        rec.peerMoney = START_MONEY;
+        saveLanRecords();
+        const lanRecTxt = `${peerKey} · 매치 ${rec.matchWins}승${rec.matchLosses}패 · 판 ${rec.wins}승${rec.losses}패 (${rec.myPts}:${rec.peerPts})`;
+        title = iWonMatch ? '대전 최종 승리 (상대방 파산!)' : '파산 — 대전 자동 종료 (1패 기록)';
+        desc = `${fs.total}점 정산 (${signWon})${ex} · ${lanRecTxt} · 다음 대전은 300,000원으로 새로 시작합니다.`;
+        modalBtns = [
+          { label: '재대국 신청', cls: 'primary', onClick: () => { if (window.LanGame) LanGame.requestRematch(); } },
+          { label: '닫기', cls: '', onClick: () => {} }
+        ];
       } else {
+        saveLanRecords();
+        const lanRecTxt = `${peerKey} · 매치 ${rec.matchWins}승${rec.matchLosses}패 · 판 ${rec.wins}승${rec.losses}패 (${rec.myPts}:${rec.peerPts})`;
         title = (isMeWin ? '승리 ' : '패배 ') + `(${fs.total}점 · ${signWon})`;
         desc = `${reason ? reason + ' ' : ''}${ex} · ${lanRecTxt} · 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
+        showLanEndModal = true;
+        modalBtns = [
+          { label: '재대국 신청', cls: 'primary', onClick: () => { if (window.LanGame) LanGame.requestRematch(); } },
+          { label: '닫기', cls: '', onClick: () => {} }
+        ];
       }
     }
   }
@@ -2966,24 +3123,36 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         afterTurn(playerIdx);
       };
 
-        // If flipped card matches 2 floor cards and it's player's turn (non-LAN), prompt only when card types differ!
-        if (flipped && !flipConsumed && playerIdx === myIdx && !isLan) {
+        // If flipped card matches 2 floor cards, prompt whenever types/pi differ (supports LAN too via dpick!)
+        if (flipped && !flipConsumed) {
           const fm = floor.filter(c => c.m === flipped.m);
           if (fm.length === 2) {
             if (floorPairEquivalent(fm[0], fm[1])) {
               finishResolve(fm[0].id);
               return;
             }
-            render();
-            playPromptSfx();
-            showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
-              card: mc,
-              label: mc.name,
-              onClick: () => finishResolve(mc.id)
-            })), {
-              onTimeout: () => finishResolve(pickBestFloorCard(fm).id)
-            });
-            return;
+            if (playerIdx === myIdx) {
+              render();
+              playPromptSfx();
+              showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
+                card: mc,
+                label: mc.name,
+                onClick: () => {
+                  if (isLan) LanGame.send({ t: 'dpick', idx: playerIdx, cid: mc.id });
+                  finishResolve(mc.id);
+                }
+              })), {
+                onTimeout: () => {
+                  const chosen = pickBestFloorCard(fm).id;
+                  if (isLan) LanGame.send({ t: 'dpick', idx: playerIdx, cid: chosen });
+                  finishResolve(chosen);
+                }
+              });
+              return;
+            } else if (isLan) {
+              pendingDeckPickResolve = (cid) => finishResolve(cid);
+              return;
+            }
           }
         }
         finishResolve(null);
@@ -3153,6 +3322,13 @@ if (window.LanGame) {
   LanGame.onMessage(msg => {
     if (!msg) return;
     if (msg.t === 'play') playTurn(msg.idx, msg.cid, msg.pick, true, !!msg.bomb);
+    else if (msg.t === 'dpick') {
+      if (typeof pendingDeckPickResolve === 'function') {
+        const fn = pendingDeckPickResolve;
+        pendingDeckPickResolve = null;
+        fn(msg.cid);
+      }
+    }
     else if (msg.t === 'gs') {
       if (msg.act === 'go') {
         goCnt[msg.idx]++; lastGoScore[msg.idx] = msg.base;
@@ -3160,12 +3336,13 @@ if (window.LanGame) {
         render();
         showSpecialFx({
           kind: 'go',
+          tone: 'bad',
           title: cnt >= 3 ? `상대 ${cnt} GO! ×${Math.pow(2, cnt - 2)}` : `상대 ${cnt} GO!`,
           sub: `상대 ${msg.base}점에서 계속 진행`,
           cards: [],
           duration: 1250,
           shake: cnt >= 3 ? 'heavy' : 'soft',
-          sfx: () => playGoSfx(cnt)
+          sfx: () => playBadFxSfx(true)
         }, () => {
           turn = 1 - msg.idx; setBusy(false); render();
         });
@@ -3180,6 +3357,10 @@ if (window.LanGame) {
       if (lanMatchEnded || money[0] <= 0 || money[1] <= 0) {
         money = [START_MONEY, START_MONEY];
         lanMatchEnded = false;
+        const rec = getPeerRecord();
+        rec.myMoney = START_MONEY;
+        rec.peerMoney = START_MONEY;
+        saveLanRecords();
       }
       startMatch(ev.seed);
     } else if (ev.type === 'lan-peer-pause') {

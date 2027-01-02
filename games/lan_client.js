@@ -149,12 +149,53 @@
       rematchBtnEl.style.background = '#4f46e5';
       rematchBtnEl.style.color = '#fff';
       rematchBtnEl.style.borderColor = '#4f46e5';
+    } else if (rematchPendingFromSelf) {
+      rematchBtnEl.textContent = '요청중...';
+      rematchBtnEl.style.background = '';
+      rematchBtnEl.style.color = '';
+      rematchBtnEl.style.borderColor = '';
     } else {
       rematchBtnEl.textContent = '재대국';
       rematchBtnEl.style.background = '';
       rematchBtnEl.style.color = '';
       rematchBtnEl.style.borderColor = '';
     }
+    updateCenterRematch();
+  }
+
+  let centerRematchEl = null;
+  function ensureCenterRematch() {
+    if (centerRematchEl) return;
+    centerRematchEl = document.createElement('div');
+    centerRematchEl.id = '__lanCenterRematch';
+    centerRematchEl.style.cssText =
+      'position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9996;' +
+      'background:rgba(10,14,22,0.52);backdrop-filter:blur(2px);';
+    centerRematchEl.innerHTML =
+      '<div style="background:var(--card,#1e2430);color:var(--text,#f8fafc);border:1.5px solid rgba(99,102,241,0.58);' +
+      'padding:20px 24px;border-radius:14px;min-width:260px;max-width:90vw;text-align:center;' +
+      'box-shadow:0 18px 42px rgba(0,0,0,0.55);font-family:inherit;">' +
+      '<div style="font-size:15px;font-weight:700;margin-bottom:6px;">재대국 신청이 왔습니다</div>' +
+      '<div style="font-size:12px;opacity:.8;margin-bottom:15px;">수락하면 바로 다음 판을 시작합니다.</div>' +
+      '<div style="display:flex;gap:8px;justify-content:center;">' +
+      '<button type="button" id="__lanCenterAccept" style="padding:8px 18px;border-radius:8px;border:none;background:#4f46e5;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">재대국 수락</button>' +
+      '<button type="button" id="__lanCenterClose" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:inherit;font-size:12.5px;cursor:pointer;">잠시 뒤</button>' +
+      '</div></div>';
+    document.body.appendChild(centerRematchEl);
+    centerRematchEl.querySelector('#__lanCenterAccept').onclick = function () {
+      if (disconnected) return;
+      rematchPendingFromPeer = false;
+      sendToHost({ type: 'lan-rematch-accept' });
+      updateRematchBtn();
+    };
+    centerRematchEl.querySelector('#__lanCenterClose').onclick = function () {
+      centerRematchEl.style.display = 'none';
+    };
+  }
+  function updateCenterRematch() {
+    ensureCenterRematch();
+    if (!centerRematchEl) return;
+    centerRematchEl.style.display = (rematchPendingFromPeer && !disconnected) ? 'flex' : 'none';
   }
 
   function setBarStatus(txt, isWarn) {
