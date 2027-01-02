@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>페르시아의 왕자</title>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#b45309;}
+body.dark{--bg:#121620;--card:#1b2130;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#fbbf24;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:8px 10px;font-family:"Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;}
+.bar{width:604px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:12px;box-shadow:0 2px 8px rgba(15,23,42,.06);}
+.hp-dots{display:flex;align-items:center;gap:4px;}
+.hdot{width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:#dc2626;border:1px solid #fecaca;}
+.hdot.off{background:rgba(148,163,184,.22);border-color:rgba(148,163,184,.38);}
+.hdot.g{background:#eab308;border-color:#fef08a;}
+button{font-family:inherit;font-size:11px;font-weight:500;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:3px 9px;cursor:pointer;outline:none;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+canvas{display:block;border-radius:12px;border:1px solid rgba(100,116,139,.4);box-shadow:0 10px 26px rgba(15,23,42,.28);background:#1c1917;}
+.foot{width:604px;text-align:center;font-size:10.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span style="font-weight:700;font-size:11.5px;" id="roomLbl">방 1 / 5</span>
+    <div class="hp-dots" id="pHpDots"></div>
+    <div class="hp-dots" id="gHpDots" style="margin-left:8px;"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:7px;">
+    <span style="font-variant-numeric:tabular-nums;font-weight:700;color:#d97706;" id="timerLbl">10:00</span>
+    <button id="restartBtn">방 재시작</button>
+    <button id="muteBtn">음소거</button>
+  </div>
+</div>
+<canvas id="cv"></canvas>
+<div class="foot" id="statusTxt">←/→(A/D) 이동 · ↑(W) 점프/자동매달리기 · ↓/S/X 막기(붉은 예고 시 패링!) · Space/Z 칼 베기 · P 일시정지</div>
+
+<script src="./lan_client.js"></script>
+<script src="./game_kit.js"></script>
+<script>
+GameKit.initTheme();
+GameKit.Audio.bindButton(document.getElementById('muteBtn'));
+
+const W = 604, H = 342, FLOOR_Y = 268;
+const { ctx } = GameKit.setupHiDPI(document.getElementById('cv'), W, H);
+const parts = GameKit.Juice.createParticles();
+const floats = GameKit.Juice.createFloats();
+const cam = GameKit.Juice.createCamera();
+const input = GameKit.createInput();
+
+const isLan = LanGame.isLan;
+if (isLan) LanGame.mountBar({ roleLabel: '탈출 타임어택', showProgress: false });
+
+function createRooms() {
+  return [
+    { name:'지하 감옥 입구', floors:[{x:0,w:234,y:FLOOR_Y},{x:304,w:300,y:FLOOR_Y}], spikes:[], chompers:[], loose:[{x:168,w:46,y:FLOOR_Y,shaken:0,fell:false,dy:0}], plate:{x:372,y:FLOOR_Y,pressed:false}, gate:{x:530,y:FLOOR_Y,open:0}, potion:null, guard:null, torches:[90,302,492], exit:null },
+    { name:'가시 복도', floors:[{x:0,w:W,y:FLOOR_Y}], spikes:[{x:148,w:44,y:FLOOR_Y,phase:0},{x:246,w:44,y:FLOOR_Y,phase:52}], chompers:[], loose:[], plate:null, gate:null, potion:{x:326,y:FLOOR_Y,taken:false}, guard:{x:445,y:FLOOR_Y,hp:3,maxHp:3,face:-1,atkT:0,windup:0,cd:30,parry:false,flash:0,alive:true}, torches:[78,302,524], exit:null },
+    { name:'단두대 회랑', floors:[{x:0,w:174,y:FLOOR_Y},{x:246,w:144,y:FLOOR_Y},{x:452,w:152,y:FLOOR_Y}], spikes:[], chompers:[{x:316,y:FLOOR_Y,phase:0}], loose:[{x:268,w:42,y:FLOOR_Y,shaken:0,fell:false,dy:0}], plate:{x:356,y:FLOOR_Y,pressed:false}, gate:{x:538,y:FLOOR_Y,open:0}, potion:null, guard:null, torches:[104,316,502], exit:null },
+    { name:'근위병의 방', floors:[{x:0,w:W,y:FLOOR_Y},{x:168,w:164,y:186}], spikes:[{x:208,w:48,y:FLOOR_Y,phase:12}], chompers:[], loose:[], plate:null, gate:null, potion:{x:250,y:186,taken:false}, guard:{x:436,y:FLOOR_Y,hp:4,maxHp:4,face:-1,atkT:0,windup:0,cd:30,parry:false,flash:0,alive:true}, torches:[82,302,522], exit:null },
+    { name:'탈출의 문', floors:[{x:0,w:W,y:FLOOR_Y}], spikes:[{x:114,w:40,y:FLOOR_Y,phase:20}], chompers:[{x:248,y:FLOOR_Y,phase:30}], loose:[], plate:{x:194,y:FLOOR_Y,pressed:false}, gate:{x:482,y:FLOOR_Y,open:0}, potion:null, guard:{x:382,y:FLOOR_Y,hp:5,maxHp:5,face:-1,atkT:0,windup:0,cd:30,parry:false,flash:0,alive:true}, torches:[72,256,428,548], exit:{x:548,y:FLOOR_Y} }
+  ];
+}
+
+let rooms = createRooms(), roomIdx = 0, timeLeft = 600, tick = 0, state = 'play';
+let prince = null, lastLanSend = 0, riposteT = 0;
+
+function resetPrince(x = 46, y = FLOOR_Y) {
+  prince = { x, y, vx: 0, vy: 0, face: 1, hp: prince ? Math.max(3, prince.hp) : 4, maxHp: 5, onGround: true, hang: false, hangEdgeX: 0, hangY: 0, atkT: 0, hitDone: false, parry: false, flash: 0, stepPhase: 0, coyote: 0 };
+}
+function restartRoom() {
+  const curHp = prince ? Math.max(3, prince.hp) : 4;
+  rooms[roomIdx] = createRooms()[roomIdx];
+  resetPrince(46, FLOOR_Y); prince.hp = curHp;
+  if (state === 'dead') state = 'play';
+  parts.clear(); floats.clear();
+  syncHud();
+}
+function fullRestart() {
+  rooms = createRooms(); roomIdx = 0; timeLeft = 600; state = 'play';
+  parts.clear(); floats.clear(); prince = null; resetPrince(46, FLOOR_Y); syncHud();
+}
+
+function syncHud() {
+  document.getElementById('roomLbl').textContent = `방 ${roomIdx + 1} / 5 · ${rooms[roomIdx].name}`;
+  const pDots = document.getElementById('pHpDots'); pDots.innerHTML = '';
+  for (let i = 0; i < prince.maxHp; i++) { const d = document.createElement('span'); d.className = 'hdot' + (i >= prince.hp ? ' off' : ''); pDots.appendChild(d); }
+  const gDots = document.getElementById('gHpDots'); gDots.innerHTML = '';
+  const g = rooms[roomIdx].guard;
+  if (g && g.alive) for (let i = 0; i < g.maxHp; i++) { const d = document.createElement('span'); d.className = 'hdot g' + (i >= g.hp ? ' off' : ''); gDots.appendChild(d); }
+  const mm = Math.floor(timeLeft / 60), ss = String(Math.floor(timeLeft % 60)).padStart(2, '0');
+  document.getElementById('timerLbl').textContent = mm + ':' + ss;
+  if (isLan) {
+    const now = performance.now();
+    if (now - lastLanSend > 250 || state !== 'play') { lastLanSend = now; LanGame.send({ t:'pr', room:roomIdx+1, win:state==='win', dead:state==='dead', time:Math.floor(timeLeft) }); }
+  }
+}
+
+function hurtPrince(dmg = 1) {
+  if (prince.flash > 0 || state !== 'play') return;
+  prince.hp = Math.max(0, prince.hp - dmg); prince.flash = 32;
+  cam.shake(6); cam.hitStop(4); GameKit.Audio.hit(true);
+  parts.burst(prince.x, prince.y - 26, '#ef4444', 12);
+  if (prince.hp <= 0) {
+    state = 'dead'; GameKit.Audio.gameOver();
+    document.getElementById('statusTxt').textContent = '쓰러졌습니다! [방 재시작]으로 현재 방부터 바로 재도전하세요.';
+  }
+  syncHud();
+}
+
+function floorSupport(x, prevY, nextY, room) {
+  for (const f of room.floors) if (x > f.x - 8 && x < f.x + f.w + 8 && prevY <= f.y + 4 && nextY >= f.y) return f.y;
+  for (const lf of room.loose) if (!lf.fell && x > lf.x - 4 && x < lf.x + lf.w + 4 && prevY <= lf.y + 4 && nextY >= lf.y) return lf.y;
+  return null;
+}
+
+function step() {
+  cam.update(); parts.update(); floats.update();
+  if (LanGame.isPaused) return;
+  if (cam.consumeStop()) return;
+  tick++;
+  if (riposteT > 0) riposteT--;
+  if (state === 'play' && tick % 60 === 0) {
+    timeLeft = Math.max(0, timeLeft - 1);
+    if (timeLeft <= 0) { state = 'dead'; GameKit.Audio.gameOver(); }
+    syncHud();
+  }
+  if (state !== 'play') { input.endFrame(); return; }
+
+  const room = rooms[roomIdx];
+  if (prince.flash > 0) prince.flash--;
+  if (prince.atkT > 0) prince.atkT--;
+
+  const left = input.down('ArrowLeft', 'KeyA');
+  const right = input.down('ArrowRight', 'KeyD');
+  const up = input.down('ArrowUp', 'KeyW');
+  const down = input.down('ArrowDown', 'KeyS', 'KeyX');
+  const careful = input.down('ShiftLeft', 'ShiftRight');
+  if (input.pressed('Space', 'KeyZ') && prince.atkT === 0 && !prince.hang) {
+    prince.atkT = 13; prince.hitDone = false;
+    GameKit.Audio.tone(480, 220, 0.06, 'triangle', 0.06);
+  }
+
+  if (prince.hang) {
+    if (up) { prince.hang = false; prince.y = prince.hangY; prince.vy = 0; prince.onGround = true; prince.x = prince.hangEdgeX; GameKit.Audio.jump(); }
+    else if (down) { prince.hang = false; prince.vy = 1.6; }
+    input.endFrame(); return;
+  }
+
+  prince.parry = !!(down && prince.onGround && prince.atkT === 0);
+  const moveSpd = careful ? 1.25 : 3.2;
+  if (prince.atkT === 0 && !prince.parry) {
+    if (left) { prince.vx = -moveSpd; prince.face = -1; prince.stepPhase += careful ? 0.1 : 0.25; }
+    else if (right) { prince.vx = moveSpd; prince.face = 1; prince.stepPhase += careful ? 0.1 : 0.25; }
+    else prince.vx *= 0.62;
+  } else prince.vx *= 0.5;
+
+  if (prince.onGround) prince.coyote = 6;
+  else if (prince.coyote > 0) prince.coyote--;
+
+  if (input.buffered('ArrowUp', 'KeyW') && prince.coyote > 0 && prince.atkT === 0) {
+    prince.vy = -8.8; prince.onGround = false; prince.coyote = 0;
+    input.consumeBuffer('ArrowUp', 'KeyW');
+    GameKit.Audio.jump();
+  }
+
+  let nextX = prince.x + prince.vx;
+  if (careful && prince.onGround && floorSupport(nextX, prince.y, prince.y + 4, room) === null) nextX = prince.x;
+  if (room.gate && room.gate.open < 0.72) {
+    if (prince.x <= room.gate.x - 10 && nextX > room.gate.x - 10 && prince.y > FLOOR_Y - 58) nextX = room.gate.x - 10;
+    else if (prince.x >= room.gate.x + 10 && nextX < room.gate.x + 10 && prince.y > FLOOR_Y - 58) nextX = room.gate.x + 10;
+  }
+  prince.x = nextX;
+
+  const prevY = prince.y;
+  prince.vy = Math.min(10, prince.vy + 0.42);
+  prince.y += prince.vy;
+  const landedY = prince.vy >= 0 ? floorSupport(prince.x, prevY, prince.y, room) : null;
+  if (landedY !== null) { prince.y = landedY; prince.vy = 0; prince.onGround = true; }
+  else {
+    prince.onGround = false;
+    // Generous Auto Ledge-Grab!
+    if (prince.vy > 0 && prince.vy < 8.5) {
+      for (const f of room.floors) {
+        if (Math.abs(prince.y - f.y) < 20) {
+          if (Math.abs(prince.x - f.x) < 18) { prince.hang = true; prince.hangEdgeX = f.x + 12; prince.hangY = f.y; prince.x = f.x - 4; prince.y = f.y + 12; prince.vy = 0; GameKit.Audio.step(); break; }
+          if (Math.abs(prince.x - (f.x + f.w)) < 18) { prince.hang = true; prince.hangEdgeX = f.x + f.w - 12; prince.hangY = f.y; prince.x = f.x + f.w + 4; prince.y = f.y + 12; prince.vy = 0; GameKit.Audio.step(); break; }
+        }
+      }
+    }
+  }
+  if (prince.y > H + 30) { hurtPrince(5); return; }
+
+  for (const lf of room.loose) {
+    if (!lf.fell && prince.onGround && prince.x > lf.x && prince.x < lf.x + lf.w && Math.abs(prince.y - lf.y) < 4) {
+      lf.shaken++; if (lf.shaken > 24) { lf.fell = true; GameKit.Audio.hit(false); }
+    }
+    if (lf.fell && lf.dy < 160) lf.dy += 5.5;
+  }
+  if (room.plate && !room.plate.pressed && prince.onGround && Math.abs(prince.x - room.plate.x) < 22 && Math.abs(prince.y - room.plate.y) < 6) {
+    room.plate.pressed = true; GameKit.Audio.powerup(); floats.add(room.plate.x, room.plate.y - 26, '철문 열림!', '#4ade80', 12.5);
+  }
+  if (room.gate && room.plate && room.plate.pressed && room.gate.open < 1) room.gate.open = Math.min(1, room.gate.open + 0.025);
+
+  for (const sp of room.spikes) {
+    sp.out = ((tick + sp.phase) % 136) < 48;
+    if (sp.out && !careful && prince.onGround && prince.x > sp.x + 5 && prince.x < sp.x + sp.w - 5 && Math.abs(prince.y - sp.y) < 8) hurtPrince(1);
+  }
+  for (const ch of room.chompers) {
+    const cyc = (tick + ch.phase) % 100;
+    ch.closed = cyc < 16;
+    if (cyc === 1) GameKit.Audio.tone(180, 90, 0.08, 'sawtooth', 0.05);
+    if (ch.closed && Math.abs(prince.x - ch.x) < 12 && Math.abs(prince.y - ch.y) < 48) hurtPrince(2);
+  }
+  if (room.potion && !room.potion.taken && Math.hypot(prince.x - room.potion.x, prince.y - room.potion.y) < 24) {
+    room.potion.taken = true; prince.hp = Math.min(prince.maxHp, prince.hp + 2);
+    floats.add(room.potion.x, room.potion.y - 24, '+2 HP', '#4ade80', 12.5); GameKit.Audio.powerup(); syncHud();
+  }
+
+  const g = room.guard;
+  if (prince.atkT >= 6 && prince.atkT <= 11 && !prince.hitDone && g && g.alive) {
+    const dx = (g.x - prince.x) * prince.face;
+    if (dx > -4 && dx < 50 && Math.abs(g.y - prince.y) < 26) {
+      prince.hitDone = true;
+      if (g.parry && riposteT === 0) {
+        GameKit.Audio.parry(); parts.burst((prince.x + g.x) / 2, g.y - 26, '#fde047', 7);
+        floats.add(g.x, g.y - 46, '막힘!', '#cbd5e1');
+      } else {
+        const dmg = riposteT > 0 ? 2 : 1;
+        g.hp -= dmg; g.flash = 12; g.x += prince.face * 14;
+        cam.hitStop(riposteT > 0 ? 5 : 3); cam.shake(riposteT > 0 ? 6 : 3);
+        if (riposteT > 0) { floats.add(g.x, g.y - 50, '반격 -2!', '#fde047', 14); riposteT = 0; }
+        GameKit.Audio.hit(dmg > 1); parts.burst(g.x, g.y - 26, '#fb923c', 12);
+        if (g.hp <= 0) { g.alive = false; GameKit.Audio.explosion(); }
+        syncHud();
+      }
+    }
+  }
+
+  // Guard AI with clear 0.42s red telegraph flash BEFORE slashing!
+  if (g && g.alive) {
+    if (g.flash > 0) g.flash--;
+    if (g.atkT > 0) g.atkT--;
+    if (g.cd > 0) g.cd--;
+    const dx = prince.x - g.x; g.face = dx >= 0 ? 1 : -1;
+    const dist = Math.abs(dx);
+    g.parry = (prince.atkT > 4 && dist < 58 && g.windup === 0 && Math.random() < 0.035);
+
+    if (g.windup > 0) {
+      g.windup--;
+      if (g.windup === 0) {
+        g.atkT = 16; g.cd = 52;
+        if (dist <= 52 && Math.abs(prince.y - g.y) < 32) {
+          if (prince.parry) {
+            riposteT = 48; cam.hitStop(5); cam.shake(3);
+            floats.add(prince.x, prince.y - 50, '패링! 반격 기회', '#38bdf8', 13);
+            GameKit.Audio.parry(); parts.burst((prince.x + g.x) / 2, prince.y - 28, '#fde047', 12);
+          } else hurtPrince(1);
+        }
+      }
+    } else if (dist > 44 && Math.abs(prince.y - g.y) < 30 && g.atkT === 0) {
+      g.x += g.face * 1.15;
+    } else if (dist <= 50 && g.cd === 0 && Math.abs(prince.y - g.y) < 30) {
+      g.windup = 25; // ~0.42s clear red telegraph!
+      GameKit.Audio.tone(680, 920, 0.08, 'sine', 0.045);
+    }
+  }
+
+  if (prince.x > W - 8) { if (roomIdx < rooms.length - 1) { roomIdx++; prince.x = 22; syncHud(); } else prince.x = W - 12; }
+  else if (prince.x < 8) { if (roomIdx > 0) { roomIdx--; prince.x = W - 22; syncHud(); } else prince.x = 12; }
+
+  if (room.exit && Math.abs(prince.x - room.exit.x) < 24 && Math.abs(prince.y - room.exit.y) < 24) {
+    state = 'win'; GameKit.Audio.clearFanfare(); parts.confetti(W, 52);
+    document.getElementById('statusTxt').textContent = '탈출 성공! 남은 시간 ' + document.getElementById('timerLbl').textContent;
+    syncHud();
+  }
+  input.endFrame();
+}
+
+function drawCharacter(x, y, face, bodyCol, sashCol, atkT, parry, flash, stepP, isHang, windup) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  // Telegraph red glow when guard winds up!
+  if (windup > 0) {
+    const wg = ctx.createRadialGradient(14, -36, 2, 14, -36, 30);
+    wg.addColorStop(0, 'rgba(248,113,113,0.7)'); wg.addColorStop(1, 'rgba(248,113,113,0)');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(14, -36, 30, 0, Math.PI * 2); ctx.fill();
+  }
+  const legSwing = isHang ? 4 : Math.sin(stepP) * 6;
+  ctx.strokeStyle = flash > 0 ? '#fff' : '#334155'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-2, -16); ctx.lineTo(-4 - legSwing, -1); ctx.moveTo(2, -16); ctx.lineTo(4 + legSwing, -1); ctx.stroke();
+  // Cape flutter
+  ctx.fillStyle = sashCol;
+  ctx.beginPath(); ctx.moveTo(-6, -33); ctx.lineTo(-16 - Math.sin(tick * 0.2) * 3, -12); ctx.lineTo(-4, -18); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = flash > 0 ? '#fff' : bodyCol; GameKit.roundRectPath(ctx, -7, -34, 14, 20, 4); ctx.fill();
+  ctx.fillStyle = sashCol; ctx.fillRect(-7, -20, 14, 4);
+  ctx.fillStyle = flash > 0 ? '#fff' : '#f5d0b5'; ctx.beginPath(); ctx.arc(0, -40, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = sashCol; ctx.beginPath(); ctx.arc(-1, -43, 6.2, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle = windup > 0 ? '#fb7185' : '#e2e8f0'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  if (windup > 0) { ctx.moveTo(2, -32); ctx.lineTo(-14, -52); }
+  else if (atkT > 4) { ctx.moveTo(6, -27); ctx.lineTo(38, -27); }
+  else if (parry) { ctx.moveTo(10, -14); ctx.lineTo(14, -46); }
+  else { ctx.moveTo(6, -25); ctx.lineTo(22, -32); }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function render() {
+  const room = rooms[roomIdx];
+  ctx.save(); cam.apply(ctx);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#14110f'); bg.addColorStop(1, '#26201c');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  for (let wx = 122; wx < W; wx += 180) {
+    ctx.fillStyle = '#0c1322';
+    ctx.beginPath(); ctx.roundRect(wx - 30, 46, 60, 114, [30, 30, 0, 0]); ctx.fill();
+    ctx.strokeStyle = '#57534e'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = 'rgba(254,240,138,0.16)'; ctx.beginPath(); ctx.arc(wx + 9, 76, 12, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 1;
+  for (let y = 0; y < FLOOR_Y; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  room.torches.forEach(tx => {
+    const flick = Math.sin(tick * 0.22 + tx) * 4;
+    const gr = ctx.createRadialGradient(tx, 148, 2, tx, 148, 76 + flick);
+    gr.addColorStop(0, 'rgba(251,191,36,0.4)'); gr.addColorStop(1, 'rgba(251,191,36,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(tx, 148, 76 + flick, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#78350f'; ctx.fillRect(tx - 2.5, 150, 5, 18);
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(tx, 148, 5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  room.floors.forEach(f => {
+    ctx.fillStyle = '#44403c'; ctx.fillRect(f.x, f.y, f.w, H - f.y);
+    ctx.fillStyle = '#78716c'; ctx.fillRect(f.x, f.y, f.w, 6);
+  });
+  room.loose.forEach(lf => {
+    const shake = (!lf.fell && lf.shaken > 0) ? Math.sin(tick * 1.4) * 2.2 : 0;
+    ctx.fillStyle = '#57534e'; ctx.fillRect(lf.x + shake, lf.y + lf.dy, lf.w, 12);
+    ctx.strokeStyle = '#a8a29e'; ctx.strokeRect(lf.x + shake, lf.y + lf.dy, lf.w, 12);
+  });
+  if (room.plate) {
+    ctx.fillStyle = room.plate.pressed ? '#22c55e' : '#a8a29e';
+    ctx.fillRect(room.plate.x - 16, room.plate.y - (room.plate.pressed ? 2 : 5), 32, room.plate.pressed ? 2 : 5);
+  }
+  if (room.gate) {
+    const gh = 68 * (1 - room.gate.open);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(room.gate.x - 6, room.gate.y - 68, 12, gh);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(room.gate.x - 6, room.gate.y - 68, 12, 68);
+  }
+  if (room.exit) {
+    const eg = ctx.createRadialGradient(room.exit.x, room.exit.y - 32, 4, room.exit.x, room.exit.y - 32, 46);
+    eg.addColorStop(0, 'rgba(56,189,248,0.65)'); eg.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(room.exit.x, room.exit.y - 32, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(room.exit.x - 20, room.exit.y - 64, 40, 64, [20, 20, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.roundRect(room.exit.x - 12, room.exit.y - 52, 24, 52, [12, 12, 0, 0]); ctx.fill();
+  }
+  room.spikes.forEach(sp => {
+    if (!sp.out) { ctx.fillStyle = 'rgba(148,163,184,0.3)'; ctx.fillRect(sp.x, sp.y - 2, sp.w, 2); return; }
+    ctx.fillStyle = '#e2e8f0';
+    for (let sx = sp.x + 4; sx < sp.x + sp.w; sx += 10) {
+      ctx.beginPath(); ctx.moveTo(sx, sp.y - 16); ctx.lineTo(sx - 4, sp.y); ctx.lineTo(sx + 4, sp.y); ctx.closePath(); ctx.fill();
+    }
+  });
+  room.chompers.forEach(ch => {
+    const gap = ch.closed ? 0 : 15;
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(ch.x - 12 - gap, ch.y - 58, 12, 58); ctx.fillRect(ch.x + gap, ch.y - 58, 12, 58);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(ch.x - 2 - gap, ch.y - 58, 2, 58); ctx.fillRect(ch.x + gap, ch.y - 58, 2, 58);
+  });
+  if (room.potion && !room.potion.taken) {
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(room.potion.x, room.potion.y - 7, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(room.potion.x - 2.5, room.potion.y - 17, 5, 4);
+  }
+
+  const g = room.guard;
+  if (g && g.alive) drawCharacter(g.x, g.y, g.face, '#b45309', '#7f1d1d', g.atkT, g.parry, g.flash, tick * 0.05, false, g.windup);
+  drawCharacter(prince.x, prince.y, prince.face, '#f8fafc', '#dc2626', prince.atkT, prince.parry, prince.flash, prince.stepPhase, prince.hang, 0);
+
+  parts.draw(ctx); floats.draw(ctx);
+  if (state !== 'play') {
+    ctx.fillStyle = 'rgba(28,25,23,0.85)'; GameKit.roundRectPath(ctx, W/2-140, H/2-30, 280, 60, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.stroke();
+    ctx.fillStyle = state === 'win' ? '#fde047' : '#fb7185';
+    ctx.font = '700 20px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(state === 'win' ? '궁전 탈출 성공!' : '사망 — 다시 도전하세요', W / 2, H / 2 + 7);
+  }
+  ctx.restore();
+}
+
+document.getElementById('restartBtn').onclick = restartRoom;
+LanGame.onMessage(msg => { if (msg && msg.t === 'pr') LanGame.setPeerStatus(msg.win ? '상대 탈출 성공!' : (msg.dead ? '상대 사망' : '상대 방 ' + msg.room + '/5')); });
+LanGame.onSystem(ev => { if (ev.type === 'lan-rematch-start') fullRestart(); });
+
+function loop() { step(); render(); requestAnimationFrame(loop); }
+fullRestart();
+loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스도쿠</title>
+<style>
+:root{
+  --bg:#f4f6fa;--card:#ffffff;--border:#cbd5e1;--bold:#475569;--text:#1e293b;--muted:#64748b;
+  --accent:#4f46e5;--sel:#dbeafe;--peer:#f1f5f9;--same:#e0e7ff;--err:#fee2e2;--errText:#dc2626;
+}
+body.dark{
+  --bg:#191d26;--card:#212632;--border:rgba(226,232,240,.15);--bold:#94a3b8;--text:#e8edf5;--muted:#94a3b8;
+  --accent:#818cf8;--sel:#364159;--peer:#262d3d;--same:#31385c;--err:rgba(239,68,68,.24);--errText:#fca5a5;
+}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}
+body{
+  margin:0;padding:12px;font-family:"Pretendard","Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;
+}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;margin-bottom:9px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;}
+button,select{
+  font-family:inherit;font-size:12px;font-weight:500;padding:5px 9px;border-radius:8px;
+  border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;
+}
+button:hover:not(:disabled),select:hover{border-color:var(--accent);color:var(--accent);}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+button:disabled{opacity:.4;cursor:not-allowed;}
+button.icon-btn{padding:5px 8px;display:inline-flex;align-items:center;}
+.grid-wrap{position:relative;}
+.grid{
+  display:grid;grid-template-columns:repeat(9,41px);grid-template-rows:repeat(9,41px);
+  border:2px solid var(--bold);background:var(--card);border-radius:7px;overflow:hidden;
+  box-shadow:0 10px 26px rgba(15,23,42,.1);
+}
+.cell{
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;
+  border:1px solid var(--border);cursor:pointer;position:relative;transition:background-color .1s;
+}
+.cell.br{border-right:2px solid var(--bold);}
+.cell.bb{border-bottom:2px solid var(--bold);}
+.cell.fixed{color:var(--text);font-weight:600;}
+.cell.user{color:var(--accent);}
+.cell.peer{background:var(--peer);}
+.cell.same{background:var(--same);font-weight:700;color:var(--accent);}
+.cell.sel{background:var(--sel);outline:2px solid var(--accent);outline-offset:-2px;z-index:2;}
+.cell.err{background:var(--err);color:var(--errText);}
+.cell.flash{animation:unitFlash .55s ease-out;}
+@keyframes unitFlash{0%{background:rgba(79,70,229,.32);transform:scale(1.06);}100%{transform:scale(1);}}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:1px;font-size:9px;font-weight:400;color:var(--muted);}
+.notes span{display:flex;align-items:center;justify-content:center;line-height:1;}
+.pause-veil{
+  position:absolute;inset:0;background:rgba(15,23,42,.78);backdrop-filter:blur(6px);border-radius:7px;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;z-index:10;
+}
+.pause-veil.show{display:flex;}
+.nums{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;justify-content:center;}
+.num-btn{width:38px;height:44px;box-shadow:0 2px 5px rgba(15,23,42,.06);transition:transform .08s,border-color .12s;padding:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+.num-btn .n-main{font-size:14.5px;font-weight:600;line-height:1;}
+.num-btn .n-left{font-size:9.5px;color:var(--muted);line-height:1;}
+.num-btn.done{opacity:.35;}
+.msg{margin-top:8px;font-size:13px;font-weight:500;min-height:20px;color:var(--accent);}
+.sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="diff">
+    <option value="32">쉬움</option>
+    <option value="44" selected>보통</option>
+    <option value="52">어려움</option>
+    <option value="58">전문가</option>
+  </select>
+  <button id="noteBtn" title="후보 숫자 메모 (N)">메모</button>
+  <button id="autoNotesBtn" title="빈 칸 전체에 가능한 후보 자동 채우기">자동 후보</button>
+  <button id="undoBtn" title="실행 취소 (Z)">무르기</button>
+  <button id="hintBtn">힌트 (3)</button>
+  <button id="pauseBtn">일시정지</button>
+  <button id="newBtn">새 게임</button>
+  <span class="stat" id="errEl">실수 0</span>
+  <span class="stat" id="timeEl">0초</span>
+  <span class="stat" id="bestEl">최고 -</span>
+  <button id="soundBtn" class="icon-btn" title="효과음"></button>
+</div>
+<div class="grid-wrap">
+  <div class="grid" id="grid"></div>
+  <div class="pause-veil" id="pauseVeil">
+    <div style="font-size:18px;font-weight:600;">일시정지</div>
+    <button id="resumeBtn" style="background:var(--accent);border-color:var(--accent);color:#fff;padding:7px 16px;">계속 풀기</button>
+  </div>
+</div>
+<div class="nums" id="nums"></div>
+<div class="msg" id="msg"></div>
+<div class="sub">방향키 이동 · 1~9 입력 · N 메모 모드 · Z 무르기 · 행/열/박스 완성 시 축하 효과</div>
+<script src="./lan_client.js"></script>
+<script>
+if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
+
+let audioCtx=null,muted=(()=>{const v=window.__safeStorage.get('g_muted');return v===null?true:v==='1';})();
+function beep(f,d=0.05,t='sine',v=0.05){
+  if(muted)return;
+  try{
+    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);
+  }catch(_){}
+}
+const ICON_ON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+const ICON_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+const soundBtn=document.getElementById('soundBtn');
+function renderSound(){soundBtn.innerHTML=muted?ICON_OFF:ICON_ON;}
+soundBtn.onclick=()=>{muted=!muted;window.__safeStorage.set('g_muted',muted?'1':'0');renderSound();};
+renderSound();
+
+let sol=[],board=[],fixed=[],notes=[],hist=[],sel=-1,noteMode=false,hints=3,mistakes=0,sec=0,tId=null,won=false,paused=false;
+let flashCells=new Set();
+const gridEl=document.getElementById('grid'),numsEl=document.getElementById('nums'),msgEl=document.getElementById('msg');
+const diffSel=document.getElementById('diff'),noteBtn=document.getElementById('noteBtn'),undoBtn=document.getElementById('undoBtn'),hintBtn=document.getElementById('hintBtn'),errEl=document.getElementById('errEl'),timeEl=document.getElementById('timeEl'),bestEl=document.getElementById('bestEl'),pauseVeil=document.getElementById('pauseVeil');
+
+function bestKey(){return 'gsudoku_best_'+diffSel.value;}
+const IS_LAN=!!(window.LanGame&&LanGame.isLan);
+let lanRng=Math.random,lanTotalBlanks=46;
+function showBest(){const b=window.__safeStorage.get(bestKey());bestEl.textContent=b?`최고 ${b}초`:'최고 -';}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor((IS_LAN?lanRng():Math.random())*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// True backtracking full Sudoku board generator
+function generateSolved(){
+  const g=Array(81).fill(0);
+  function valid(idx,val){
+    const r=Math.floor(idx/9),c=idx%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+    for(let i=0;i<9;i++){
+      if(g[r*9+i]===val||g[i*9+c]===val)return false;
+      if(g[(br+Math.floor(i/3))*9+(bc+i%3)]===val)return false;
+    }
+    return true;
+  }
+  function solve(idx){
+    if(idx===81)return true;
+    for(const v of shuffle([1,2,3,4,5,6,7,8,9])){
+      if(valid(idx,v)){g[idx]=v;if(solve(idx+1))return true;g[idx]=0;}
+    }
+    return false;
+  }
+  solve(0);return g;
+}
+
+function snap(){hist.push({b:[...board],n:notes.map(s=>[...s])});if(hist.length>80)hist.shift();}
+function undo(){
+  if(!hist.length||won||paused)return;
+  const p=hist.pop();board=p.b;notes=p.n.map(a=>new Set(a));beep(300,0.04);render();
+}
+function makePuzzle(){
+  if(IS_LAN){
+    const d=(LanGame.opts&&LanGame.opts.diff)||'med';
+    diffSel.value=d==='easy'?'36':(d==='hard'?'54':'46');
+    lanRng=LanGame.rng(LanGame.seed);
+  }
+  sol=generateSolved();
+  board=[...sol];const remove=Number(diffSel.value);lanTotalBlanks=remove;
+  const idx=shuffle(Array.from({length:81},(_,i)=>i));
+  for(let k=0;k<remove;k++)board[idx[k]]=0;
+  fixed=board.map(v=>v!==0);notes=Array.from({length:81},()=>new Set());
+  hist=[];sel=-1;hints=3;mistakes=0;sec=0;won=false;paused=false;flashCells.clear();
+  pauseVeil.classList.remove('show');
+  clearInterval(tId);tId=setInterval(()=>{if(!won&&!paused&&(!IS_LAN||!LanGame.isPeerPaused)){sec++;timeEl.textContent=sec+'초';}},1000);
+  timeEl.textContent='0초';msgEl.textContent='';showBest();render();
+  if(IS_LAN){LanGame.setPeerProgress(0);LanGame.setPeerStatus('상대: 0% · 동일 퍼즐 시작!');}
+}
+function sameUnit(a,b){
+  const r1=Math.floor(a/9),c1=a%9,r2=Math.floor(b/9),c2=b%9;
+  return r1===r2||c1===c2||(Math.floor(r1/3)===Math.floor(r2/3)&&Math.floor(c1/3)===Math.floor(c2/3));
+}
+function clearPeerNotes(idx,val){for(let i=0;i<81;i++)if(sameUnit(idx,i))notes[i].delete(val);}
+function checkUnitComplete(idx){
+  const r=Math.floor(idx/9),c=idx%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+  const rowIdxs=Array.from({length:9},(_,i)=>r*9+i);
+  const colIdxs=Array.from({length:9},(_,i)=>i*9+c);
+  const boxIdxs=Array.from({length:9},(_,i)=>(br+Math.floor(i/3))*9+(bc+i%3));
+  let hit=false;
+  for(const grp of [rowIdxs,colIdxs,boxIdxs]){
+    if(grp.every(k=>board[k]===sol[k])){grp.forEach(k=>flashCells.add(k));hit=true;}
+  }
+  if(hit){
+    beep(587,0.08,'triangle',0.06);setTimeout(()=>beep(784,0.11,'triangle',0.06),80);
+    setTimeout(()=>{flashCells.clear();},560);
+  }
+}
+function setNum(n){
+  if(won||paused||sel<0||fixed[sel])return;
+  snap();
+  if(noteMode&&n>0){
+    if(board[sel])board[sel]=0;
+    if(notes[sel].has(n))notes[sel].delete(n);else notes[sel].add(n);
+    beep(360,0.03);render();return;
+  }
+  board[sel]=n;notes[sel].clear();
+  if(n>0)clearPeerNotes(sel,n);
+  if(n>0&&n!==sol[sel]){mistakes++;beep(170,0.09,'sawtooth',0.05);}
+  else{
+    beep(n?480:280,0.04,'triangle',0.045);
+    if(n>0)checkUnitComplete(sel);
+  }
+  render();
+  if(IS_LAN){
+    let filled=0;for(let i=0;i<81;i++)if(!fixed[i]&&board[i]===sol[i])filled++;
+    const pct=Math.round((filled/Math.max(1,lanTotalBlanks))*100);
+    LanGame.send({act:'prog',pct,mistakes,sec});
+  }
+  if(board.every((v,i)=>v===sol[i])){
+    won=true;clearInterval(tId);
+    if(IS_LAN){
+      LanGame.send({act:'win',sec,mistakes});
+      msgEl.textContent=`LAN 승리! (${sec}초 · 실수 ${mistakes}회)`;
+      LanGame.setPeerStatus('내 승리! ('+sec+'초)');
+    }else{
+      const prev=window.__safeStorage.get(bestKey());
+      if(!prev||sec<Number(prev)){window.__safeStorage.set(bestKey(),String(sec));showBest();msgEl.textContent=`스도쿠 완성! 신기록 달성 (${sec}초 · 실수 ${mistakes}회)`;}
+      else msgEl.textContent=`스도쿠를 완성했습니다! (${sec}초 · 실수 ${mistakes}회)`;
+    }
+    beep(660,0.1,'triangle',0.07);setTimeout(()=>beep(880,0.18,'triangle',0.07),110);
+  }
+}
+function fillAutoNotes(){
+  if(won||paused)return;
+  snap();
+  for(let i=0;i<81;i++){
+    if(board[i])continue;
+    notes[i].clear();
+    for(let v=1;v<=9;v++){
+      let ok=true;
+      for(let k=0;k<81;k++)if(k!==i&&sameUnit(i,k)&&board[k]===v){ok=false;break;}
+      if(ok)notes[i].add(v);
+    }
+  }
+  beep(520,0.06,'triangle',0.05);render();
+}
+function useHint(){
+  if(won||paused||hints<=0)return;
+  let target=sel>=0&&!fixed[sel]&&board[sel]!==sol[sel]?sel:board.findIndex((v,i)=>v!==sol[i]);
+  if(target<0)return;
+  snap();hints--;sel=target;board[target]=sol[target];notes[target].clear();clearPeerNotes(target,sol[target]);
+  checkUnitComplete(target);beep(580,0.07,'triangle',0.06);render();
+  if(board.every((v,i)=>v===sol[i])){won=true;clearInterval(tId);msgEl.textContent=`스도쿠를 완성했습니다! (${sec}초)`;}
+}
+function render(){
+  errEl.textContent='실수 '+mistakes;
+  undoBtn.disabled=hist.length===0||won;
+  hintBtn.textContent=`힌트 (${hints})`;hintBtn.disabled=hints<=0||won;
+  noteBtn.classList.toggle('active',noteMode);
+  const selVal=sel>=0?board[sel]:0;
+  gridEl.innerHTML='';
+  for(let i=0;i<81;i++){
+    const r=Math.floor(i/9),c=i%9,d=document.createElement('div');
+    let cls='cell'+(c===2||c===5?' br':'')+(r===2||r===5?' bb':'')+(fixed[i]?' fixed':' user');
+    if(sel>=0&&i!==sel&&sameUnit(sel,i))cls+=' peer';
+    if(selVal&&board[i]===selVal)cls+=' same';
+    if(i===sel)cls+=' sel';
+    if(board[i]&&!fixed[i]&&board[i]!==sol[i])cls+=' err';
+    if(flashCells.has(i))cls+=' flash';
+    d.className=cls;
+    if(board[i])d.textContent=board[i];
+    else if(notes[i].size){
+      const ng=document.createElement('div');ng.className='notes';
+      for(let k=1;k<=9;k++){const s=document.createElement('span');s.textContent=notes[i].has(k)?k:'';ng.appendChild(s);}
+      d.appendChild(ng);
+    }
+    d.onclick=()=>{sel=i;render();};
+    gridEl.appendChild(d);
+  }
+  const counts=Array(10).fill(0);
+  board.forEach((v,i)=>{if(v&&v===sol[i])counts[v]++;});
+  numsEl.innerHTML='';
+  for(let n=1;n<=9;n++){
+    const left=Math.max(0,9-counts[n]);
+    const b=document.createElement('button');b.className='num-btn'+(left===0?' done':'');
+    b.innerHTML=`<span class="n-main">${n}</span><span class="n-left">${left}</span>`;
+    b.onclick=()=>setNum(n);numsEl.appendChild(b);
+  }
+  const clr=document.createElement('button');clr.className='num-btn';clr.style.width='46px';
+  clr.innerHTML='<span class="n-main" style="font-size:12px;">지움</span>';clr.onclick=()=>setNum(0);numsEl.appendChild(clr);
+}
+document.addEventListener('keydown',e=>{
+  if(paused)return;
+  if(e.key>='1'&&e.key<='9')setNum(Number(e.key));
+  else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')setNum(0);
+  else if(e.code==='KeyN'){noteMode=!noteMode;render();}
+  else if(e.code==='KeyZ'){undo();}
+  else if(sel>=0&&e.code.startsWith('Arrow')){
+    e.preventDefault();let r=Math.floor(sel/9),c=sel%9;
+    if(e.code==='ArrowUp')r=(r+8)%9;else if(e.code==='ArrowDown')r=(r+1)%9;
+    else if(e.code==='ArrowLeft')c=(c+8)%9;else if(e.code==='ArrowRight')c=(c+1)%9;
+    sel=r*9+c;render();
+  }
+});
+noteBtn.onclick=()=>{noteMode=!noteMode;render();};
+document.getElementById('autoNotesBtn').onclick=fillAutoNotes;
+undoBtn.onclick=undo;hintBtn.onclick=useHint;
+document.getElementById('pauseBtn').onclick=()=>{if(won)return;paused=!paused;pauseVeil.classList.toggle('show',paused);};
+document.getElementById('resumeBtn').onclick=()=>{paused=false;pauseVeil.classList.remove('show');};
+document.getElementById('newBtn').onclick=makePuzzle;
+diffSel.onchange=makePuzzle;
+if(IS_LAN){
+  diffSel.style.display='none';document.getElementById('newBtn').style.display='none';hintBtn.style.display='none';
+  LanGame.mountBar({roleLabel:'레이스',showProgress:true});
+  LanGame.onMessage(p=>{
+    if(!p)return;
+    if(p.act==='prog'){
+      LanGame.setPeerProgress(p.pct||0);
+      LanGame.setPeerStatus('상대: '+(p.pct||0)+'% · 실수 '+(p.mistakes||0));
+    }else if(p.act==='win'&&!won){
+      won=true;clearInterval(tId);LanGame.setPeerProgress(100);
+      msgEl.textContent='상대방이 먼저 완성했습니다! ('+(p.sec||0)+'초)';
+      LanGame.setPeerStatus('상대 승리 ('+(p.sec||0)+'초)',true);
+    }
+  });
+  LanGame.onSystem(ev=>{if(ev.type==='lan-rematch-start')makePuzzle();});
+}
+makePuzzle();
+
+/*STEALTH_BRIDGE_START*/
+(function(){
+  const notifyEsc=()=>{
+    try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'stealth-escape'},'*');}catch(_){}
+    try{if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage(JSON.stringify({type:'stealth-escape'}));}catch(_){}
+  };
+  window.__stealthMute=()=>{
+    try{
+      if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}
+    }catch(_){}
+  };
+  window.__stealthPause=()=>{
+    try{if(typeof won!=='undefined'&&!won&&typeof paused!=='undefined'&&!paused){paused=true;if(typeof pauseVeil!=='undefined'&&pauseVeil)pauseVeil.classList.add('show');}}catch(_){}
+    try{if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}}catch(_){}
+  };
+  window.__stealthSetTheme=(dark)=>{document.body.classList.toggle('dark',!!dark);};
+  window.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape'){
+      e.preventDefault();e.stopPropagation();
+      window.__stealthPause();
+      notifyEsc();
+    }
+  },true);
+  window.addEventListener('blur',()=>{window.__stealthPause();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)window.__stealthPause();});
+  window.addEventListener('message',(e)=>{
+    const d=e.data;
+    if(!d||typeof d!=='object')return;
+    if(d.type==='stealth-pause')window.__stealthPause();
+    else if(d.type==='stealth-mute')window.__stealthMute();
+    else if(d.type==='theme')window.__stealthSetTheme(!!d.dark);
+  });
+  
+})();
+/*STEALTH_BRIDGE_END*/
+</script>
+</body>
+</html>

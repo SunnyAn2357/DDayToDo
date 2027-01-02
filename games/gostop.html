@@ -658,12 +658,217 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
 /* Theme Accents for Each Matgo Event */
 .fx-stage[data-kind="bomb"]{--fx-accent:#fb923c;--fx-glow:rgba(249,115,22,0.75);--fx-text:#ffedd5;}
 .fx-stage[data-kind="shake"]{--fx-accent:#fbbf24;--fx-glow:rgba(245,158,11,0.7);--fx-text:#fef3c7;}
-.fx-stage[data-kind="jjeok"]{--fx-accent:#fde047;--fx-glow:rgba(250,204,21,0.78);--fx-text:#fef9c3;}
+.fx-stage[data-kind="jjeok"]{--fx-accent:#f472b6;--fx-glow:rgba(244,114,182,0.78);--fx-text:#fce7f3;}
 .fx-stage[data-kind="ppeok"]{--fx-accent:#f87171;--fx-glow:rgba(239,68,68,0.75);--fx-text:#fecaca;}
 .fx-stage[data-kind="ddadak"]{--fx-accent:#facc15;--fx-glow:rgba(234,179,8,0.82);--fx-text:#fef08a;}
 .fx-stage[data-kind="ppeok-eat"]{--fx-accent:#fb7185;--fx-glow:rgba(244,63,94,0.78);--fx-text:#ffe4e6;}
 .fx-stage[data-kind="ssak"]{--fx-accent:#34d399;--fx-glow:rgba(16,185,129,0.78);--fx-text:#d1fae5;}
 .fx-stage[data-kind="go"]{--fx-accent:#f59e0b;--fx-glow:rgba(245,158,11,0.82);--fx-text:#fef08a;}
+.fx-stage[data-kind="go-hot"]{--fx-accent:#ef4444;--fx-glow:rgba(239,68,68,0.88);--fx-text:#fef08a;}
+.fx-stage[data-kind="kwang"]{--fx-accent:#fde047;--fx-glow:rgba(250,204,21,0.92);--fx-text:#fefce8;}
+.fx-stage[data-kind="godori"]{--fx-accent:#fbbf24;--fx-glow:rgba(251,191,36,0.86);--fx-text:#fef9c3;}
+.fx-stage[data-kind="hongdan"]{--fx-accent:#fb7185;--fx-glow:rgba(225,29,72,0.82);--fx-text:#ffe4e6;}
+.fx-stage[data-kind="cheongdan"]{--fx-accent:#60a5fa;--fx-glow:rgba(37,99,235,0.82);--fx-text:#dbeafe;}
+.fx-stage[data-kind="chodan"]{--fx-accent:#4ade80;--fx-glow:rgba(22,163,74,0.82);--fx-text:#dcfce7;}
+.fx-stage[data-kind="meongtta"]{--fx-accent:#fb923c;--fx-glow:rgba(234,88,12,0.88);--fx-text:#ffedd5;}
+
+/* V2.9.0 Fever Layer, Trails, Capture Flights, Combos & Victory Finale */
+.fever-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;}
+.fever-ember{
+  position:absolute;bottom:-12px;border-radius:50%;opacity:0;
+  animation:feverRise var(--fd,3.2s) linear var(--fdelay,0s) infinite;
+}
+@keyframes feverRise{
+  0%{opacity:0;transform:translate3d(0,0,0) scale(.6);}
+  18%{opacity:.85;}
+  82%{opacity:.6;}
+  100%{opacity:0;transform:translate3d(var(--fx,18px),-460px,0) scale(1.15);}
+}
+.fx-lightning{
+  position:absolute;inset:0;pointer-events:none;z-index:27;
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,0.92) 0%,rgba(253,224,71,0.55) 45%,rgba(239,68,68,0.28) 100%);
+  animation:lightningFlash .38s ease-out forwards;
+}
+@keyframes lightningFlash{
+  0%{opacity:0;}15%{opacity:.92;}35%{opacity:.22;}52%{opacity:.76;}100%{opacity:0;}
+}
+.slap-trail{
+  position:absolute;width:46px;height:72px;border-radius:5px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(254,240,138,0.34),rgba(250,204,21,0.08));
+  border:1px solid rgba(254,240,138,0.42);
+  transform-origin:center center;
+  animation:trailFade .22s ease-out forwards;
+}
+@keyframes trailFade{
+  0%{opacity:.55;transform:var(--tt,translate3d(0,0,0)) scale(.96);}
+  100%{opacity:0;transform:var(--tt,translate3d(0,0,0)) scale(.82);}
+}
+.slap-word.high{
+  font-size:24px;color:#fef9c3;
+  text-shadow:0 3px 0 rgba(120,20,0,0.85),0 0 22px rgba(250,204,21,1),0 0 8px #f97316;
+}
+.slap-ring.high{
+  border-width:3px;border-color:#fde047;
+  box-shadow:0 0 18px rgba(250,204,21,0.88),inset 0 0 10px rgba(251,146,60,0.5);
+  animation:slapRingBurstHigh .36s cubic-bezier(.14,.84,.32,1) forwards;
+}
+@keyframes slapRingBurstHigh{
+  0%{transform:translate(-50%,-50%) scale(.4);opacity:.95;}
+  100%{transform:translate(-50%,-50%) scale(2.8);opacity:0;}
+}
+.cap-fly{
+  position:absolute;width:31px;height:49px;pointer-events:none;z-index:23;
+  border-radius:3px;overflow:hidden;
+  box-shadow:0 6px 14px rgba(0,0,0,0.55),0 0 10px rgba(250,204,21,0.45);
+}
+.cap-fly .hw{width:31px;height:49px;border-width:1.2px;border-radius:3px;}
+.steal-badge{
+  position:absolute;z-index:25;pointer-events:none;
+  padding:2px 8px;border-radius:999px;
+  background:rgba(15,23,42,0.92);border:1.5px solid #fde047;
+  color:#fef08a;font-size:11.5px;font-weight:800;white-space:nowrap;
+  box-shadow:0 4px 12px rgba(0,0,0,0.55);
+  transform:translate(-50%,-50%);
+  animation:scoreFloatUp .75s cubic-bezier(.18,1.1,.32,1) forwards;
+}
+.score-float{
+  position:absolute;z-index:25;pointer-events:none;
+  font-size:18px;font-weight:900;color:#fef08a;white-space:nowrap;
+  text-shadow:0 2px 0 rgba(0,0,0,0.78),0 0 14px rgba(250,204,21,0.88);
+  transform:translate(-50%,-50%);
+  animation:scoreFloatUp .85s cubic-bezier(.16,1.2,.32,1) forwards;
+}
+@keyframes scoreFloatUp{
+  0%{opacity:0;transform:translate(-50%,0) scale(.6);}
+  22%{opacity:1;transform:translate(-50%,-18px) scale(1.2);}
+  100%{opacity:0;transform:translate(-50%,-48px) scale(.96);}
+}
+.pts-pop{animation:ptsPopAnim .42s cubic-bezier(.16,1.35,.32,1);}
+@keyframes ptsPopAnim{
+  0%{transform:scale(1);}
+  40%{transform:scale(1.42);color:#fef08a;}
+  100%{transform:scale(1);}
+}
+.mult-pop{animation:multPopAnim .55s cubic-bezier(.16,1.4,.32,1);}
+@keyframes multPopAnim{
+  0%{transform:scale(1);}
+  35%{transform:scale(1.45);color:#fde047;}
+  100%{transform:scale(1);}
+}
+.hw.combo-chance{
+  box-shadow:0 0 0 2px #fde047,0 0 16px rgba(250,204,21,0.78);
+  animation:chanceShimmer 1.25s ease-in-out infinite alternate;
+}
+@keyframes chanceShimmer{
+  from{box-shadow:0 0 0 2px #facc15,0 0 10px rgba(250,204,21,0.52);}
+  to{box-shadow:0 0 0 2.5px #fef08a,0 0 22px rgba(250,204,21,0.95);}
+}
+.hw-chance{
+  position:absolute;bottom:2px;left:2px;z-index:4;pointer-events:none;
+  background:rgba(161,98,7,0.94);color:#fefce8;border:1px solid #fde047;
+  font-size:7px;font-weight:800;padding:0 3px;border-radius:2.5px;line-height:1.3;
+  white-space:nowrap;
+}
+.mini-banner{
+  position:absolute;left:50%;top:18%;z-index:25;pointer-events:none;
+  padding:5px 16px;border-radius:999px;
+  background:rgba(13,148,136,0.94);border:1.5px solid #99f6e4;
+  color:#f0fdfa;font-size:13px;font-weight:800;letter-spacing:.02em;
+  box-shadow:0 8px 20px rgba(0,0,0,0.45),0 0 16px rgba(45,212,191,0.45);
+  opacity:0;transform:translate(-50%,-10px) scale(.86);
+  transition:opacity .18s ease,transform .22s cubic-bezier(.16,1.25,.32,1);
+}
+.mini-banner.show{opacity:1;transform:translate(-50%,0) scale(1);}
+.fx-feather{
+  position:absolute;left:0;top:0;
+  width:14px;height:6px;border-radius:999px 4px 999px 4px;
+  background:linear-gradient(90deg,#fef9c3,#f59e0b);
+  box-shadow:0 0 8px rgba(251,191,36,0.85);
+  transform:translate(-50%,-50%);opacity:0;
+}
+.fx-stage.show .fx-feather{
+  animation:fxFeatherDrift 1.05s cubic-bezier(.16,.84,.32,1) var(--pd,0ms) forwards;
+}
+@keyframes fxFeatherDrift{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.7) rotate(0deg);}
+  60%{opacity:.95;}
+  100%{opacity:0;transform:translate(calc(-50% + var(--px,0px)),calc(-50% + var(--py,0px))) scale(1.1) rotate(var(--pr,220deg));}
+}
+.fx-ribbon{
+  position:absolute;left:0;top:0;
+  width:20px;height:5px;border-radius:2px;
+  background:var(--fx-accent,#fb7185);
+  box-shadow:0 0 10px var(--fx-glow,rgba(225,29,72,0.82));
+  transform:translate(-50%,-50%);opacity:0;
+}
+.fx-stage.show .fx-ribbon{
+  animation:fxSparkFly .85s cubic-bezier(.14,.86,.28,1) var(--pd,0ms) forwards;
+}
+.fx-stage.fx-fever-stamp .fx-title{
+  font-size:58px;letter-spacing:.08em;
+}
+.table.ssak-sweep::after{
+  content:"";position:absolute;inset:0;z-index:19;pointer-events:none;
+  background:linear-gradient(105deg,transparent 0%,rgba(52,211,153,0.42) 45%,rgba(254,240,138,0.52) 52%,transparent 75%);
+  animation:ssakSweepAnim .58s ease-out forwards;
+}
+@keyframes ssakSweepAnim{
+  0%{transform:translateX(-110%);opacity:1;}
+  100%{transform:translateX(110%);opacity:0;}
+}
+
+/* Victory / Bankrupt Finale Stamp Overlay */
+.finale-ov{
+  position:absolute;inset:0;z-index:28;pointer-events:none;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(circle at 50% 48%,rgba(250,204,21,0.22) 0%,rgba(10,14,18,0.78) 65%,rgba(4,6,8,0.92) 100%);
+  opacity:0;transition:opacity .18s ease;
+}
+.finale-ov.show{display:flex;opacity:1;}
+.finale-ov.bad{
+  background:radial-gradient(circle at 50% 48%,rgba(127,29,29,0.42) 0%,rgba(18,8,10,0.86) 65%,rgba(4,2,4,0.94) 100%);
+}
+.finale-streak{
+  padding:3px 12px;border-radius:999px;
+  background:rgba(234,88,12,0.92);border:1.5px solid #fde047;
+  color:#fff7ed;font-size:12px;font-weight:800;letter-spacing:.03em;
+  box-shadow:0 4px 14px rgba(234,88,12,0.55);
+}
+.finale-title{
+  font-size:42px;font-weight:900;color:#fef08a;letter-spacing:.05em;
+  text-shadow:0 4px 0 rgba(0,0,0,0.6),0 8px 24px rgba(0,0,0,0.9),0 0 28px rgba(250,204,21,0.88);
+  animation:fxTitlePop .42s cubic-bezier(.14,1.3,.28,1) forwards;
+}
+.finale-ov.bad .finale-title{
+  color:#fecaca;
+  text-shadow:0 4px 0 rgba(40,6,8,0.9),0 8px 24px rgba(0,0,0,0.95),0 0 28px rgba(220,38,38,0.82);
+}
+.finale-stamps{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:440px;
+}
+.finale-chip{
+  padding:4px 11px;border-radius:6px;
+  background:rgba(24,24,27,0.92);border:1.5px solid #fde047;
+  color:#fef9c3;font-size:13px;font-weight:800;
+  box-shadow:0 4px 12px rgba(0,0,0,0.55);
+  animation:stampSlam .24s cubic-bezier(.16,1.35,.32,1) forwards;
+}
+.finale-ov.bad .finale-chip{border-color:#f87171;color:#fecaca;}
+@keyframes stampSlam{
+  0%{opacity:0;transform:scale(1.85) rotate(-8deg);}
+  65%{opacity:1;transform:scale(.92) rotate(2deg);}
+  100%{opacity:1;transform:scale(1) rotate(0deg);}
+}
+.finale-total{
+  font-size:24px;font-weight:900;color:#ffffff;font-variant-numeric:tabular-nums;
+  padding:6px 18px;border-radius:10px;
+  background:rgba(15,23,42,0.9);border:2px solid #facc15;
+  box-shadow:0 8px 24px rgba(0,0,0,0.6),0 0 20px rgba(250,204,21,0.45);
+  opacity:0;transform:scale(.75);transition:opacity .18s ease,transform .22s cubic-bezier(.16,1.3,.32,1);
+}
+.finale-total.show{opacity:1;transform:scale(1);}
+.finale-ov.bad .finale-total{border-color:#ef4444;color:#fecaca;box-shadow:0 8px 24px rgba(0,0,0,0.6),0 0 18px rgba(239,68,68,0.35);}
+.tb-btn.voice-off{color:var(--text-muted);opacity:.72;}
 
 /* Modal Overlay (Modern Restraint: neutral card, restrained typography, 1 primary confirm) */
 .modal-ov{
@@ -855,6 +1060,7 @@ body:not(.dark) .modal-ov.no-blur .modal-box{
       <div class="bar-sep"></div>
       <button type="button" class="tb-btn active" id="monthToggleBtn" data-tooltip="화투 월 숫자 표시 전환 (M)">월 표시</button>
       <button type="button" class="tb-btn" id="newBtn" data-tooltip="새 판 시작 (N)">새 판</button>
+      <button type="button" class="tb-btn active" id="voiceBtn" data-tooltip="성우 음성 끄기">음성</button>
       <button type="button" class="tb-btn icon-only" id="soundBtn" data-tooltip="효과음 켜기/끄기"></button>
     </div>
   </header>
@@ -896,7 +1102,9 @@ body:not(.dark) .modal-ov.no-blur .modal-box{
 
     <section class="hand-row" id="myHand" aria-label="내 손패"></section>
 
+    <div class="fever-layer" id="feverLayer" aria-hidden="true"></div>
     <div class="slap-layer" id="slapLayer" aria-hidden="true"></div>
+    <div class="mini-banner" id="miniBanner"></div>
     <div class="banner-pop" id="bannerPop"></div>
 
     <div class="fx-stage" id="fxStage" aria-live="assertive">
@@ -908,6 +1116,13 @@ body:not(.dark) .modal-ov.no-blur .modal-box{
       <div class="fx-cards" id="fxCards"></div>
       <div class="fx-title" id="fxTitle"></div>
       <div class="fx-sub" id="fxSub"></div>
+    </div>
+
+    <div class="finale-ov" id="finaleOv" aria-live="assertive">
+      <div class="finale-streak" id="finaleStreak" style="display:none;"></div>
+      <div class="finale-title" id="finaleTitle"></div>
+      <div class="finale-stamps" id="finaleStamps"></div>
+      <div class="finale-total" id="finaleTotal"></div>
     </div>
 
     <div class="modal-ov" id="modalOv">
@@ -998,13 +1213,73 @@ document.addEventListener('click', () => hideTip(true), true);
 window.addEventListener('blur', () => hideTip(true));
 
 // ============================================================
-// 2. Physical Hwatu Acoustics & Korean Percussion Audio Engine
+// 2. Physical Hwatu Acoustics, Korean Percussion & Voice Engine v3
 // ============================================================
 let audioCtx = null;
 let audioMaster = null;
+let sfxBus = null;
+let voiceBus = null;
 let noiseBufCache = null;
 const savedMute = safeStore.get('g_muted');
 let muted = savedMute === null ? true : (savedMute === '1');
+const savedVoice = safeStore.get('g_voice_on');
+let voiceOn = savedVoice === null ? true : (savedVoice === '1');
+
+// 28 Korean Female Neural Voice Clips (offline ./assets/voice/*.mp3)
+const VOICE_FILES = {
+  go1:        { url: './assets/voice/go1.mp3',        text: '원고!' },
+  go2:        { url: './assets/voice/go2.mp3',        text: '투고!' },
+  go3:        { url: './assets/voice/go3.mp3',        text: '쓰리고! 두 배!' },
+  go4:        { url: './assets/voice/go4.mp3',        text: '포고! 네 배!' },
+  go5:        { url: './assets/voice/go5.mp3',        text: '파이브고! 대박!' },
+  stop:       { url: './assets/voice/stop.mp3',       text: '스톱!' },
+  rev_stop:   { url: './assets/voice/rev_stop.mp3',   text: '역전 스톱!' },
+  win:        { url: './assets/voice/win.mp3',        text: '승리! 대박!' },
+  bankrupt:   { url: './assets/voice/bankrupt.mp3',   text: '파산!' },
+  nagari:     { url: './assets/voice/nagari.mp3',     text: '나가리!' },
+  jjeok:      { url: './assets/voice/jjeok.mp3',      text: '쪽!' },
+  ppeok:      { url: './assets/voice/ppeok.mp3',      text: '아이고, 뻑!' },
+  ddadak:     { url: './assets/voice/ddadak.mp3',     text: '따닥!' },
+  ssak:       { url: './assets/voice/ssak.mp3',       text: '싹쓸이!' },
+  bomb:       { url: './assets/voice/bomb.mp3',       text: '폭탄!' },
+  shake:      { url: './assets/voice/shake.mp3',      text: '흔들기!' },
+  ppeok_eat:  { url: './assets/voice/ppeok_eat.mp3',  text: '뻑 먹기!' },
+  chongtong:  { url: './assets/voice/chongtong.mp3',  text: '총통!' },
+  godori:     { url: './assets/voice/godori.mp3',     text: '고도리!' },
+  bigodori:   { url: './assets/voice/bigodori.mp3',   text: '비고도리!' },
+  samkwang:   { url: './assets/voice/samkwang.mp3',   text: '삼광!' },
+  bisamkwang: { url: './assets/voice/bisamkwang.mp3', text: '비삼광!' },
+  sakwang:    { url: './assets/voice/sakwang.mp3',    text: '사광!' },
+  okwang:     { url: './assets/voice/okwang.mp3',     text: '오광! 대박!' },
+  hongdan:    { url: './assets/voice/hongdan.mp3',    text: '홍단!' },
+  cheongdan:  { url: './assets/voice/cheongdan.mp3',  text: '청단!' },
+  chodan:     { url: './assets/voice/chodan.mp3',     text: '초단!' },
+  meongtta:   { url: './assets/voice/meongtta.mp3',   text: '멍따! 두 배!' }
+};
+
+function goNameKo(cnt) {
+  if (cnt === 1) return '원고!';
+  if (cnt === 2) return '투고!';
+  if (cnt === 3) return '쓰리고!';
+  if (cnt === 4) return '포고!';
+  if (cnt === 5) return '파이브고!';
+  if (cnt === 6) return '식스고!';
+  return cnt + '고!';
+}
+function goVoiceKey(cnt) {
+  if (cnt <= 1) return 'go1';
+  if (cnt === 2) return 'go2';
+  if (cnt === 3) return 'go3';
+  if (cnt === 4) return 'go4';
+  return 'go5';
+}
+
+const voiceBufCache = new Map();
+const voiceLoadingMap = new Map();
+let voiceFetchFailed = false;
+let activeVoiceSource = null;
+let activeHtmlAudio = null;
+let voicePreloadStarted = false;
 
 function ensureAudio() {
   if (muted || (window.LanGame && LanGame.isPaused)) return null;
@@ -1018,14 +1293,172 @@ function ensureAudio() {
       comp.attack.value = 0.002;
       comp.release.value = 0.12;
       const master = audioCtx.createGain();
-      master.gain.value = 0.92;
+      master.gain.value = 0.94;
       master.connect(comp);
       comp.connect(audioCtx.destination);
-      audioMaster = master;
+
+      // SFX sub-bus (supports gentle ducking when voice calls fire)
+      const sBus = audioCtx.createGain();
+      sBus.gain.value = 1.0;
+      sBus.connect(master);
+
+      // Voice sub-bus (presence lift for crisp articulation over percussion)
+      const vBus = audioCtx.createGain();
+      vBus.gain.value = 1.08;
+      const vPresence = audioCtx.createBiquadFilter();
+      vPresence.type = 'highshelf';
+      vPresence.frequency.value = 2600;
+      vPresence.gain.value = 2.6;
+      vBus.connect(vPresence);
+      vPresence.connect(master);
+
+      audioMaster = sBus;
+      sfxBus = sBus;
+      voiceBus = vBus;
     }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (!voicePreloadStarted && voiceOn) {
+      voicePreloadStarted = true;
+      setTimeout(() => preloadPriorityVoices(), 250);
+    }
     return audioCtx;
   } catch (_) { return null; }
+}
+
+function duckSfxBus(durSec) {
+  if (!audioCtx || !sfxBus) return;
+  try {
+    const now = audioCtx.currentTime;
+    const g = sfxBus.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(Math.max(0.5, g.value), now);
+    g.linearRampToValueAtTime(0.62, now + 0.03);
+    g.setTargetAtTime(1.0, now + (durSec || 0.52), 0.18);
+  } catch (_) {}
+}
+
+function stopAllVoices() {
+  if (activeVoiceSource) {
+    try { activeVoiceSource.stop(); } catch (_) {}
+    try { activeVoiceSource.disconnect(); } catch (_) {}
+    activeVoiceSource = null;
+  }
+  if (activeHtmlAudio) {
+    try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (_) {}
+    activeHtmlAudio = null;
+  }
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+}
+
+function loadVoiceBuffer(key) {
+  if (voiceBufCache.has(key)) return Promise.resolve(voiceBufCache.get(key));
+  if (voiceLoadingMap.has(key)) return voiceLoadingMap.get(key);
+  const info = VOICE_FILES[key];
+  if (!info || !audioCtx || voiceFetchFailed) return Promise.resolve(null);
+  const p = fetch(info.url)
+    .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); })
+    .then(ab => audioCtx.decodeAudioData(ab))
+    .then(buf => { voiceBufCache.set(key, buf); voiceLoadingMap.delete(key); return buf; })
+    .catch(() => {
+      voiceLoadingMap.delete(key);
+      if (location.protocol === 'file:') voiceFetchFailed = true;
+      return null;
+    });
+  voiceLoadingMap.set(key, p);
+  return p;
+}
+
+function preloadPriorityVoices() {
+  if (!audioCtx || voiceFetchFailed) return;
+  ['go1', 'go2', 'go3', 'stop', 'jjeok', 'ppeok', 'ddadak', 'ssak', 'bomb', 'godori', 'win'].forEach(k => {
+    loadVoiceBuffer(k);
+  });
+}
+
+function playVoiceViaBuffer(ctx, buf, opts) {
+  stopAllVoices();
+  const isBad = opts && opts.tone === 'bad';
+  const intensity = Math.max(1, Math.min(5, (opts && opts.intensity) || 1));
+  const rateTable = [1.0, 1.03, 1.06, 1.10, 1.14];
+  const volTable  = [0.95, 1.05, 1.15, 1.24, 1.30];
+
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = isBad ? 0.94 : rateTable[intensity - 1];
+
+  const vg = ctx.createGain();
+  vg.gain.value = isBad ? 0.92 : volTable[intensity - 1];
+  src.connect(vg);
+  vg.connect(voiceBus || audioMaster);
+
+  // Stadium echo / reverb send for 3GO+ or big climax moments
+  if (!isBad && intensity >= 3) {
+    const delay = ctx.createDelay(0.5);
+    delay.delayTime.value = 0.115;
+    const fb = ctx.createGain();
+    fb.gain.value = intensity >= 4 ? 0.36 : 0.26;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1850;
+    const wet = ctx.createGain();
+    wet.gain.value = intensity >= 4 ? 0.34 : 0.22;
+    vg.connect(delay);
+    delay.connect(lp);
+    lp.connect(fb);
+    fb.connect(delay);
+    lp.connect(wet);
+    wet.connect(voiceBus || audioMaster);
+  }
+
+  activeVoiceSource = src;
+  src.onended = () => { if (activeVoiceSource === src) activeVoiceSource = null; };
+  duckSfxBus(Math.min(0.95, (buf.duration / src.playbackRate.value) * 0.72));
+  src.start(ctx.currentTime + 0.01);
+}
+
+function playVoiceViaHtmlAudio(info, opts) {
+  stopAllVoices();
+  const isBad = opts && opts.tone === 'bad';
+  const intensity = Math.max(1, Math.min(5, (opts && opts.intensity) || 1));
+  const rateTable = [1.0, 1.03, 1.06, 1.10, 1.14];
+  try {
+    const a = new Audio(info.url);
+    a.playbackRate = isBad ? 0.94 : rateTable[intensity - 1];
+    a.volume = Math.min(1.0, isBad ? 0.85 : (0.86 + (intensity - 1) * 0.035));
+    activeHtmlAudio = a;
+    a.onended = () => { if (activeHtmlAudio === a) activeHtmlAudio = null; };
+    a.play().catch(() => {
+      if (activeHtmlAudio === a) activeHtmlAudio = null;
+      speakCall(info.text, isBad ? { rate: 0.96, pitch: 0.78 } : { rate: 1.16 + intensity * 0.04, pitch: 1.14 + intensity * 0.04 });
+    });
+  } catch (_) {
+    speakCall(info.text, isBad ? { rate: 0.96, pitch: 0.78 } : { rate: 1.2, pitch: 1.18 });
+  }
+}
+
+function playVoiceClip(key, opts) {
+  if (muted || !voiceOn || (window.LanGame && LanGame.isPaused)) return;
+  const info = VOICE_FILES[key];
+  if (!info) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+
+  if (voiceBufCache.has(key)) {
+    playVoiceViaBuffer(ctx, voiceBufCache.get(key), opts);
+    return;
+  }
+  if (!voiceFetchFailed) {
+    loadVoiceBuffer(key).then(buf => {
+      if (muted || !voiceOn || (window.LanGame && LanGame.isPaused)) return;
+      if (buf && audioCtx) {
+        playVoiceViaBuffer(audioCtx, buf, opts);
+      } else {
+        playVoiceViaHtmlAudio(info, opts);
+      }
+    });
+    return;
+  }
+  playVoiceViaHtmlAudio(info, opts);
 }
 
 function getNoiseBuffer(ctx) {
@@ -1038,8 +1471,9 @@ function getNoiseBuffer(ctx) {
   return buf;
 }
 
-// Physical hard plastic Hwatu tile impact ("딱! / 착!")
+// Physical hard plastic Hwatu tile impact ("딱! / 착!") with ±6% humanization
 function hwatuCrack(ctx, t, power = 1.0, pitchScale = 1.0, withFeltThump = true) {
+  pitchScale = pitchScale * (0.94 + Math.random() * 0.12);
   const nb = getNoiseBuffer(ctx);
   // Layer 1: ultra-short high-frequency plastic transient crack (7ms)
   const s1 = ctx.createBufferSource(); s1.buffer = nb;
@@ -1324,15 +1758,29 @@ function playDiscardSfx() {
 }
 
 // 3) Slap onto matching floor card ("때기장 치기 — 짜악! / 딱!")
-function playSlapHitSfx(heavy) {
+function playSlapHitSfx(heavy, highValue) {
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
     // Double-layered crisp tile-on-tile clap
-    hwatuCrack(ctx, now, heavy ? 1.15 : 0.88, 1.08, true);
-    hwatuCrack(ctx, now + 0.011, heavy ? 0.78 : 0.52, 1.24, false);
-    if (heavy) hwatuSlide(ctx, now + 0.008, 0.055, 2400, 1200, 0.14);
+    const pwr = highValue ? 1.24 : (heavy ? 1.15 : 0.88);
+    hwatuCrack(ctx, now, pwr, highValue ? 1.12 : 1.08, true);
+    hwatuCrack(ctx, now + 0.011, highValue ? 0.92 : (heavy ? 0.78 : 0.52), 1.24, false);
+    if (heavy || highValue) hwatuSlide(ctx, now + 0.008, 0.06, 2400, 1200, highValue ? 0.18 : 0.14);
+    if (highValue) {
+      // Crisp golden bell glint for Kwang / Ssangpi / Bird / Kukjin
+      [1318.5, 1975.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.025);
+        g.gain.setValueAtTime(0.0001, now + i * 0.025);
+        g.gain.linearRampToValueAtTime(0.065, now + i * 0.025 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.025 + 0.22);
+        osc.connect(g); g.connect(audioMaster);
+        osc.start(now + i * 0.025); osc.stop(now + i * 0.025 + 0.24);
+      });
+    }
   } catch (_) {}
 }
 
@@ -1373,9 +1821,9 @@ function playCaptureSweepSfx(big) {
   } catch (_) {}
 }
 
-// Extra: Korean Voice Call (Web Speech API, strictly respects muted)
+// Extra: Korean Voice Call (Web Speech API fallback, strictly respects muted & voiceOn)
 function speakCall(text, opts) {
-  if (muted || !text) return;
+  if (muted || !voiceOn || !text) return;
   try {
     if (!('speechSynthesis' in window)) return;
     if (window.LanGame && LanGame.isPaused) return;
@@ -1386,6 +1834,130 @@ function speakCall(text, opts) {
     u.pitch = (opts && opts.pitch) || 1.14;
     u.volume = 0.88;
     window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+// V2.9.0 New Traditional Korean & Arcade Dopamine Instruments
+function playDaejingSfx(power = 1.0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    kkwaenggwari(ctx, now, 1.05, 1.15 * power, true);
+    const sub = ctx.createOscillator(), sg = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(98, now);
+    sub.frequency.exponentialRampToValueAtTime(42, now + 0.85);
+    sg.gain.setValueAtTime(0.32 * power, now);
+    sg.gain.exponentialRampToValueAtTime(0.0008, now + 0.92);
+    sub.connect(sg); sg.connect(audioMaster);
+    sub.start(now); sub.stop(now + 0.95);
+  } catch (_) {}
+}
+
+function playTaepyeongsoFanfare(level = 1) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const seq = level >= 3
+      ? [784.0, 880.0, 1046.5, 1174.7, 1318.5, 1568.0]
+      : (level === 2 ? [784.0, 880.0, 1046.5, 1174.7] : [659.3, 784.0, 1046.5]);
+    seq.forEach((freq, i) => {
+      const t = now + i * (level >= 3 ? 0.068 : 0.075);
+      const osc = ctx.createOscillator();
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = freq * 1.4; bp.Q.value = 1.8;
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.015, t + 0.09);
+      const dur = i === seq.length - 1 ? 0.34 : 0.12;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.095, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      osc.connect(bp); bp.connect(g); g.connect(audioMaster);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    });
+  } catch (_) {}
+}
+
+function playJjeokPopSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const pop = ctx.createOscillator(), pg = ctx.createGain();
+    pop.type = 'sine';
+    pop.frequency.setValueAtTime(290, now);
+    pop.frequency.exponentialRampToValueAtTime(1120, now + 0.055);
+    pop.frequency.exponentialRampToValueAtTime(420, now + 0.11);
+    pg.gain.setValueAtTime(0.0001, now);
+    pg.gain.linearRampToValueAtTime(0.28, now + 0.012);
+    pg.gain.exponentialRampToValueAtTime(0.0008, now + 0.125);
+    pop.connect(pg); pg.connect(audioMaster);
+    pop.start(now); pop.stop(now + 0.13);
+  } catch (_) {}
+}
+
+function playLightningSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const nb = getNoiseBuffer(ctx);
+    const s = ctx.createBufferSource(); s.buffer = nb;
+    const hp = ctx.createBiquadFilter(); hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(4800, now);
+    hp.frequency.exponentialRampToValueAtTime(320, now + 0.32);
+    hp.Q.value = 0.9;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.36, now + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+    s.connect(hp); hp.connect(g); g.connect(audioMaster);
+    s.start(now, Math.random() * 0.2, 0.38);
+  } catch (_) {}
+}
+
+function playBakEscapeSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    [523.3, 659.3, 784.0, 1046.5].forEach((freq, i) => {
+      const t = now + i * 0.055;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.11, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.26);
+      osc.connect(g); g.connect(audioMaster);
+      osc.start(t); osc.stop(t + 0.28);
+    });
+  } catch (_) {}
+}
+
+function playStampSfx(step = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const pScale = 1 + Math.min(5, step) * 0.08;
+    hwatuCrack(ctx, now, 1.05, pScale, true);
+    jangguHit(ctx, now, 'gung', 0.72);
+    if (step >= 2) kkwaenggwari(ctx, now + 0.02, 0.22, 0.65, false);
+  } catch (_) {}
+}
+
+function playPiStealSfx() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    hwatuSlide(ctx, now, 0.14, 2400, 950, 0.20);
+    playCoinDropSfx(2);
   } catch (_) {}
 }
 
@@ -1514,12 +2086,13 @@ function playShakeSfx() {
   } catch (_) {}
 }
 
-// 9) Jjeok ("딱-짜악! + 덩-기덕!")
+// 9) Jjeok ("딱-짜악! + 쪽 팝 + 덩-기덕!")
 function playJjeokSfx() {
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
+    playJjeokPopSfx();
     hwatuCrack(ctx, now, 1.05, 1.15, true);
     hwatuCrack(ctx, now + 0.105, 1.25, 1.32, true);
     jangguHit(ctx, now + 0.16, 'chae', 0.9);
@@ -1528,7 +2101,7 @@ function playJjeokSfx() {
   } catch (_) {}
 }
 
-// 10) Ppeok ("탁-탁-퍽!! + 두우웅...")
+// 10) Ppeok ("탁-탁-퍽!! + 벼락 + 두우웅...")
 function playPpeokSfx() {
   const ctx = ensureAudio();
   if (!ctx) return;
@@ -1537,12 +2110,13 @@ function playPpeokSfx() {
     hwatuCrack(ctx, now, 0.85, 0.92, true);
     hwatuCrack(ctx, now + 0.095, 0.95, 0.82, true);
     hwatuCrack(ctx, now + 0.19, 1.20, 0.68, true);
+    playLightningSfx();
     jangguHit(ctx, now + 0.20, 'gung', 1.1);
     kkwaenggwari(ctx, now + 0.22, 0.55, 0.85, true);
   } catch (_) {}
 }
 
-// 11) Tdadak ("따-닥!! + 덩-챙!!")
+// 11) Tdadak ("따-닥!! + 번개 + 덩-챙!!")
 function playTdadakSfx() {
   const ctx = ensureAudio();
   if (!ctx) return;
@@ -1550,6 +2124,7 @@ function playTdadakSfx() {
     const now = ctx.currentTime;
     hwatuCrack(ctx, now, 1.15, 1.12, true);
     hwatuCrack(ctx, now + 0.095, 1.35, 1.28, true);
+    playLightningSfx();
     hwatuSlide(ctx, now + 0.14, 0.14, 1600, 3900, 0.26);
     jangguHit(ctx, now + 0.17, 'gung', 1.1);
     jangguHit(ctx, now + 0.24, 'chae', 1.05);
@@ -1586,18 +2161,28 @@ function playSsakSfx() {
   } catch (_) {}
 }
 
-// 14) GO ("두둥! 딱!" / 3-GO+: "두두둥-챙!!")
+// 14) GO ("원고: 북2", "투고: 북3", "쓰리고: 북+꽹과리+태평소", "포고+: 대징+번개+풀팡파르")
 function playGoSfx(cnt) {
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    if (cnt >= 3) {
-      jangguHit(ctx, now, 'gung', 1.0);
-      jangguHit(ctx, now + 0.10, 'gung', 1.15);
+    if (cnt >= 4) {
+      playLightningSfx();
+      playDaejingSfx(1.25);
+      jangguHit(ctx, now, 'gung', 1.2);
+      jangguHit(ctx, now + 0.09, 'gung', 1.28);
+      jangguHit(ctx, now + 0.18, 'gung', 1.36);
+      jangguHit(ctx, now + 0.19, 'chae', 1.2);
+      kkwaenggwari(ctx, now + 0.20, 0.48, 1.05, false);
+      setTimeout(() => playTaepyeongsoFanfare(3), 120);
+    } else if (cnt === 3) {
+      jangguHit(ctx, now, 'gung', 1.05);
+      jangguHit(ctx, now + 0.10, 'gung', 1.18);
       jangguHit(ctx, now + 0.20, 'gung', 1.3);
       jangguHit(ctx, now + 0.21, 'chae', 1.15);
       kkwaenggwari(ctx, now + 0.22, 0.42, 1.0, false);
+      setTimeout(() => playTaepyeongsoFanfare(1), 110);
     } else if (cnt === 2) {
       jangguHit(ctx, now, 'gung', 1.05);
       jangguHit(ctx, now + 0.11, 'gung', 1.15);
@@ -1666,16 +2251,37 @@ function playLoseSfx() {
 const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
 const soundBtn = document.getElementById('soundBtn');
+const voiceBtn = document.getElementById('voiceBtn');
+function renderVoice() {
+  if (!voiceBtn) return;
+  voiceBtn.classList.toggle('active', voiceOn && !muted);
+  voiceBtn.classList.toggle('voice-off', !voiceOn || muted);
+  voiceBtn.setAttribute('data-tooltip', voiceOn ? '성우 음성 끄기' : '성우 음성 켜기');
+}
 function renderSound() {
   soundBtn.innerHTML = muted ? ICON_SOUND_OFF : ICON_SOUND_ON;
   soundBtn.setAttribute('data-tooltip', muted ? '효과음 켜기' : '효과음 끄기');
+  renderVoice();
 }
 soundBtn.onclick = () => {
   muted = !muted;
   safeStore.set('g_muted', muted ? '1' : '0');
+  if (muted) stopAllVoices();
   renderSound();
-  if (!muted) playSlapHitSfx(false);
+  if (!muted) playSlapHitSfx(false, false);
 };
+if (voiceBtn) {
+  voiceBtn.onclick = () => {
+    voiceOn = !voiceOn;
+    safeStore.set('g_voice_on', voiceOn ? '1' : '0');
+    renderVoice();
+    if (!voiceOn) stopAllVoices();
+    else if (!muted) {
+      ensureAudio();
+      playVoiceClip('go1', { intensity: 1 });
+    }
+  };
+}
 renderSound();
 
 // ============================================================
@@ -1812,11 +2418,15 @@ if (isLan) {
   money[1 - myIdx] = _initRec.peerMoney;
 }
 
+let soloWinStreak = Math.max(0, parseInt(safeStore.get('ggo_streak', '0'), 10) || 0);
+let lanWinStreak = 0;
+
 function saveSoloWallet() {
   if (isLan) return;
   safeStore.set('ggo_money', String(Math.max(0, money[myIdx])));
   safeStore.set('ggo_bankrupt', String(bankruptCnt));
   safeStore.set('ggo_solo_rec', JSON.stringify(soloRec));
+  safeStore.set('ggo_streak', String(soloWinStreak));
 }
 
 function saveLanRecords() {
@@ -2098,18 +2708,313 @@ function showBanner(txt) {
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(() => el.classList.remove('show'), 1350);
 }
+let miniBannerTimer = null;
+function showMiniBanner(txt) {
+  const el = document.getElementById('miniBanner');
+  if (!el) return;
+  el.textContent = txt;
+  el.classList.add('show');
+  clearTimeout(miniBannerTimer);
+  miniBannerTimer = setTimeout(() => el.classList.remove('show'), 1450);
+}
 function showToast(msg) { document.getElementById('eventToast').textContent = msg; }
+
+let finaleTimers = [];
+function clearFinaleOverlay() {
+  finaleTimers.forEach(id => clearTimeout(id));
+  finaleTimers = [];
+  const ov = document.getElementById('finaleOv');
+  const tot = document.getElementById('finaleTotal');
+  if (ov) ov.classList.remove('show', 'bad');
+  if (tot) tot.classList.remove('show');
+}
 
 function hideFxStage() {
   clearTimeout(fxTimer);
   clearTimeout(shakeTimer);
   clearTimeout(thumpTimer);
+  clearFinaleOverlay();
   const st = document.getElementById('fxStage');
   const tbl = document.getElementById('tableMain');
   const sl = document.getElementById('slapLayer');
-  if (st) st.classList.remove('show');
-  if (tbl) tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft', 'fx-thump');
+  if (st) st.classList.remove('show', 'fx-fever-stamp');
+  if (tbl) tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft', 'fx-thump', 'ssak-sweep');
   if (sl) sl.textContent = '';
+}
+
+let activeFeverLevel = -1;
+function updateFeverVisual(level) {
+  const layer = document.getElementById('feverLayer');
+  if (!layer) return;
+  const lv = over ? 0 : Math.min(3, Math.max(0, level | 0));
+  if (lv === activeFeverLevel) return;
+  activeFeverLevel = lv;
+  if (lv === 0) { layer.innerHTML = ''; return; }
+  const count = lv === 1 ? 8 : (lv === 2 ? 14 : 22);
+  const colors = lv === 1
+    ? ['#fde047', '#fef08a']
+    : (lv === 2 ? ['#fb923c', '#facc15', '#fef08a'] : ['#ef4444', '#fb923c', '#fde047', '#ffffff']);
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    const left = (4 + Math.random() * 92).toFixed(1);
+    const sz = lv >= 3 ? (4 + Math.random() * 5).toFixed(1) : (3 + Math.random() * 3.5).toFixed(1);
+    const dur = (2.4 + Math.random() * 1.9).toFixed(2);
+    const delay = (Math.random() * 2.2).toFixed(2);
+    const drift = Math.round((Math.random() - 0.5) * 60);
+    const col = colors[i % colors.length];
+    html += `<span class="fever-ember" style="left:${left}%;width:${sz}px;height:${sz}px;background:${col};box-shadow:0 0 ${lv >= 3 ? 12 : 7}px ${col};--fd:${dur}s;--fdelay:-${delay}s;--fx:${drift}px;"></span>`;
+  }
+  layer.innerHTML = html;
+}
+
+function triggerLightningFlash() {
+  const tbl = document.getElementById('tableMain');
+  if (!tbl) return;
+  const fl = document.createElement('div');
+  fl.className = 'fx-lightning';
+  tbl.appendChild(fl);
+  setTimeout(() => fl.remove(), 420);
+}
+
+function isHighValueCard(cd) {
+  return !!(cd && (cd.t === 'g' || cd.bird || cd.rainBird || cd.kukjin || cd.pi === 2));
+}
+
+function getCapZoneRect(playerIdx) {
+  const id = playerIdx === myIdx ? 'meCaps' : 'opCaps';
+  const el = document.getElementById(id);
+  return el ? el.getBoundingClientRect() : null;
+}
+
+function flyCardsToCaptureZone(cards, playerIdx) {
+  const tbl = document.getElementById('tableMain');
+  const layer = document.getElementById('slapLayer');
+  const destRect = getCapZoneRect(playerIdx);
+  if (!tbl || !layer || !destRect || !cards || !cards.length) return;
+  const tr = tbl.getBoundingClientRect();
+  const sample = cards.filter(c => c && !c.blank).slice(0, 4);
+  const startCx = tr.width * 0.5 - 15;
+  const startCy = tr.height * 0.44 - 24;
+  const destX = destRect.left - tr.left + Math.min(destRect.width * 0.42, 110);
+  const destY = destRect.top - tr.top + destRect.height * 0.5 - 24;
+  sample.forEach((cd, i) => {
+    const el = document.createElement('div');
+    el.className = 'cap-fly';
+    el.innerHTML = cardHtml(cd, 'sm');
+    layer.appendChild(el);
+    const ox = (i - (sample.length - 1) / 2) * 20;
+    const oy = Math.abs(i - (sample.length - 1) / 2) * 6;
+    try {
+      const anim = el.animate([
+        { transform: `translate3d(${startCx + ox}px, ${startCy + oy}px, 0) scale(1.18) rotate(${(i - 1) * 7}deg)`, opacity: 1 },
+        { transform: `translate3d(${destX + i * 8}px, ${destY}px, 0) scale(0.92) rotate(0deg)`, opacity: 0.7 }
+      ], { duration: 290, delay: i * 38, easing: 'cubic-bezier(0.24, 0.85, 0.34, 1)', fill: 'forwards' });
+      anim.onfinish = () => el.remove();
+      anim.oncancel = () => el.remove();
+      setTimeout(() => el.remove(), 480);
+    } catch (_) { el.remove(); }
+  });
+}
+
+function flyStealPiVisual(victimIdx, thiefIdx, count) {
+  if (!count || count <= 0) return;
+  const tbl = document.getElementById('tableMain');
+  const layer = document.getElementById('slapLayer');
+  const vRect = getCapZoneRect(victimIdx);
+  const tRect = getCapZoneRect(thiefIdx);
+  if (!tbl || !layer || !vRect || !tRect) return;
+  const tr = tbl.getBoundingClientRect();
+  const sx = vRect.left - tr.left + Math.min(vRect.width * 0.65, 180);
+  const sy = vRect.top - tr.top + vRect.height * 0.5 - 24;
+  const tx = tRect.left - tr.left + Math.min(tRect.width * 0.55, 140);
+  const ty = tRect.top - tr.top + tRect.height * 0.5 - 24;
+  playPiStealSfx();
+  for (let i = 0; i < Math.min(count, 2); i++) {
+    const el = document.createElement('div');
+    el.className = 'cap-fly';
+    el.innerHTML = '<div class="hw back sm"></div>';
+    layer.appendChild(el);
+    try {
+      const anim = el.animate([
+        { transform: `translate3d(${sx}px, ${sy}px, 0) scale(1.1) rotate(-12deg)`, opacity: 1 },
+        { transform: `translate3d(${(sx + tx) * 0.5 + 36}px, ${(sy + ty) * 0.5}px, 0) scale(1.26) rotate(8deg)`, opacity: 1 },
+        { transform: `translate3d(${tx}px, ${ty}px, 0) scale(0.9) rotate(0deg)`, opacity: 0.7 }
+      ], { duration: 400, delay: i * 90, easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)', fill: 'forwards' });
+      anim.onfinish = () => el.remove();
+      anim.oncancel = () => el.remove();
+      setTimeout(() => el.remove(), 620);
+    } catch (_) { el.remove(); }
+  }
+  const badge = document.createElement('div');
+  badge.className = 'steal-badge';
+  badge.textContent = thiefIdx === myIdx ? `피 +${count}` : `피 -${count}`;
+  badge.style.left = Math.round(tx + 16) + 'px';
+  badge.style.top = Math.round(ty) + 'px';
+  layer.appendChild(badge);
+  setTimeout(() => badge.remove(), 800);
+}
+
+let lastRenderedScore = [0, 0];
+function spawnScoreFloat(playerIdx, delta) {
+  if (!delta || delta <= 0) return;
+  const tbl = document.getElementById('tableMain');
+  const ptsEl = document.getElementById(playerIdx === myIdx ? 'mePtsEl' : 'opPtsEl');
+  if (ptsEl) {
+    ptsEl.classList.remove('pts-pop');
+    void ptsEl.offsetWidth;
+    ptsEl.classList.add('pts-pop');
+  }
+  if (!tbl || !ptsEl) return;
+  const tr = tbl.getBoundingClientRect();
+  const pr = ptsEl.getBoundingClientRect();
+  const pop = document.createElement('div');
+  pop.className = 'score-float';
+  pop.textContent = `+${delta}점!`;
+  pop.style.left = Math.round(pr.left - tr.left + pr.width * 0.5 + 18) + 'px';
+  pop.style.top = Math.round(pr.top - tr.top + pr.height * 0.2) + 'px';
+  tbl.appendChild(pop);
+  setTimeout(() => pop.remove(), 900);
+}
+
+function pulseMultBadge() {
+  const el = document.getElementById('meMultEl');
+  if (!el) return;
+  el.classList.remove('mult-pop');
+  void el.offsetWidth;
+  el.classList.add('mult-pop');
+}
+
+function detectHandComboChance(card, playerIdx) {
+  if (!card || card.blank) return '';
+  const fms = floor.filter(f => f.m === card.m);
+  if (!fms.length) return '';
+  const gain = fms.length === 3 ? [card, ...fms] : [card, ...fms.slice(0, 1)];
+  const cur = scoreOf(caps[playerIdx], playerIdx);
+  const sim = scoreOf([...caps[playerIdx], ...gain], playerIdx);
+  if (sim.g === 5 && cur.g < 5) return '오광';
+  if (sim.g === 4 && cur.g < 4) return '사광';
+  if (sim.birds === 3 && cur.birds < 3) return '고도리';
+  if (sim.birds === 2 && sim.hasRainBird && !(cur.birds === 2 && cur.hasRainBird)) return '비고도리';
+  if (sim.g === 3 && cur.g < 3) return sim.tags.includes('비삼광') ? '비삼광' : '삼광';
+  if (sim.r === 3 && cur.r < 3) return '홍단';
+  if (sim.b === 3 && cur.b < 3) return '청단';
+  if (sim.c === 3 && cur.c < 3) return '초단';
+  if (sim.y >= 7 && cur.y < 7) return '멍따';
+  return '';
+}
+
+function detectNewComboEvent(prevSc, newSc, playerIdx) {
+  const list = caps[playerIdx];
+  const actor = playerIdx === myIdx ? '' : (isLan ? '상대 ' : 'AI ');
+  const found = [];
+  if (newSc.g === 5 && prevSc.g < 5) {
+    found.push({ prio: 100, kind: 'kwang', voice: 'okwang', title: `${actor}오광! +15점`, label: '오광', sub: '전설의 오광 달성!', cards: list.filter(c => c.t === 'g'), duration: 1600, shake: 'heavy', particles: 'gold', lightning: true, sfx: () => { playDaejingSfx(1.25); playTaepyeongsoFanfare(3); } });
+  } else if (newSc.g === 4 && prevSc.g < 4) {
+    found.push({ prio: 90, kind: 'kwang', voice: 'sakwang', title: `${actor}사광! +4점`, label: '사광', sub: '광 4장 완성!', cards: list.filter(c => c.t === 'g'), duration: 1300, shake: 'heavy', particles: 'gold', sfx: () => playTaepyeongsoFanfare(2) });
+  }
+  if (newSc.birds === 3 && prevSc.birds < 3) {
+    found.push({ prio: 85, kind: 'godori', voice: 'godori', title: `${actor}고도리! +5점`, label: '고도리', sub: '꾀꼬리 · 두견새 · 기러기 비상!', cards: list.filter(c => c.bird), duration: 1350, shake: 'heavy', particles: 'feather', sfx: () => playTaepyeongsoFanfare(2) });
+  } else if (newSc.birds === 2 && newSc.hasRainBird && !(prevSc.birds === 2 && prevSc.hasRainBird)) {
+    found.push({ prio: 72, kind: 'godori', voice: 'bigodori', title: `${actor}비고도리! +3점`, label: '비고도리', sub: '새 2마리 + 비 제비 완성!', cards: list.filter(c => c.bird || c.rainBird), duration: 1250, shake: 'soft', particles: 'feather', sfx: () => playTaepyeongsoFanfare(1) });
+  }
+  if (newSc.g === 3 && prevSc.g < 3) {
+    const isBi = newSc.tags.includes('비삼광');
+    found.push({ prio: 68, kind: 'kwang', voice: isBi ? 'bisamkwang' : 'samkwang', title: `${actor}${isBi ? '비삼광! +2점' : '삼광! +3점'}`, label: isBi ? '비삼광' : '삼광', sub: isBi ? '비광 포함 삼광 완성' : '찬란한 삼광 완성!', cards: list.filter(c => c.t === 'g'), duration: 1250, shake: 'soft', particles: 'gold', sfx: () => playTaepyeongsoFanfare(1) });
+  }
+  if (newSc.r === 3 && prevSc.r < 3) {
+    found.push({ prio: 62, kind: 'hongdan', voice: 'hongdan', title: `${actor}홍단! +3점`, label: '홍단', sub: '붉은 띠 석 장 완성!', cards: list.filter(c => c.rib === 'r'), duration: 1200, shake: 'soft', particles: 'ribbon', sfx: () => playTaepyeongsoFanfare(1) });
+  }
+  if (newSc.b === 3 && prevSc.b < 3) {
+    found.push({ prio: 62, kind: 'cheongdan', voice: 'cheongdan', title: `${actor}청단! +3점`, label: '청단', sub: '푸른 띠 석 장 완성!', cards: list.filter(c => c.rib === 'b'), duration: 1200, shake: 'soft', particles: 'ribbon', sfx: () => playTaepyeongsoFanfare(1) });
+  }
+  if (newSc.c === 3 && prevSc.c < 3) {
+    found.push({ prio: 62, kind: 'chodan', voice: 'chodan', title: `${actor}초단! +3점`, label: '초단', sub: '초록 띠 석 장 완성!', cards: list.filter(c => c.rib === 'c'), duration: 1200, shake: 'soft', particles: 'ribbon', sfx: () => playTaepyeongsoFanfare(1) });
+  }
+  if (newSc.y >= 7 && prevSc.y < 7) {
+    found.push({ prio: 78, kind: 'meongtta', voice: 'meongtta', title: `${actor}멍따! ×2`, label: '멍따', sub: '열끗 7장 달성 · 점수 두 배!', cards: list.filter(c => c.t === 'y' && !(c.kukjin && newSc.useKukjinPi)).slice(0, 4), duration: 1300, shake: 'heavy', particles: 'gold', sfx: () => playTaepyeongsoFanfare(2) });
+  }
+  if (!found.length) return null;
+  found.sort((a, b) => b.prio - a.prio);
+  const top = found[0];
+  if (found.length > 1) {
+    top.sub += ' · ' + found.slice(1).map(x => x.label).join('·') + ' 동시 완성!';
+  }
+  top.mode = 'fan';
+  top.tone = playerIdx === myIdx ? 'good' : 'bad';
+  return top;
+}
+
+function playVictoryFinale(info, onDone) {
+  const seq = matchSeq;
+  clearFinaleOverlay();
+  const ov = document.getElementById('finaleOv');
+  const stEl = document.getElementById('finaleStreak');
+  const tiEl = document.getElementById('finaleTitle');
+  const chipsEl = document.getElementById('finaleStamps');
+  const totEl = document.getElementById('finaleTotal');
+  if (!ov || !tiEl || !chipsEl || !totEl) { if (onDone) onDone(); return; }
+
+  const isWin = !!info.isMeWin;
+  ov.classList.toggle('bad', !isWin);
+  if (info.streak >= 2 && isWin && stEl) {
+    stEl.textContent = `${info.streak}연승 중!`;
+    stEl.style.display = '';
+  } else if (stEl) {
+    stEl.style.display = 'none';
+  }
+  tiEl.textContent = info.headline;
+  chipsEl.innerHTML = '';
+  totEl.classList.remove('show');
+  totEl.textContent = '';
+  ov.classList.add('show');
+
+  // Voice selection
+  if (info.bankruptTarget) {
+    playVoiceClip('bankrupt', { intensity: isWin ? 4 : 1, tone: isWin ? 'good' : 'bad' });
+    if (!isWin) playDaejingSfx(1.2);
+  } else if (isWin && info.isReverse) {
+    playVoiceClip('rev_stop', { intensity: 4 });
+  } else if (isWin) {
+    playVoiceClip('win', { intensity: info.streak >= 2 ? 4 : 3 });
+  } else {
+    playVoiceClip('stop', { tone: 'bad', intensity: 1 });
+  }
+
+  const stamps = [`기본 ${info.fs.base}점`];
+  if (goCnt[info.winIdx] > 0 && goCnt[info.winIdx] < 3) stamps.push(`${goNameKo(goCnt[info.winIdx]).replace('!', '')} +${goCnt[info.winIdx]}`);
+  (info.fs.extras || []).forEach(x => stamps.push(x));
+
+  const stepGap = isWin ? 140 : 100;
+  stamps.forEach((lbl, idx) => {
+    const tid = setTimeout(() => {
+      if (seq !== matchSeq) return;
+      const chip = document.createElement('span');
+      chip.className = 'finale-chip';
+      chip.textContent = lbl;
+      chipsEl.appendChild(chip);
+      if (isWin) playStampSfx(idx);
+    }, 120 + idx * stepGap);
+    finaleTimers.push(tid);
+  });
+
+  const totDelay = 160 + stamps.length * stepGap;
+  const signWon = (isWin ? '+' : '-') + formatWon(info.transfer);
+  finaleTimers.push(setTimeout(() => {
+    if (seq !== matchSeq) return;
+    totEl.textContent = `${info.fs.total}점 · ${signWon}`;
+    totEl.classList.add('show');
+    if (isWin) {
+      playStampSfx(stamps.length + 1);
+      if (info.fs.total >= 15 || info.bankruptTarget) triggerLightningFlash();
+    }
+  }, totDelay));
+
+  const endDelay = totDelay + (isWin ? 680 : 520);
+  finaleTimers.push(setTimeout(() => {
+    if (seq !== matchSeq) return;
+    clearFinaleOverlay();
+    if (onDone) onDone();
+  }, endDelay));
 }
 
 function getHandOriginRect(playerIdx, cardId) {
@@ -2130,29 +3035,38 @@ function getDeckOriginRect() {
   return deckEl ? deckEl.getBoundingClientRect() : null;
 }
 
-function spawnSlapImpact(cx, cy) {
+function spawnSlapImpact(cx, cy, highValue) {
   const layer = document.getElementById('slapLayer');
   if (!layer) return;
   const ring = document.createElement('div');
-  ring.className = 'slap-ring';
+  ring.className = 'slap-ring' + (highValue ? ' high' : '');
   ring.style.left = cx + 'px';
   ring.style.top = cy + 'px';
   layer.appendChild(ring);
-  setTimeout(() => ring.remove(), 420);
+  setTimeout(() => ring.remove(), 460);
 
-  // Floating hit callout ("짜악!" / "딱!" / "짝!")
-  const words = ['짜악!', '딱!', '짝!', '촥!'];
+  if (highValue) {
+    const ring2 = document.createElement('div');
+    ring2.className = 'slap-ring';
+    ring2.style.left = cx + 'px';
+    ring2.style.top = cy + 'px';
+    setTimeout(() => { layer.appendChild(ring2); setTimeout(() => ring2.remove(), 300); }, 70);
+  }
+
+  // Floating hit callout ("짜악!!" / "꿀꺽!" / "딱!" / "짝!")
+  const words = highValue ? ['짜악!!', '꿀꺽!', '대박!'] : ['짜악!', '딱!', '짝!', '촥!'];
   const pop = document.createElement('div');
-  pop.className = 'slap-word';
+  pop.className = 'slap-word' + (highValue ? ' high' : '');
   pop.textContent = words[Math.floor(Math.random() * words.length)];
   pop.style.left = cx + 'px';
   pop.style.top = (cy - 18) + 'px';
   layer.appendChild(pop);
-  setTimeout(() => pop.remove(), 520);
+  setTimeout(() => pop.remove(), highValue ? 640 : 520);
 
-  for (let i = 0; i < 10; i++) {
-    const ang = (Math.PI * 2 * i) / 10 + (Math.random() * 0.35 - 0.175);
-    const dist = 20 + Math.random() * 24;
+  const spCnt = highValue ? 14 : 10;
+  for (let i = 0; i < spCnt; i++) {
+    const ang = (Math.PI * 2 * i) / spCnt + (Math.random() * 0.35 - 0.175);
+    const dist = (highValue ? 28 : 20) + Math.random() * (highValue ? 32 : 24);
     const sp = document.createElement('div');
     sp.className = 'slap-spark';
     sp.style.left = cx + 'px';
@@ -2160,7 +3074,7 @@ function spawnSlapImpact(cx, cy) {
     sp.style.setProperty('--sx', Math.round(Math.cos(ang) * dist) + 'px');
     sp.style.setProperty('--sy', Math.round(Math.sin(ang) * dist) + 'px');
     layer.appendChild(sp);
-    setTimeout(() => sp.remove(), 340);
+    setTimeout(() => sp.remove(), highValue ? 400 : 340);
   }
 }
 
@@ -2200,8 +3114,15 @@ function flyAndSlapCard(opts, onLanded) {
     hiddenFloorIds.delete(opts.card.id);
     const curDest = document.querySelector(`#floorGrid .hw[data-id="${opts.card.id}"]`);
     if (curDest) curDest.style.visibility = '';
-    if (opts.isMatch) playSlapHitSfx(true);
+    const isHigh = !!opts.highValue;
+    if (opts.isMatch) playSlapHitSfx(true, isHigh);
     else playDiscardSfx();
+    const doAfterImpact = () => {
+      if (seq !== matchSeq) return;
+      if (onLanded) {
+        try { onLanded(); } catch (_) { setBusy(false); render(); }
+      }
+    };
     if (opts.isMatch && opts.targetCardId != null) {
       const hitNode = document.querySelector(`#floorGrid .hw[data-id="${opts.targetCardId}"]`);
       if (hitNode) {
@@ -2220,11 +3141,12 @@ function flyAndSlapCard(opts, onLanded) {
       if (tbl && curDest) {
         const tr = tbl.getBoundingClientRect();
         const dr = curDest.getBoundingClientRect();
-        spawnSlapImpact(dr.left - tr.left + dr.width * 0.5, dr.top - tr.top + dr.height * 0.5);
+        spawnSlapImpact(dr.left - tr.left + dr.width * 0.5, dr.top - tr.top + dr.height * 0.5, isHigh);
       }
-    }
-    if (onLanded) {
-      try { onLanded(); } catch (_) { setBusy(false); render(); }
+      // Subtle 42ms hit-stop for visceral card slap weight
+      setTimeout(doAfterImpact, isHigh ? 58 : 42);
+    } else {
+      doAfterImpact();
     }
   };
 
@@ -2242,21 +3164,44 @@ function flyAndSlapCard(opts, onLanded) {
   const dx = dr.left - tr.left;
   const dy = dr.top - tr.top;
   const mx = (sx + dx) * 0.5;
-  const my = Math.min(sy, dy) - (opts.fromDeck ? 32 : 38);
+  const my = Math.min(sy, dy) - (opts.fromDeck ? 36 : 40);
   const tilt = opts.tiltDeg || 0;
+
+  // Spawn 2 faint ghost motion trails along the arc
+  if (opts.isMatch || opts.isSuspense) {
+    [0.28, 0.56].forEach((frac, ti) => {
+      const tx = sx + (dx - sx) * frac;
+      const ty = sy + (dy - sy) * frac - Math.sin(frac * Math.PI) * 32;
+      setTimeout(() => {
+        if (seq !== matchSeq) return;
+        const trEl = document.createElement('div');
+        trEl.className = 'slap-trail';
+        trEl.style.setProperty('--tt', `translate3d(${Math.round(tx)}px,${Math.round(ty)}px,0) rotate(${Math.round(tilt * frac)}deg)`);
+        layer.appendChild(trEl);
+        setTimeout(() => trEl.remove(), 230);
+      }, ti * 60);
+    });
+  }
 
   const flyWrap = document.createElement('div');
   flyWrap.className = 'slap-fly';
   flyWrap.innerHTML = cardHtml(opts.card);
   layer.appendChild(flyWrap);
 
-  const keyframes = opts.fromDeck ? [
+  const isSusp = !!(opts.fromDeck && opts.isSuspense);
+  const keyframes = opts.fromDeck ? (isSusp ? [
+    { transform: `translate3d(${sx}px, ${sy}px, 0) scaleX(0.20) scaleY(0.96) rotate(-14deg)`, offset: 0 },
+    { transform: `translate3d(${mx}px, ${my - 14}px, 0) scale(1.36) rotate(12deg)`, offset: 0.42 },
+    { transform: `translate3d(${mx + (dx - mx) * 0.35}px, ${my - 8}px, 0) scale(1.32) rotate(-6deg)`, offset: 0.62 },
+    { transform: `translate3d(${dx}px, ${dy - 10}px, 0) scale(1.12) rotate(${tilt}deg)`, offset: 0.86 },
+    { transform: `translate3d(${dx}px, ${dy}px, 0) scale(1) rotate(${tilt}deg)`, offset: 1 }
+  ] : [
     { transform: `translate3d(${sx}px, ${sy}px, 0) scaleX(0.22) scaleY(0.96) rotate(-8deg)`, offset: 0 },
     { transform: `translate3d(${mx}px, ${my}px, 0) scale(1.24) rotate(${tilt * 0.4}deg)`, offset: 0.45 },
     { transform: `translate3d(${dx}px, ${dy - 8}px, 0) scale(1.09) rotate(${tilt}deg)`, offset: 0.84 },
     { transform: `translate3d(${dx}px, ${dy + 1}px, 0) scale(0.96) rotate(${tilt}deg)`, offset: 0.94 },
     { transform: `translate3d(${dx}px, ${dy}px, 0) scale(1) rotate(${tilt}deg)`, offset: 1 }
-  ] : [
+  ]) : [
     { transform: `translate3d(${sx}px, ${sy}px, 0) scale(1.02) rotate(0deg)`, offset: 0 },
     { transform: `translate3d(${mx}px, ${my}px, 0) scale(1.25) rotate(${tilt * 0.5}deg)`, offset: 0.45 },
     { transform: `translate3d(${dx}px, ${dy - 9}px, 0) scale(1.09) rotate(${tilt}deg)`, offset: 0.84 },
@@ -2271,15 +3216,16 @@ function flyAndSlapCard(opts, onLanded) {
     flyWrap.remove();
     finalize();
   };
+  const flyDur = opts.fromDeck ? (isSusp ? 410 : 310) : 265;
   try {
     const anim = flyWrap.animate(keyframes, {
-      duration: opts.fromDeck ? 310 : 265,
+      duration: flyDur,
       easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)',
       fill: 'forwards'
     });
     anim.onfinish = finish;
     anim.oncancel = finish;
-    setTimeout(finish, opts.fromDeck ? 360 : 320);
+    setTimeout(finish, flyDur + 60);
   } catch (_) {
     finish();
   }
@@ -2300,6 +3246,7 @@ function showSpecialFx(opts, onDone) {
   void st.offsetWidth; // restart animations cleanly
 
   st.dataset.kind = opts.kind || 'jjeok';
+  st.classList.toggle('fx-fever-stamp', !!opts.feverStamp);
   titleEl.textContent = opts.title || '';
   subEl.textContent = opts.sub || '';
   subEl.style.display = opts.sub ? '' : 'none';
@@ -2362,6 +3309,26 @@ function showSpecialFx(opts, onDone) {
         const h = 14 + (i % 3) * 7;
         sparks += `<span class="fx-shard" style="--px:${px}px;--py:${py}px;--pd:${pd}ms;--pr:${pr}deg;width:${w}px;height:${h}px;"></span>`;
       }
+    } else if (opts.particles === 'feather') {
+      for (let i = 0; i < 20; i++) {
+        const angle = (Math.PI * 2 * i / 20) + (Math.random() - 0.5) * 0.25;
+        const dist = 110 + Math.random() * 150;
+        const px = Math.round(Math.cos(angle) * dist);
+        const py = Math.round(Math.sin(angle) * dist * 0.72 - 14);
+        const pd = Math.round(Math.random() * 120);
+        const pr = Math.round(140 + Math.random() * 260);
+        sparks += `<span class="fx-feather" style="--px:${px}px;--py:${py}px;--pd:${pd}ms;--pr:${pr}deg;"></span>`;
+      }
+    } else if (opts.particles === 'ribbon') {
+      for (let i = 0; i < 18; i++) {
+        const angle = (Math.PI * 2 * i / 18) + (Math.random() - 0.5) * 0.22;
+        const dist = 115 + Math.random() * 140;
+        const px = Math.round(Math.cos(angle) * dist);
+        const py = Math.round(Math.sin(angle) * dist);
+        const pd = Math.round(Math.random() * 90);
+        const pr = Math.round((Math.random() - 0.5) * 360);
+        sparks += `<span class="fx-ribbon" style="--px:${px}px;--py:${py}px;--pd:${pd}ms;--pr:${pr}deg;--ps:1.1;"></span>`;
+      }
     } else {
       for (let i = 0; i < sparkCnt; i++) {
         const angle = (Math.PI * 2 * i / sparkCnt) + (Math.random() - 0.5) * 0.25;
@@ -2381,6 +3348,13 @@ function showSpecialFx(opts, onDone) {
   }
 
   st.classList.add('show');
+  if (opts.lightning) triggerLightningFlash();
+  if (opts.kind === 'ssak' && tbl) {
+    tbl.classList.remove('ssak-sweep');
+    void tbl.offsetWidth;
+    tbl.classList.add('ssak-sweep');
+    setTimeout(() => tbl.classList.remove('ssak-sweep'), 620);
+  }
   if (tbl && opts.shake) {
     tbl.classList.add(opts.shake === 'heavy' ? 'fx-shake-heavy' : 'fx-shake-soft');
     shakeTimer = setTimeout(() => tbl.classList.remove('fx-shake-heavy', 'fx-shake-soft'), 560);
@@ -2391,7 +3365,17 @@ function showSpecialFx(opts, onDone) {
   } else if (opts.sfx) {
     opts.sfx();
   }
-  if (opts.title) {
+  const kindToVoice = {
+    bomb: 'bomb', shake: 'shake', jjeok: 'jjeok', ppeok: 'ppeok',
+    ddadak: 'ddadak', 'ppeok-eat': 'ppeok_eat', ssak: 'ssak'
+  };
+  const vKey = opts.voiceKey || opts.voice || kindToVoice[opts.kind];
+  if (vKey) {
+    playVoiceClip(vKey, {
+      intensity: opts.voiceIntensity || (isBad ? 1 : (opts.shake === 'heavy' ? 3 : 2)),
+      tone: isBad ? 'bad' : 'good'
+    });
+  } else if (opts.title) {
     const cleanCall = titleStr.replace(/×\d+/g, '').replace(/\(.*?\)/g, '').replace(/AI |상대 /g, '').trim();
     if (cleanCall) {
       speakCall(cleanCall, isBad ? { rate: 0.96, pitch: 0.76 } : { rate: 1.24, pitch: 1.22 });
@@ -3594,9 +4578,12 @@ function render() {
     const can = !over && !busy && !peerBlocked && turn === me && !(window.LanGame && LanGame.isPeerPaused);
     const isBomb = can && !cd.blank && myMonthCnt[cd.m] === 3 && floor.filter(f => f.m === cd.m).length === 1;
     const isMatch = can && !cd.blank && fMonths.has(cd.m);
+    const chanceLbl = (can && isMatch && !isBomb) ? detectHandComboChance(cd, me) : '';
     const isBest = cheatBestId !== null && cd.id === cheatBestId;
-    const cls = (can ? 'clickable ' : '') + (isBomb ? 'bomb-ready ' : (isMatch ? 'match ' : '')) + (isBest ? 'cheat-best' : '');
-    return cardHtml(cd, cls.trim());
+    const cls = (can ? 'clickable ' : '') + (isBomb ? 'bomb-ready ' : (chanceLbl ? 'combo-chance ' : (isMatch ? 'match ' : ''))) + (isBest ? 'cheat-best' : '');
+    let html = cardHtml(cd, cls.trim());
+    if (chanceLbl) html = html.replace(/<\/div>$/, `<span class="hw-chance">${chanceLbl}</span></div>`);
+    return html;
   }).join('');
   updateCheatModeBadge();
   updateCheatPeekOverlay();
@@ -3656,7 +4643,14 @@ function render() {
     tblHot.classList.toggle('go-hot-1', maxGo === 1 && !over);
     tblHot.classList.toggle('go-hot-2', maxGo === 2 && !over);
     tblHot.classList.toggle('go-hot-3', maxGo >= 3 && !over);
+    updateFeverVisual(maxGo);
   }
+  const curPtsMe = sMe.base + goCnt[me];
+  const curPtsOp = sOp.base + goCnt[op];
+  if (!over && curPtsMe > lastRenderedScore[me]) spawnScoreFloat(me, curPtsMe - lastRenderedScore[me]);
+  if (!over && curPtsOp > lastRenderedScore[op]) spawnScoreFloat(op, curPtsOp - lastRenderedScore[op]);
+  lastRenderedScore[me] = curPtsMe;
+  lastRenderedScore[op] = curPtsOp;
   scheduleAutoMoveIfNeeded();
 }
 
@@ -3941,6 +4935,7 @@ function finishGame(winIdx, reason, overridePts) {
   let title = '', desc = reason || '';
   let modalBtns = [{ label: '다음 판 계속', cls: 'primary', onClick: () => startMatch() }];
   let showLanEndModal = false;
+  let finalePayload = null;
 
   if (winIdx === -1) {
     if (!isLan) {
@@ -3957,6 +4952,7 @@ function finishGame(winIdx, reason, overridePts) {
       desc = `정산 변동 없음 · ${peerKey} 누적 ${rec.wins}승 ${rec.losses}패 ${rec.draws}무 (${rec.myPts}:${rec.peerPts}) · 내 보유금 ${formatWon(money[myIdx])}`;
     }
     playDiscardSfx();
+    playVoiceClip('nagari', { tone: 'bad', intensity: 1 });
   } else {
     lastWinnerIdx = winIdx;
     const loseIdx = 1 - winIdx;
@@ -3970,14 +4966,38 @@ function finishGame(winIdx, reason, overridePts) {
     const ex = fs.extras.length ? ' [' + fs.extras.join(' · ') + ']' : '';
     const isMeWin = winIdx === myIdx;
     const signWon = (isMeWin ? '+' : '-') + formatWon(transfer);
+    const isReverse = !!(reason && reason.includes('역전'));
+    let curStreak = 0;
+
+    if (!isLan) {
+      if (isMeWin) soloWinStreak++; else soloWinStreak = 0;
+      curStreak = soloWinStreak;
+    } else {
+      if (isMeWin) lanWinStreak++; else lanWinStreak = 0;
+      curStreak = lanWinStreak;
+    }
+    const streakNote = (isMeWin && curStreak >= 2) ? ` · ${curStreak}연승 중!` : '';
 
     if (isMeWin) {
       playWinSfx();
       spawnVictoryConfetti();
-      speakCall('승리!', { rate: 1.15, pitch: 1.25 });
     } else {
       playLoseSfx();
     }
+
+    finalePayload = {
+      winIdx,
+      isMeWin,
+      fs,
+      transfer,
+      reason,
+      isReverse,
+      streak: curStreak,
+      bankruptTarget: money[myIdx] <= 0 || money[1 - myIdx] <= 0,
+      headline: money[myIdx] <= 0
+        ? '파산!'
+        : (money[1 - myIdx] <= 0 ? '상대 파산! 올인 승리!' : (isMeWin ? (isReverse ? '역전 스톱!' : '승리!') : '패배'))
+    };
 
     if (!isLan) {
       // Solo persistent wallet, cumulative score & bankruptcy tracking
@@ -4003,7 +5023,7 @@ function finishGame(winIdx, reason, overridePts) {
       } else if (money[1 - myIdx] <= 0) {
         saveSoloWallet();
         title = `승리 · AI 파산! (${fs.total}점 · ${signWon})`;
-        desc = `${reason ? reason + ' ' : ''}${ex} · ${soloRecTxt} · 내 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회) · 다음 판은 300,000원으로 새 상대가 입장합니다.`;
+        desc = `${reason ? reason + ' ' : ''}${ex}${streakNote} · ${soloRecTxt} · 내 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회) · 다음 판은 300,000원으로 새 상대가 입장합니다.`;
         modalBtns = [{
           label: '새 상대로 계속',
           cls: 'primary',
@@ -4015,7 +5035,7 @@ function finishGame(winIdx, reason, overridePts) {
       } else {
         saveSoloWallet();
         title = (isMeWin ? '승리 ' : '패배 ') + `(${fs.total}점 · ${signWon})`;
-        desc = `${reason ? reason + ' ' : ''}${ex} · ${soloRecTxt} · 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회)`;
+        desc = `${reason ? reason + ' ' : ''}${ex}${streakNote} · ${soloRecTxt} · 보유금 ${formatWon(money[myIdx])} (파산 ${bankruptCnt}회)`;
       }
     } else {
       // LAN match: persist cumulative score, money continuity & bankruptcy match W/L per peer IP
@@ -4038,7 +5058,7 @@ function finishGame(winIdx, reason, overridePts) {
         saveLanRecords();
         const lanRecTxt = `${peerKey} · 매치 ${rec.matchWins}승${rec.matchLosses}패 · 판 ${rec.wins}승${rec.losses}패 (${rec.myPts}:${rec.peerPts})`;
         title = iWonMatch ? '대전 최종 승리 (상대방 파산!)' : '파산 — 대전 자동 종료 (1패 기록)';
-        desc = `${fs.total}점 정산 (${signWon})${ex} · ${lanRecTxt} · 다음 대전은 300,000원으로 새로 시작합니다.`;
+        desc = `${fs.total}점 정산 (${signWon})${ex}${streakNote} · ${lanRecTxt} · 다음 대전은 300,000원으로 새로 시작합니다.`;
         modalBtns = [
           { label: '재대국 신청', cls: 'primary', onClick: () => { if (window.LanGame) LanGame.requestRematch(); } },
           { label: '닫기', cls: '', onClick: () => {} }
@@ -4047,7 +5067,7 @@ function finishGame(winIdx, reason, overridePts) {
         saveLanRecords();
         const lanRecTxt = `${peerKey} · 매치 ${rec.matchWins}승${rec.matchLosses}패 · 판 ${rec.wins}승${rec.losses}패 (${rec.myPts}:${rec.peerPts})`;
         title = (isMeWin ? '승리 ' : '패배 ') + `(${fs.total}점 · ${signWon})`;
-        desc = `${reason ? reason + ' ' : ''}${ex} · ${lanRecTxt} · 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
+        desc = `${reason ? reason + ' ' : ''}${ex}${streakNote} · ${lanRecTxt} · 나 ${formatWon(money[myIdx])} / 상대 ${formatWon(money[1 - myIdx])}`;
         showLanEndModal = true;
         modalBtns = [
           { label: '재대국 신청', cls: 'primary', onClick: () => { if (window.LanGame) LanGame.requestRematch(); } },
@@ -4058,15 +5078,19 @@ function finishGame(winIdx, reason, overridePts) {
   }
 
   document.getElementById('statusTxt').textContent = title + (desc ? ' — ' + desc : '');
-  showBanner(
-    winIdx === -1 ? '나가리' :
-    (money[myIdx] <= 0 ? '파산!' : (money[1 - myIdx] <= 0 ? '상대 파산!' : (winIdx === myIdx ? '승리' : '패배')))
-  );
   render();
-  if (!isLan || showLanEndModal) {
-    showModal(title, desc || '다시 한 판 하시겠습니까?', modalBtns);
+  const showAfter = () => {
+    if (!isLan || showLanEndModal) {
+      showModal(title, desc || '다시 한 판 하시겠습니까?', modalBtns);
+    }
+    scheduleAutoRematchIfNeeded();
+  };
+  if (finalePayload) {
+    playVictoryFinale(finalePayload, showAfter);
+  } else {
+    showBanner('나가리');
+    showAfter();
   }
-  scheduleAutoRematchIfNeeded();
 }
 
 function cheatRecDotColor() {
@@ -4187,16 +5211,22 @@ function afterTurn(playerIdx) {
             { label: '고 (GO)', cls: 'primary', recKey: 'go', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
               goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base; turnSeq++;
               const cnt = goCnt[playerIdx];
-              const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
+              const goNm = goNameKo(cnt);
+              const goLabel = cnt >= 3 ? `${goNm} ×${Math.pow(2, cnt - 2)}` : `${goNm} (${cnt} GO)`;
               if (isLan) LanGame.send({ t: 'gs', act: 'go', idx: playerIdx, base: sc.base });
               render();
+              pulseMultBadge();
               showSpecialFx({
-                kind: 'go',
+                kind: cnt >= 3 ? 'go-hot' : 'go',
+                feverStamp: cnt >= 3,
+                lightning: cnt >= 3,
                 title: goLabel,
-                sub: cnt >= 3 ? `현재 ${sc.base}점 · 쓰리고 이상 배수 ×${Math.pow(2, cnt - 2)}!` : `현재 ${sc.base}점 · 추가 점수 도전!`,
+                sub: cnt >= 3 ? `현재 ${sc.base}점 · ${goNm} 배수 ×${Math.pow(2, cnt - 2)}!` : `현재 ${sc.base}점 · 추가 점수 도전!`,
                 cards: [],
-                duration: 1250,
+                duration: cnt >= 3 ? 1400 : 1200,
                 shake: cnt >= 3 ? 'heavy' : 'soft',
+                voiceKey: goVoiceKey(cnt),
+                voiceIntensity: Math.min(5, cnt),
                 sfx: () => playGoSfx(cnt)
               }, () => {
                 setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
@@ -4236,16 +5266,22 @@ function afterTurn(playerIdx) {
           { label: '고 (GO)', cls: 'primary', recKey: 'go', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
             goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base; turnSeq++;
             const cnt = goCnt[playerIdx];
-            const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
+            const goNm = goNameKo(cnt);
+            const goLabel = cnt >= 3 ? `${goNm} ×${Math.pow(2, cnt - 2)}` : `${goNm} (${cnt} GO)`;
             if (isLan) LanGame.send({ t: 'gs', act: 'go', idx: playerIdx, base: sc.base });
             render();
+            pulseMultBadge();
             showSpecialFx({
-              kind: 'go',
+              kind: cnt >= 3 ? 'go-hot' : 'go',
+              feverStamp: cnt >= 3,
+              lightning: cnt >= 3,
               title: goLabel,
-              sub: cnt >= 3 ? `현재 ${sc.base}점 · 쓰리고 이상 배수 ×${Math.pow(2, cnt - 2)}!` : `현재 ${sc.base}점 · 추가 점수 도전!`,
+              sub: cnt >= 3 ? `현재 ${sc.base}점 · ${goNm} 배수 ×${Math.pow(2, cnt - 2)}!` : `현재 ${sc.base}점 · 추가 점수 도전!`,
               cards: [],
-              duration: 1250,
+              duration: cnt >= 3 ? 1400 : 1200,
               shake: cnt >= 3 ? 'heavy' : 'soft',
+              voiceKey: goVoiceKey(cnt),
+              voiceIntensity: Math.min(5, cnt),
               sfx: () => playGoSfx(cnt)
             }, () => {
               setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
@@ -4276,15 +5312,21 @@ function afterTurn(playerIdx) {
       if (aiShouldGo(sc)) {
         goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base; turnSeq++;
         const cnt = goCnt[playerIdx];
-        const goLabel = cnt >= 3 ? `AI ${cnt} GO! ×${Math.pow(2, cnt - 2)}` : `AI ${cnt} GO!`;
+        const goNm = goNameKo(cnt);
+        const goLabel = cnt >= 3 ? `AI ${goNm} ×${Math.pow(2, cnt - 2)}` : `AI ${goNm}`;
         render();
         showSpecialFx({
-          kind: 'go',
+          kind: cnt >= 3 ? 'go-hot' : 'go',
+          tone: 'bad',
+          feverStamp: cnt >= 3,
+          lightning: cnt >= 3,
           title: goLabel,
           sub: `AI ${sc.base}점에서 계속 진행`,
           cards: [],
-          duration: 1250,
+          duration: cnt >= 3 ? 1350 : 1200,
           shake: cnt >= 3 ? 'heavy' : 'soft',
+          voiceKey: goVoiceKey(cnt),
+          voiceIntensity: Math.min(5, cnt),
           sfx: () => playGoSfx(cnt)
         }, () => {
           turn = 1 - playerIdx; setBusy(false); render();
@@ -4330,7 +5372,7 @@ function playBombDropExplosion(playedCards, targetFloorCard, actorLabel, m, onDo
   if (!layer || !targetEl || !playedCards || !playedCards.length) {
     if (tbl) { tbl.classList.remove('fx-shake-heavy'); void tbl.offsetWidth; tbl.classList.add('fx-shake-heavy'); }
     playBombSfx();
-    speakCall('폭탄!');
+    playVoiceClip('bomb', { intensity: 3 });
     setTimeout(() => { if (onDone) onDone(); }, 650);
     return;
   }
@@ -4367,7 +5409,7 @@ function playBombDropExplosion(playedCards, targetFloorCard, actorLabel, m, onDo
       tbl.classList.add('fx-shake-heavy');
     }
     playBombSfx();
-    speakCall('폭탄!');
+    playVoiceClip('bomb', { intensity: 3 });
     const boom = document.createElement('div');
     boom.className = 'bomb-boom-wrap';
     boom.style.cssText = `left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;`;
@@ -4444,8 +5486,9 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
   }
 
   stopTurnTimer();
-  // Capture origin rect BEFORE mutating hand DOM
+  // Capture origin rect & score snapshot BEFORE mutating hand/caps
   const handOriginRect = getHandOriginRect(playerIdx, cardId);
+  const prevTurnSc = [scoreOf(caps[0], 0), scoreOf(caps[1], 1)];
 
   setBusy(true);
   if (isLan && !fromRemote) LanGame.send({ t: 'play', idx: playerIdx, cid: cardId, pick: choicePickId, bomb: !!isBomb });
@@ -4701,6 +5744,23 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         wonCards.forEach(c => caps[playerIdx].push(c));
         const stolenPi = tookPi > 0 ? stealPi(1 - playerIdx, playerIdx, tookPi) : 0;
 
+        // Visual flights for captured cards & stolen pi
+        if (wonCards.length >= 2) flyCardsToCaptureZone(wonCards, playerIdx);
+        if (stolenPi > 0) flyStealPiVisual(1 - playerIdx, playerIdx, stolenPi);
+
+        // Detect newly completed combos & bak escapes!
+        const newTurnSc = scoreOf(caps[playerIdx], playerIdx);
+        const opTurnSc = prevTurnSc[1 - playerIdx];
+        const comboFx = detectNewComboEvent(prevTurnSc[playerIdx], newTurnSc, playerIdx);
+        if (playerIdx === myIdx) {
+          const escapedPi = opTurnSc.pi >= 9 && prevTurnSc[playerIdx].pi > 0 && prevTurnSc[playerIdx].pi <= 7 && newTurnSc.pi >= 8;
+          const escapedG = opTurnSc.g >= 2 && prevTurnSc[playerIdx].g === 0 && newTurnSc.g >= 1;
+          if (escapedPi || escapedG) {
+            playBakEscapeSfx();
+            showMiniBanner(escapedPi && escapedG ? '피박 · 광박 탈출!' : (escapedPi ? '피박 탈출!' : '광박 탈출!'));
+          }
+        }
+
         if (isSsak) {
           if (postFx) {
             postFx.title = postFx.title.replace(/!$/, '') + ' · 싹쓸이!';
@@ -4719,21 +5779,35 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
           }
         }
 
+        const runComboThenAfter = () => {
+          if (over || seq !== matchSeq) return;
+          if (comboFx) {
+            showSpecialFx(comboFx, () => {
+              if (over || seq !== matchSeq) return;
+              afterTurn(playerIdx);
+            });
+          } else {
+            afterTurn(playerIdx);
+          }
+        };
+
         if (postFx) {
           if (tookPi > 0) {
             postFx.sub += stolenPi > 0 ? ` · 상대 피 ${stolenPi}장 뺏기` : ' · 상대 피 없음';
           }
           showToast(evt.join(' · '));
           render();
-          showSpecialFx(postFx, () => {
-            if (over || seq !== matchSeq) return;
-            afterTurn(playerIdx);
-          });
+          showSpecialFx(postFx, runComboThenAfter);
           return;
         }
 
         if (wonCards.length >= 2) {
           playCaptureSweepSfx(wonCards.length >= 4);
+        }
+        if (comboFx) {
+          render();
+          runComboThenAfter();
+          return;
         }
         afterTurn(playerIdx);
       };
@@ -4813,6 +5887,8 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         targetCardId: flipTargetCard ? flipTargetCard.id : null,
         fromDeck: true,
         isMatch: !!flipTargetCard,
+        highValue: isHighValueCard(flipped) || isHighValueCard(flipTargetCard),
+        isSuspense: !played.blank && !isBomb && flipped.m === played.m && handMatchesBefore.length <= 2,
         tiltDeg: flipTargetCard ? 7 : 0
       }, afterFlipLanded);
     } else {
@@ -4848,6 +5924,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
       targetCardId: handTargetCard ? handTargetCard.id : null,
       fromDeck: false,
       isMatch: !!handTargetCard,
+      highValue: isHighValueCard(played) || isHighValueCard(handTargetCard),
       tiltDeg: handTargetCard ? (playerIdx === myIdx ? 7 : -7) : 0
     }, proceedToDeck);
   } else {
@@ -4879,7 +5956,11 @@ function startMatch(seedVal) {
   if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
   slappedCardIds.clear();
   hiddenFloorIds.clear();
+  stopAllVoices();
   hideFxStage();
+  lastRenderedScore = [0, 0];
+  activeFeverLevel = -1;
+  updateFeverVisual(0);
   activeModalRecUpdater = null;
   activeModalAutoPicker = null;
   lanRematchActedThisRound = false;
@@ -4935,6 +6016,8 @@ function startMatch(seedVal) {
         mode: 'fan',
         duration: 1950,
         shake: 'heavy',
+        voiceKey: 'chongtong',
+        voiceIntensity: 3,
         sfx: playBombSfx
       }, () => {
         if (seq !== matchSeq) return;
@@ -4980,6 +6063,10 @@ document.getElementById('newBtn').onclick = () => {
 };
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.code === 'Escape') {
+    stopAllVoices();
+    return;
+  }
   if (!e.repeat && e.code === 'F7') {
     e.preventDefault();
     autoPlayOn = !autoPlayOn;
@@ -5046,7 +6133,11 @@ function applySyncedGameState(snap) {
   waitingPeerDpick = false;
   slappedCardIds.clear();
   hiddenFloorIds.clear();
+  stopAllVoices();
   hideFxStage();
+  lastRenderedScore = [0, 0];
+  activeFeverLevel = -1;
+  updateFeverVisual(0);
   activeModalRecUpdater = null;
   const ov = document.getElementById('modalOv');
   if (ov) ov.classList.remove('show', 'no-blur');
@@ -5118,15 +6209,20 @@ function processLanMsg(msg) {
       setBusy(true);
       goCnt[msg.idx]++; lastGoScore[msg.idx] = msg.base; turnSeq++;
       const cnt = goCnt[msg.idx];
+      const goNm = goNameKo(cnt);
       render();
       showSpecialFx({
-        kind: 'go',
+        kind: cnt >= 3 ? 'go-hot' : 'go',
         tone: 'bad',
-        title: cnt >= 3 ? `상대 ${cnt} GO! ×${Math.pow(2, cnt - 2)}` : `상대 ${cnt} GO!`,
+        feverStamp: cnt >= 3,
+        lightning: cnt >= 3,
+        title: cnt >= 3 ? `상대 ${goNm} ×${Math.pow(2, cnt - 2)}` : `상대 ${goNm}`,
         sub: `상대 ${msg.base}점에서 계속 진행`,
         cards: [],
-        duration: 1250,
+        duration: cnt >= 3 ? 1350 : 1200,
         shake: cnt >= 3 ? 'heavy' : 'soft',
+        voiceKey: goVoiceKey(cnt),
+        voiceIntensity: Math.min(5, cnt),
         sfx: () => playBadFxSfx(true)
       }, () => {
         turn = 1 - msg.idx; setBusy(false); render();
@@ -5193,6 +6289,7 @@ if (window.LanGame) {
         }, 0);
       } else {
         clearAutoTimers(false);
+        stopAllVoices();
         if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
         render();
       }
@@ -5200,6 +6297,7 @@ if (window.LanGame) {
   }
   if (typeof LanGame.onMute === 'function') {
     LanGame.onMute(() => {
+      stopAllVoices();
       if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
     });
   }
