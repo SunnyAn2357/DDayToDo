@@ -237,8 +237,7 @@ LanGame.onSystem(ev => {
 renderGuide(selectedGame);
 LanGame.sendHost({ type:'lan-get-status' });
 (function(){
-  const SEQ=['KeyF','KeyJ','KeyF','KeyJ','KeyF','KeyJ'];
-  let pos=0, dot=null, dt=null;
+  let dot=null, dt=null;
   function flashDot(on){
     if(!dot){
       dot=document.createElement('div');
@@ -251,23 +250,16 @@ LanGame.sendHost({ type:'lan-get-status' });
     dt=setTimeout(()=>{if(dot)dot.style.opacity='0';},900);
   }
   document.addEventListener('keydown',e=>{
+    if(e.code!=='F8'||e.repeat)return;
     const t=e.target;
     if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
-    if(e.ctrlKey||e.metaKey||e.altKey)return;
-    if(e.code===SEQ[pos]){
-      pos++;
-      if(pos===SEQ.length){
-        pos=0;
-        let next=true;
-        try{
-          next=sessionStorage.getItem('__gg_dbg')!=='1';
-          sessionStorage.setItem('__gg_dbg',next?'1':'0');
-        }catch(_){}
-        flashDot(next);
-      }
-    }else{
-      pos=(e.code===SEQ[0])?1:0;
-    }
+    e.preventDefault();
+    let next=true;
+    try{
+      next=sessionStorage.getItem('__gg_dbg')!=='1';
+      sessionStorage.setItem('__gg_dbg',next?'1':'0');
+    }catch(_){}
+    flashDot(next);
   });
 })();
 </script>

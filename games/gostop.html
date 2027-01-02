@@ -734,6 +734,52 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
   font-size:8px;font-weight:800;color:#ecfdf5;background:#059669;
   padding:1px 4px;border-radius:4px;white-space:nowrap;z-index:6;pointer-events:none;
 }
+.modal-sub{white-space:pre-line;line-height:1.58!important;}
+.bomb-drop-card{
+  position:absolute;width:54px;height:84px;z-index:30;pointer-events:none;
+  transform-origin:center center;
+  animation:bombDropSlam .24s cubic-bezier(.22,.05,.82,.25) forwards;
+}
+.bomb-drop-card .hw{width:54px;height:84px;border:2px solid #fb923c;box-shadow:0 0 18px rgba(249,115,22,0.85),0 10px 22px rgba(0,0,0,0.65);}
+@keyframes bombDropSlam{
+  0%{opacity:0;transform:translate(var(--bx,0px),var(--by,-140px)) scale(1.28) rotate(var(--br,0deg));}
+  30%{opacity:1;}
+  100%{opacity:1;transform:translate(0,0) scale(1.02) rotate(var(--er,0deg));}
+}
+.bomb-boom-wrap{
+  position:absolute;width:0;height:0;z-index:31;pointer-events:none;
+}
+.bomb-boom-flash{
+  position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,0.96) 0%,rgba(251,191,36,0.92) 28%,rgba(239,68,68,0.72) 56%,transparent 76%);
+  transform:translate(-50%,-50%) scale(.15);
+  animation:bombFlashPop .42s ease-out forwards;
+}
+@keyframes bombFlashPop{
+  0%{transform:translate(-50%,-50%) scale(.15);opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(1.65);opacity:0;}
+}
+.bomb-boom-ring{
+  position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;
+  border:5px solid #fde047;
+  box-shadow:0 0 28px rgba(249,115,22,0.95),inset 0 0 18px rgba(239,68,68,0.6);
+  transform:translate(-50%,-50%) scale(.25);
+  animation:bombRingPop .52s cubic-bezier(.12,.86,.32,1) forwards;
+}
+@keyframes bombRingPop{
+  0%{transform:translate(-50%,-50%) scale(.25);opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(3.4);opacity:0;}
+}
+.bomb-boom-spark{
+  position:absolute;left:0;top:0;width:8px;height:8px;border-radius:2px;
+  background:#fde047;box-shadow:0 0 10px #f97316;
+  transform:translate(-50%,-50%) scale(1);
+  animation:bombSparkOut .56s cubic-bezier(.14,.86,.28,1) forwards;
+}
+@keyframes bombSparkOut{
+  0%{transform:translate(-50%,-50%) scale(1.2) rotate(0deg);opacity:1;}
+  100%{transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,0px))) scale(.25) rotate(var(--sr,200deg));opacity:0;}
+}
 </style>
 </head>
 <body>
@@ -2887,8 +2933,16 @@ function afterTurn(playerIdx) {
       setBusy(true);
       const hasKuk = caps[playerIdx].some(c => c.kukjin);
       const fs = finalScoreOf(playerIdx);
+      const opIdx = 1 - playerIdx;
+      const opSc = scoreOf(caps[opIdx], opIdx);
+      const opFs = finalScoreOf(opIdx);
       const ex = fs.extras.length ? ` · ${fs.extras.join(', ')}` : '';
-      const oppGoNote = oppGo ? ' · 상대 고박 역전 기회!' : '';
+      const opEx = opFs.extras.length ? ` · ${opFs.extras.join(', ')}` : '';
+      const oppGoNote = oppGo ? '\n※ 상대 고박 역전 ×2 적용!' : '';
+      const cmpLines =
+        `나: 기본 ${sc.base}점 (광${sc.g}·열${sc.y}·띠${sc.t}·피${sc.p}) · GO ${goCnt[playerIdx]}회 · 예상 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)})${ex}` +
+        `\n상대: 기본 ${opSc.base}점 (광${opSc.g}·열${opSc.y}·띠${opSc.t}·피${opSc.p}) · GO ${goCnt[opIdx]}회 · 예상 ${opFs.total}점 (${formatWon(opFs.total * WON_PER_PT)})${opEx}` +
+        oppGoNote;
       playPromptSfx();
       if (hasKuk) {
         const fsY = calcFinalWithKukjin(playerIdx, false);
@@ -2896,7 +2950,7 @@ function afterTurn(playerIdx) {
         const bestPi = fsP.total >= fsY.total;
         showModal(
           '고 / 스톱 · 9월 국진 선택',
-          `9월 국진을 열끗 또는 쌍피로 선택해 정산할 수 있습니다.${oppGoNote}\n열끗: ${fsY.total}점 (${formatWon(fsY.total * WON_PER_PT)}) · 쌍피: ${fsP.total}점 (${formatWon(fsP.total * WON_PER_PT)})`,
+          `${cmpLines}\n\n국진 정산 선택 → 열끗: ${fsY.total}점 (${formatWon(fsY.total * WON_PER_PT)}) · 쌍피: ${fsP.total}점 (${formatWon(fsP.total * WON_PER_PT)})`,
           [
             { label: '고 (GO)', cls: 'primary', onClick: () => {
               goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
@@ -2936,7 +2990,7 @@ function afterTurn(playerIdx) {
           }
         );
       } else {
-        showModal('고 / 스톱', `현재 ${sc.base}점 (${sc.tags.join('·') || '기본'})${ex}${oppGoNote} — 스톱 시 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)})`, [
+        showModal('고 / 스톱 결정', `${cmpLines}\n\n스톱 시 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)}) 획득`, [
           { label: '고 (GO)', cls: 'primary', onClick: () => {
             goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
             const cnt = goCnt[playerIdx];
@@ -3009,6 +3063,76 @@ function afterTurn(playerIdx) {
 }
 
 let blankIdSeq = 1000;
+function playBombDropExplosion(playedCards, targetFloorCard, actorLabel, m, onDone) {
+  const layer = document.getElementById('slapLayer');
+  const tbl = document.querySelector('.table');
+  const targetEl = (targetFloorCard && document.querySelector(`#floorGrid .hw[data-id="${targetFloorCard.id}"]`))
+    || document.querySelector(`#floorGrid .floor-pile[data-pm="${m}"]`);
+  if (!layer || !targetEl || !playedCards || !playedCards.length) {
+    if (tbl) { tbl.classList.remove('fx-shake-heavy'); void tbl.offsetWidth; tbl.classList.add('fx-shake-heavy'); }
+    playBombSfx();
+    speakCall('폭탄!');
+    setTimeout(() => { if (onDone) onDone(); }, 650);
+    return;
+  }
+  const lr = layer.getBoundingClientRect();
+  const tr = targetEl.getBoundingClientRect();
+  const cx = tr.left - lr.left + tr.width * 0.5;
+  const cy = tr.top - lr.top + tr.height * 0.5;
+  const cardLeft = cx - 27;
+  const cardTop = cy - 42;
+  const dropped = [];
+
+  playedCards.forEach((cd, idx) => {
+    setTimeout(() => {
+      const wrap = document.createElement('div');
+      wrap.className = 'bomb-drop-card';
+      const bx = (idx - 1) * 44;
+      const by = -165 - idx * 14;
+      const br = (idx - 1) * 18;
+      const er = (idx - 1) * 9;
+      wrap.style.cssText = `left:${cardLeft.toFixed(1)}px;top:${cardTop.toFixed(1)}px;--bx:${bx}px;--by:${by}px;--br:${br}deg;--er:${er}deg;`;
+      wrap.innerHTML = cardHtml(cd, '');
+      layer.appendChild(wrap);
+      dropped.push(wrap);
+      const ctx = ensureAudio();
+      if (ctx) { try { hwatuCrack(ctx, ctx.currentTime, 0.9, 1.0 + idx * 0.08, true); } catch (_) {} }
+    }, idx * 95);
+  });
+
+  // Explode right on top of the floor pile as the 3rd card lands!
+  setTimeout(() => {
+    if (tbl) {
+      tbl.classList.remove('fx-shake-heavy');
+      void tbl.offsetWidth;
+      tbl.classList.add('fx-shake-heavy');
+    }
+    playBombSfx();
+    speakCall('폭탄!');
+    const boom = document.createElement('div');
+    boom.className = 'bomb-boom-wrap';
+    boom.style.cssText = `left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;`;
+    const colors = ['#fef08a', '#fb923c', '#ef4444', '#ffffff'];
+    let sparksHtml = '';
+    for (let i = 0; i < 16; i++) {
+      const ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.25;
+      const dist = 70 + Math.random() * 88;
+      const sx = Math.cos(ang) * dist;
+      const sy = Math.sin(ang) * dist;
+      const sr = Math.round((Math.random() - 0.5) * 320);
+      const col = colors[i % colors.length];
+      sparksHtml += `<div class="bomb-boom-spark" style="--sx:${sx.toFixed(1)}px;--sy:${sy.toFixed(1)}px;--sr:${sr}deg;background:${col};box-shadow:0 0 10px ${col};"></div>`;
+    }
+    boom.innerHTML = `<div class="bomb-boom-flash"></div><div class="bomb-boom-ring"></div>${sparksHtml}`;
+    layer.appendChild(boom);
+    setTimeout(() => {
+      dropped.forEach(d => d.remove());
+      boom.remove();
+      if (onDone) onDone();
+    }, 640);
+  }, playedCards.length * 95 + 190);
+}
+
 function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
   if (over || busy || turn !== playerIdx) return;
   const hIdx = hands[playerIdx].findIndex(c => c.id === cardId);
@@ -3068,14 +3192,11 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
     evt.push('폭탄 ×2');
     showToast(`${actor}: ${m}월 폭탄!`);
     preFx = {
-      kind: 'bomb',
-      title: `${actor === '나' ? '' : actor + ' '}폭탄! ×2`,
-      sub: `${m}월 석 장 투하 · 배수 2배 · 상대 피 1장 뺏기`,
+      __bombDrop: true,
+      m,
+      actor,
       cards: playedCards,
-      mode: 'fan',
-      duration: 1750,
-      shake: 'heavy',
-      sfx: playBombSfx
+      target: handMatchesBefore[0] || null
     };
   } else {
     // Check Shake (3 in hand + 0 on floor)
@@ -3358,7 +3479,12 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
 
   const proceedToDeck = () => {
     if (over || seq !== matchSeq) return;
-    if (preFx) {
+    if (preFx && preFx.__bombDrop) {
+      playBombDropExplosion(preFx.cards, preFx.target, preFx.actor, preFx.m, () => {
+        if (over || seq !== matchSeq) return;
+        setTimeout(runDeckFlipStage, 180);
+      });
+    } else if (preFx) {
       showSpecialFx(preFx, () => {
         if (over || seq !== matchSeq) return;
         setTimeout(runDeckFlipStage, 200);
@@ -3498,22 +3624,15 @@ document.getElementById('newBtn').onclick = () => {
   startMatch();
 };
 
-const _CHEAT_SEQ = ['KeyF','KeyJ','KeyF','KeyJ','KeyF','KeyJ'];
-let _cheatPos = 0;
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.code === _CHEAT_SEQ[_cheatPos]) {
-    _cheatPos++;
-    if (_cheatPos === _CHEAT_SEQ.length) {
-      _cheatPos = 0;
-      cheatOn = !cheatOn;
-      try { sessionStorage.setItem('__gg_dbg', cheatOn ? '1' : '0'); } catch (_) {}
-      render();
-      return;
-    }
-  } else {
-    _cheatPos = (e.code === _CHEAT_SEQ[0]) ? 1 : 0;
+  if (e.code === 'F8' && !e.repeat) {
+    e.preventDefault();
+    cheatOn = !cheatOn;
+    try { sessionStorage.setItem('__gg_dbg', cheatOn ? '1' : '0'); } catch (_) {}
+    render();
+    return;
   }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyN' && !isLan) { e.preventDefault(); document.getElementById('newBtn').click(); }
   else if (e.code === 'KeyM') { e.preventDefault(); monthToggleBtn.click(); }
 });
