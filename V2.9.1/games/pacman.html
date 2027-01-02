@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팩맨</title>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#ca8a04;}
+body.dark{--bg:#121620;--card:#1b2130;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#facc15;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:8px 10px;font-family:"Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;}
+.bar{width:418px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:12px;box-shadow:0 2px 8px rgba(15,23,42,.06);}
+.stats{display:flex;align-items:center;gap:9px;font-weight:600;font-variant-numeric:tabular-nums;}
+button{font-family:inherit;font-size:11px;font-weight:500;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:3px 9px;cursor:pointer;outline:none;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+canvas{display:block;border-radius:12px;border:1px solid rgba(59,130,246,.45);box-shadow:0 10px 26px rgba(2,6,23,.32);background:#020617;}
+.hint{width:418px;text-align:center;font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="stats">
+    <span style="color:#eab308;" id="lvLbl">LV1</span>
+    <span style="color:#16a34a;" id="scLbl">0점</span>
+    <span style="color:#ef4444;" id="lifeLbl">목숨 3</span>
+    <span style="font-size:11px;color:var(--muted);" id="bestLbl">최고 0</span>
+  </div>
+  <div style="display:flex;gap:5px;">
+    <button id="newBtn">새 게임</button>
+    <button id="muteBtn">음소거</button>
+  </div>
+</div>
+<canvas id="cv"></canvas>
+<div class="hint" id="hintEl">방향키 / WASD 이동 (코너 자동 회전 지원!) · P 일시정지</div>
+
+<script src="./lan_client.js"></script>
+<script src="./game_kit.js"></script>
+<script>
+GameKit.initTheme();
+GameKit.Audio.bindButton(document.getElementById('muteBtn'));
+
+const TILE = 22, COLS = 19, ROWS = 20;
+const W = COLS * TILE, H = ROWS * TILE;
+const { ctx } = GameKit.setupHiDPI(document.getElementById('cv'), W, H);
+const parts = GameKit.Juice.createParticles();
+const floats = GameKit.Juice.createFloats();
+const cam = GameKit.Juice.createCamera();
+const input = GameKit.createInput({
+  onKeyDown(code) {
+    const m = {
+      ArrowLeft:[-1,0], KeyA:[-1,0],
+      ArrowRight:[1,0], KeyD:[1,0],
+      ArrowUp:[0,-1], KeyW:[0,-1],
+      ArrowDown:[0,1], KeyS:[0,1]
+    };
+    if (m[code] && pac) { pac.ndx = m[code][0]; pac.ndy = m[code][1]; }
+  }
+});
+
+const RAW_MAP = [
+  '1111111111111111111',
+  '1o000000010000000o1',
+  '1011011101011101101',
+  '1000000000000000001',
+  '1011010111110101101',
+  '1000010001000100001',
+  '11110111 1 11101111',
+  '   101       101   ',
+  '111101 11 11 101111',
+  '    0  1   1  0    ',
+  '111101 11111 101111',
+  '   101       101   ',
+  '111101 11111 101111',
+  '1000000001000000001',
+  '1011011101011101101',
+  '1o0100000 0000010o1',
+  '1101010111110101011',
+  '1000010001000100001',
+  '1011111101011111101',
+  '1111111111111111111'
+];
+
+const isLan = LanGame.isLan;
+const BEST_KEY = 'my_pacman_best_v2';
+if (isLan) LanGame.mountBar({ roleLabel: '점수 배틀', showProgress: false });
+
+let map = [], dotsLeft = 0, dotsEaten = 0;
+let level = 1, score = 0, lives = 3, over = false, clearT = 0;
+let best = parseInt(window.__safeStorage.get(BEST_KEY) || '0', 10) || 0;
+let pac = null, ghosts = [], fruit = null;
+let frightT = 0, eatCombo = 0, frame = 0, lastLanSend = 0;
+
+function loadMap() {
+  map = RAW_MAP.map(r => r.split(''));
+  dotsLeft = 0; dotsEaten = 0; fruit = null;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (map[r][c] === '0' || map[r][c] === 'o') dotsLeft++;
+  }
+}
+
+function resetEntities() {
+  pac = { x: 9 * TILE, y: 15 * TILE, dx: -1, dy: 0, ndx: -1, ndy: 0 };
+  ghosts = [
+    { x: 9 * TILE,  y: 8 * TILE, dx: 0,  dy: -1, col: '#ef4444', mode: 'chase',  start: 0,   eaten: false },
+    { x: 8 * TILE,  y: 9 * TILE, dx: 1,  dy: 0,  col: '#f472b6', mode: 'ambush', start: 90,  eaten: false },
+    { x: 10 * TILE, y: 9 * TILE, dx: -1, dy: 0,  col: '#38bdf8', mode: 'patrol', start: 180, eaten: false },
+    { x: 9 * TILE,  y: 9 * TILE, dx: 0,  dy: -1, col: '#fb923c', mode: 'random', start: 270, eaten: false }
+  ];
+  frightT = 0; eatCombo = 0;
+}
+
+function newGame() {
+  level = 1; score = 0; lives = 3; over = false; clearT = 0; frame = 0;
+  parts.clear(); floats.clear();
+  document.getElementById('hintEl').textContent = '방향키 / WASD 이동 (코너 자동 회전 지원!) · P 일시정지';
+  loadMap(); resetEntities(); syncHud();
+}
+
+function syncHud() {
+  if (score > best) { best = score; window.__safeStorage.set(BEST_KEY, String(best)); }
+  document.getElementById('lvLbl').textContent = 'LV' + level;
+  document.getElementById('scLbl').textContent = score.toLocaleString() + '점';
+  document.getElementById('lifeLbl').textContent = '목숨 ' + lives;
+  document.getElementById('bestLbl').textContent = '최고 ' + best.toLocaleString();
+  if (isLan) {
+    const now = performance.now();
+    if (now - lastLanSend > 200 || over) {
+      lastLanSend = now;
+      LanGame.send({ t: 'sc', score, level, lives, over });
+    }
+  }
+}
+
+function isWall(c, r) {
+  if (r < 0 || r >= ROWS) return true;
+  if (c < 0 || c >= COLS) return false;
+  return map[r][c] === '1';
+}
+
+function movePac() {
+  const spd = 2.05;
+  const c = Math.round(pac.x / TILE), r = Math.round(pac.y / TILE);
+  const cx = c * TILE, cy = r * TILE;
+  const nearX = Math.abs(pac.x - cx) <= 7.5;
+  const nearY = Math.abs(pac.y - cy) <= 7.5;
+
+  // Instant reverse anytime
+  if (pac.ndx === -pac.dx && pac.ndy === -pac.dy) {
+    pac.dx = pac.ndx; pac.dy = pac.ndy;
+  }
+  // Generous Corner Assist (±7.5px auto-snap into open perpendicular lane!)
+  if (pac.ndx !== 0 && nearY && !isWall((c + pac.ndx + COLS) % COLS, r)) {
+    pac.y += (cy - pac.y) * 0.65;
+    if (Math.abs(pac.y - cy) < 1.2) pac.y = cy;
+    pac.dx = pac.ndx; pac.dy = 0;
+  } else if (pac.ndy !== 0 && nearX && !isWall(c, r + pac.ndy)) {
+    pac.x += (cx - pac.x) * 0.65;
+    if (Math.abs(pac.x - cx) < 1.2) pac.x = cx;
+    pac.dx = 0; pac.dy = pac.ndy;
+  }
+
+  const nx = pac.x + pac.dx * spd;
+  const ny = pac.y + pac.dy * spd;
+  const nc = Math.round((nx + pac.dx * 8) / TILE);
+  const nr = Math.round((ny + pac.dy * 8) / TILE);
+  if (!isWall((nc + COLS) % COLS, nr)) {
+    pac.x = nx; pac.y = ny;
+  } else {
+    pac.x = cx; pac.y = cy;
+  }
+
+  if (pac.x < -TILE / 2) pac.x = (COLS - 1) * TILE;
+  if (pac.x > (COLS - 0.5) * TILE) pac.x = 0;
+
+  const tc = Math.round(pac.x / TILE), tr = Math.round(pac.y / TILE);
+  if (tr >= 0 && tr < ROWS && tc >= 0 && tc < COLS) {
+    const cell = map[tr][tc];
+    if (cell === '0') {
+      map[tr][tc] = ' '; dotsLeft--; dotsEaten++; score += 10;
+      GameKit.Audio.tone(dotsEaten % 2 ? 460 : 380, 320, 0.035, 'triangle', 0.03);
+      if (dotsEaten === 45 || dotsEaten === 115) fruit = { x: 9 * TILE, y: 11 * TILE, life: 520, pts: level >= 2 ? 500 : 300 };
+      syncHud();
+    } else if (cell === 'o') {
+      map[tr][tc] = ' '; dotsLeft--; dotsEaten++; score += 50;
+      frightT = Math.max(260, 440 - level * 22); eatCombo = 0;
+      cam.shake(3);
+      GameKit.Audio.powerup();
+      parts.ring(tc * TILE + TILE / 2, tr * TILE + TILE / 2, '#facc15', 34, 18);
+      floats.add(tc * TILE + TILE / 2, tr * TILE, '파워 타임!', '#fde047', 12);
+      syncHud();
+    }
+  }
+  if (fruit && Math.hypot(pac.x - fruit.x, pac.y - fruit.y) < 18) {
+    score += fruit.pts; floats.add(fruit.x + 11, fruit.y, '+' + fruit.pts, '#4ade80', 13);
+    parts.burst(fruit.x + 11, fruit.y + 11, '#ef4444', 12);
+    GameKit.Audio.coin(4); fruit = null; syncHud();
+  }
+  if (dotsLeft <= 0) {
+    score += 400; clearT = 65; GameKit.Audio.clearFanfare(); parts.confetti(W, 38); syncHud();
+  }
+}
+
+function moveGhost(g) {
+  if (g.start > frame) return;
+  const spd = g.eaten ? 2.8 : (frightT > 0 ? 1.05 : Math.min(2.1, 1.48 + level * 0.08));
+  const c = Math.round(g.x / TILE), r = Math.round(g.y / TILE);
+  const cx = c * TILE, cy = r * TILE;
+  if (Math.hypot(g.x - cx, g.y - cy) <= spd * 0.72) {
+    g.x = cx; g.y = cy;
+    if (g.eaten && c === 9 && r === 9) g.eaten = false;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    const valid = dirs.filter(([dx, dy]) => !isWall((c + dx + COLS) % COLS, r + dy));
+    let opts = valid.filter(([dx, dy]) => !(dx === -g.dx && dy === -g.dy));
+    if (!opts.length) opts = valid;
+    if (opts.length) {
+      let tx = Math.round(pac.x / TILE), ty = Math.round(pac.y / TILE);
+      if (g.eaten) { tx = 9; ty = 9; }
+      else if (g.mode === 'ambush') { tx += pac.dx * 3; ty += pac.dy * 3; }
+      else if (g.mode === 'patrol' && (frame % 360) < 120) { tx = 1; ty = 1; }
+      if (frightT > 0 && !g.eaten) opts.sort((a, b) => Math.hypot(c + b[0] - tx, r + b[1] - ty) - Math.hypot(c + a[0] - tx, r + a[1] - ty));
+      else if (g.mode === 'random' && !g.eaten) opts.sort(() => Math.random() - 0.5);
+      else opts.sort((a, b) => Math.hypot(c + a[0] - tx, r + a[1] - ty) - Math.hypot(c + b[0] - tx, r + b[1] - ty));
+      g.dx = opts[0][0]; g.dy = opts[0][1];
+    }
+  }
+  g.x += g.dx * spd; g.y += g.dy * spd;
+  if (g.x < -TILE / 2) g.x = (COLS - 1) * TILE;
+  if (g.x > (COLS - 0.5) * TILE) g.x = 0;
+}
+
+function step() {
+  cam.update(); parts.update(); floats.update();
+  if (over || LanGame.isPaused) return;
+  if (cam.consumeStop()) return;
+  frame++;
+  if (frightT > 0) frightT--;
+  if (fruit) { fruit.life--; if (fruit.life <= 0) fruit = null; }
+  if (clearT > 0) {
+    clearT--;
+    if (clearT === 0) { level++; loadMap(); resetEntities(); syncHud(); }
+    return;
+  }
+  movePac();
+  ghosts.forEach(moveGhost);
+  for (const g of ghosts) {
+    if (g.eaten) continue;
+    if (Math.hypot(g.x - pac.x, g.y - pac.y) < 14.5) {
+      if (frightT > 0) {
+        eatCombo = Math.min(4, eatCombo + 1);
+        const pts = 100 * Math.pow(2, eatCombo);
+        score += pts; g.eaten = true;
+        cam.hitStop(4); cam.shake(3.5);
+        GameKit.Audio.coin(eatCombo + 3);
+        parts.burst(g.x + 11, g.y + 11, '#38bdf8', 14);
+        floats.add(g.x + 11, g.y, '+' + pts, '#38bdf8', 13);
+        syncHud();
+      } else {
+        lives--; cam.shake(7); cam.hitStop(5);
+        GameKit.Audio.hit(true);
+        parts.burst(pac.x + 11, pac.y + 11, '#facc15', 18);
+        if (lives <= 0) {
+          over = true; GameKit.Audio.gameOver();
+          document.getElementById('hintEl').textContent = '게임 오버! 최종 점수 ' + score.toLocaleString() + '점';
+        } else resetEntities();
+        syncHud();
+        break;
+      }
+    }
+  }
+  input.endFrame();
+}
+
+function render() {
+  ctx.save(); cam.apply(ctx);
+  ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H);
+
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const ch = map[r][c], x = c * TILE, y = r * TILE;
+    if (ch === '1') {
+      ctx.fillStyle = '#0f172a';
+      GameKit.roundRectPath(ctx, x + 2, y + 2, TILE - 4, TILE - 4, 5); ctx.fill();
+      ctx.strokeStyle = frightT > 0 ? '#818cf8' : '#3b82f6';
+      ctx.lineWidth = 1.6; ctx.stroke();
+    } else if (ch === '0') {
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, 2.5, 0, Math.PI * 2); ctx.fill();
+    } else if (ch === 'o') {
+      const rP = 5.4 + Math.sin(frame / 6) * 1.3;
+      const g = ctx.createRadialGradient(x + TILE / 2, y + TILE / 2, 1, x + TILE / 2, y + TILE / 2, rP * 2);
+      g.addColorStop(0, 'rgba(250,204,21,0.55)'); g.addColorStop(1, 'rgba(250,204,21,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, rP * 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, rP, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  if (fruit) {
+    const fx = fruit.x + TILE / 2, fy = fruit.y + TILE / 2;
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(fx - 4, fy + 2); ctx.quadraticCurveTo(fx, fy - 8, fx + 4, fy + 2); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(fx - 4, fy + 4, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(fx + 4, fy + 4, 4.6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Pac-Man with subtle glow
+  const px = pac.x + TILE / 2, py = pac.y + TILE / 2;
+  const mouth = (Math.sin(frame * 0.42) * 0.5 + 0.5) * 0.58;
+  const baseAng = pac.dx === 1 ? 0 : (pac.dx === -1 ? Math.PI : (pac.dy === 1 ? Math.PI / 2 : -Math.PI / 2));
+  const pg = ctx.createRadialGradient(px - 2, py - 2, 1, px, py, TILE * 0.46);
+  pg.addColorStop(0, '#fef08a'); pg.addColorStop(1, '#eab308');
+  ctx.fillStyle = pg;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, TILE * 0.44, baseAng + mouth, baseAng + Math.PI * 2 - mouth); ctx.closePath(); ctx.fill();
+
+  ghosts.forEach(g => {
+    const gx = g.x + TILE / 2, gy = g.y + TILE / 2;
+    if (!g.eaten) {
+      const isBlue = frightT > 0;
+      const col = isBlue ? (frightT < 90 && Math.floor(frame / 8) % 2 === 0 ? '#f8fafc' : '#2563eb') : g.col;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(gx, gy - 2, TILE * 0.41, Math.PI, 0);
+      ctx.lineTo(gx + TILE * 0.41, gy + TILE * 0.36);
+      const wv = Math.floor(frame / 6) % 2;
+      ctx.lineTo(gx + TILE * 0.16, gy + (wv ? TILE * 0.2 : TILE * 0.34));
+      ctx.lineTo(gx, gy + (wv ? TILE * 0.36 : TILE * 0.2));
+      ctx.lineTo(gx - TILE * 0.16, gy + (wv ? TILE * 0.2 : TILE * 0.34));
+      ctx.lineTo(gx - TILE * 0.41, gy + TILE * 0.36);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(gx - 3.5, gy - 3, 2.9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx + 3.5, gy - 3, 2.9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = frightT > 0 && !g.eaten ? '#fde047' : '#0f172a';
+    ctx.beginPath(); ctx.arc(gx - 3.5 + g.dx * 1.3, gy - 3 + g.dy * 1.3, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx + 3.5 + g.dx * 1.3, gy - 3 + g.dy * 1.3, 1.4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  parts.draw(ctx);
+  floats.draw(ctx);
+
+  if (clearT > 0) {
+    ctx.fillStyle = 'rgba(2,6,23,0.78)'; GameKit.roundRectPath(ctx, 84, 192, 250, 56, 12); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.font = '700 19px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('LEVEL ' + level + ' CLEAR!', W / 2, 226);
+  } else if (over) {
+    ctx.fillStyle = 'rgba(2,6,23,0.85)'; GameKit.roundRectPath(ctx, 84, 192, 250, 56, 12); ctx.fill();
+    ctx.fillStyle = '#fb7185'; ctx.font = '700 19px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('GAME OVER · ' + score.toLocaleString() + '점', W / 2, 226);
+  }
+  ctx.restore();
+}
+
+LanGame.onMessage(msg => {
+  if (msg && msg.t === 'sc') LanGame.setPeerStatus('상대 LV' + msg.level + ' · ' + msg.score.toLocaleString() + '점' + (msg.over ? ' (종료)' : ''));
+});
+LanGame.onSystem(ev => { if (ev.type === 'lan-rematch-start') newGame(); });
+
+document.getElementById('newBtn').onclick = newGame;
+function loop() { step(); render(); requestAnimationFrame(loop); }
+newGame();
+loop();
+</script>
+</body>
+</html>
