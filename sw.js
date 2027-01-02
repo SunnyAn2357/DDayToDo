@@ -1,8 +1,8 @@
 /* =====================================================================
  * PWA Service Worker for D-Day 일정관리 (PWA Icon & Maskable Support)
  * ===================================================================== */
-const APP_VERSION = '2.9.1';
-const CACHE_NAME = 'todo-pwa-v2.9.1';
+const APP_VERSION = '2.9.2';
+const CACHE_NAME = 'todo-pwa-v2.9.2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -72,9 +72,9 @@ const ASSETS_TO_CACHE = [
   ...['S', 'H', 'D', 'C'].flatMap((s) => Array.from({ length: 13 }, (_, i) => `./games/assets/cards/${s}${i + 1}.png`)),
   ...Array.from({ length: 12 }, (_, m) => String(m + 1).padStart(2, '0')).flatMap((mm) => [1, 2, 3, 4].map((s) => `./games/assets/hwatu/m${mm}-0${s}.svg`)),
   ...[
-    'go1', 'go2', 'go3', 'go4', 'go5',
-    'stop', 'rev_stop', 'win', 'bankrupt', 'nagari',
-    'jjeok', 'ppeok', 'ddadak', 'ssak', 'bomb', 'shake', 'ppeok_eat', 'chongtong',
+    'go1', 'go2', 'go3', 'go4', 'go5', 'op_go',
+    'stop', 'rev_stop', 'win_me', 'win_op', 'bankrupt_me', 'bankrupt_op', 'nagari',
+    'jjeok', 'ppeok_me', 'ppeok_op', 'ddadak', 'ssak', 'bomb', 'shake', 'ppeok_eat', 'chongtong',
     'godori', 'bigodori', 'samkwang', 'bisamkwang', 'sakwang', 'okwang',
     'hongdan', 'cheongdan', 'chodan', 'meongtta'
   ].map((k) => `./games/assets/voice/${k}.mp3`)

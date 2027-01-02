@@ -1292,36 +1292,40 @@ let muted = savedMute === null ? true : (savedMute === '1');
 const savedVoice = safeStore.get('g_voice_on');
 let voiceOn = savedVoice === null ? true : (savedVoice === '1');
 
-// 28 Korean Mature Charming Female Neural Voice Clips (offline ./assets/voice/*.mp3)
+// 32 Korean Cute/Youthful/Teasing Female Voice Clips (Gemini 3.8 Flash TTS, offline ./assets/voice/*.mp3)
 const VOICE_FILES = {
-  go1:        { url: './assets/voice/go1.mp3',        text: '원고.' },
-  go2:        { url: './assets/voice/go2.mp3',        text: '투고.' },
-  go3:        { url: './assets/voice/go3.mp3',        text: '쓰리고. 두 배예요.' },
-  go4:        { url: './assets/voice/go4.mp3',        text: '포고! 네 배예요.' },
-  go5:        { url: './assets/voice/go5.mp3',        text: '파이브고! 정말 대박이에요.' },
-  stop:       { url: './assets/voice/stop.mp3',       text: '스톱.' },
-  rev_stop:   { url: './assets/voice/rev_stop.mp3',   text: '역전 스톱이에요.' },
-  win:        { url: './assets/voice/win.mp3',        text: '축하해요. 완벽한 승리예요.' },
-  bankrupt:   { url: './assets/voice/bankrupt.mp3',   text: '어머, 파산이에요.' },
-  nagari:     { url: './assets/voice/nagari.mp3',     text: '아쉽네요, 나가리예요.' },
-  jjeok:      { url: './assets/voice/jjeok.mp3',      text: '쪽.' },
-  ppeok:      { url: './assets/voice/ppeok.mp3',      text: '어머, 뻑이에요.' },
-  ddadak:     { url: './assets/voice/ddadak.mp3',     text: '따닥!' },
-  ssak:       { url: './assets/voice/ssak.mp3',       text: '싹쓸이!' },
-  bomb:       { url: './assets/voice/bomb.mp3',       text: '폭탄이에요.' },
-  shake:      { url: './assets/voice/shake.mp3',      text: '흔들기.' },
-  ppeok_eat:  { url: './assets/voice/ppeok_eat.mp3',  text: '뻑 먹기!' },
-  chongtong:  { url: './assets/voice/chongtong.mp3',  text: '총통이에요.' },
-  godori:     { url: './assets/voice/godori.mp3',     text: '고도리!' },
-  bigodori:   { url: './assets/voice/bigodori.mp3',   text: '비고도리.' },
-  samkwang:   { url: './assets/voice/samkwang.mp3',   text: '삼광.' },
-  bisamkwang: { url: './assets/voice/bisamkwang.mp3', text: '비삼광.' },
-  sakwang:    { url: './assets/voice/sakwang.mp3',    text: '사광!' },
-  okwang:     { url: './assets/voice/okwang.mp3',     text: '오광! 정말 대단해요.' },
-  hongdan:    { url: './assets/voice/hongdan.mp3',    text: '홍단.' },
-  cheongdan:  { url: './assets/voice/cheongdan.mp3',  text: '청단.' },
-  chodan:     { url: './assets/voice/chodan.mp3',     text: '초단.' },
-  meongtta:   { url: './assets/voice/meongtta.mp3',   text: '멍따! 두 배예요.' }
+  go1:         { url: './assets/voice/go1.mp3',         text: '원고! 아직 안 끝나~' },
+  go2:         { url: './assets/voice/go2.mp3',         text: '투고! 겁먹었어?' },
+  go3:         { url: './assets/voice/go3.mp3',         text: '쓰리고! 두 배야, 각오해!' },
+  go4:         { url: './assets/voice/go4.mp3',         text: '포고! 네 배야, 감당돼?' },
+  go5:         { url: './assets/voice/go5.mp3',         text: '파이브고! 오늘 끝장 보자!' },
+  op_go:       { url: './assets/voice/op_go.mp3',       text: '어머, 고 했어? 두고 봐!' },
+  stop:        { url: './assets/voice/stop.mp3',        text: '스톱! 여기까지~' },
+  rev_stop:    { url: './assets/voice/rev_stop.mp3',    text: '역전 스톱! 방심했지?' },
+  win_me:      { url: './assets/voice/win_me.mp3',      text: '야호~ 이겼다! 어쩔 거야?' },
+  win_op:      { url: './assets/voice/win_op.mp3',      text: '으잉, 졌잖아... 다음 판 두고 봐!' },
+  bankrupt_me: { url: './assets/voice/bankrupt_me.mp3', text: '아이고, 빈털터리가 됐어요... 한 번만 봐줘!' },
+  bankrupt_op: { url: './assets/voice/bankrupt_op.mp3', text: '상대방 파산! 올인이에요!' },
+  nagari:      { url: './assets/voice/nagari.mp3',      text: '에이~ 나가리네? 다시 한 판!' },
+  jjeok:       { url: './assets/voice/jjeok.mp3',       text: '쪽~! 찰떡궁합이지?' },
+  ppeok_me:    { url: './assets/voice/ppeok_me.mp3',    text: '으악, 내 뻑이야! 어떡해~' },
+  ppeok_op:    { url: './assets/voice/ppeok_op.mp3',    text: '어머나, 뻑났네? 고마워, 잘 먹을게!' },
+  ddadak:      { url: './assets/voice/ddadak.mp3',      text: '따닥! 한 방에 싹!' },
+  ssak:        { url: './assets/voice/ssak.mp3',        text: '싹쓸이! 바닥 깨끗하지?' },
+  bomb:        { url: './assets/voice/bomb.mp3',        text: '폭탄이야! 피 내놔!' },
+  shake:       { url: './assets/voice/shake.mp3',       text: '흔들기! 두 배 간다?' },
+  ppeok_eat:   { url: './assets/voice/ppeok_eat.mp3',   text: '뻑 드세요!' },
+  chongtong:   { url: './assets/voice/chongtong.mp3',   text: '우와, 총통! 공짜로 이겼네?' },
+  godori:      { url: './assets/voice/godori.mp3',      text: '고도리! 다섯 점 꿀꺽!' },
+  bigodori:    { url: './assets/voice/bigodori.mp3',    text: '비고도리! 세 점이야~' },
+  samkwang:    { url: './assets/voice/samkwang.mp3',    text: '삼광! 반짝반짝하지?' },
+  bisamkwang:  { url: './assets/voice/bisamkwang.mp3',  text: '비삼광! 이것도 광이야~' },
+  sakwang:     { url: './assets/voice/sakwang.mp3',     text: '사광! 어때, 부럽지?' },
+  okwang:      { url: './assets/voice/okwang.mp3',      text: '대박! 오광이야! 게임 끝!' },
+  hongdan:     { url: './assets/voice/hongdan.mp3',     text: '홍단! 예쁘게 모았지?' },
+  cheongdan:   { url: './assets/voice/cheongdan.mp3',   text: '청단! 깔끔하게 세 점!' },
+  chodan:      { url: './assets/voice/chodan.mp3',      text: '초단! 척척 모이네~' },
+  meongtta:    { url: './assets/voice/meongtta.mp3',    text: '멍따! 점수 두 배야!' }
 };
 
 function goNameKo(cnt) {
@@ -1376,10 +1380,10 @@ function ensureAudio() {
       vWarm.type = 'peaking';
       vWarm.frequency.value = 230;
       vWarm.Q.value = 0.9;
-      vWarm.gain.value = 2.4;
+      vWarm.gain.value = 0.8;
       const vSmooth = audioCtx.createBiquadFilter();
       vSmooth.type = 'lowpass';
-      vSmooth.frequency.value = 7800;
+      vSmooth.frequency.value = 11000;
       vBus.connect(vWarm);
       vWarm.connect(vSmooth);
       vSmooth.connect(master);
@@ -1442,7 +1446,7 @@ function loadVoiceBuffer(key) {
 
 function preloadPriorityVoices() {
   if (!audioCtx || voiceFetchFailed) return;
-  ['go1', 'go2', 'go3', 'stop', 'jjeok', 'ppeok', 'ddadak', 'ssak', 'bomb', 'godori', 'win'].forEach(k => {
+  ['go1', 'go2', 'go3', 'op_go', 'stop', 'jjeok', 'ppeok_me', 'ppeok_op', 'ddadak', 'ssak', 'bomb', 'godori', 'win_me', 'win_op'].forEach(k => {
     loadVoiceBuffer(k);
   });
 }
@@ -1454,11 +1458,11 @@ function playVoiceViaBuffer(ctx, buf, opts) {
 
   const src = ctx.createBufferSource();
   src.buffer = buf;
-  // Pure natural pitch & speed — zero screechy speedup, zero echo/howling!
+  // Pure natural Gemini studio acting — zero speedup, zero echo/howling!
   src.playbackRate.value = 1.0;
 
   const vg = ctx.createGain();
-  vg.gain.value = isBad ? 0.92 : Math.min(1.18, 0.98 + (intensity - 1) * 0.05);
+  vg.gain.value = isBad ? 0.98 : Math.min(1.18, 0.98 + (intensity - 1) * 0.05);
   src.connect(vg);
   vg.connect(voiceBus || audioMaster);
 
@@ -3090,16 +3094,18 @@ function playVictoryFinale(info, onDone) {
   totEl.textContent = '';
   ov.classList.add('show');
 
-  // Voice selection
-  if (info.bankruptTarget) {
-    playVoiceClip('bankrupt', { intensity: isWin ? 4 : 1, tone: isWin ? 'good' : 'bad' });
-    if (!isWin) playDaejingSfx(1.2);
+  // Voice selection (separate my/opponent lines for win, bankrupt)
+  if (info.myBankrupt) {
+    playVoiceClip('bankrupt_me', { intensity: 2, tone: 'bad' });
+    playDaejingSfx(1.2);
+  } else if (info.opBankrupt) {
+    playVoiceClip('bankrupt_op', { intensity: 4 });
   } else if (isWin && info.isReverse) {
     playVoiceClip('rev_stop', { intensity: 4 });
   } else if (isWin) {
-    playVoiceClip('win', { intensity: info.streak >= 2 ? 4 : 3 });
+    playVoiceClip('win_me', { intensity: info.streak >= 2 ? 4 : 3 });
   } else {
-    playVoiceClip('stop', { tone: 'bad', intensity: 1 });
+    playVoiceClip('win_op', { tone: 'bad', intensity: 2 });
   }
 
   const stamps = [`기본 ${info.fs.base}점`];
@@ -3484,7 +3490,7 @@ function showSpecialFx(opts, onDone) {
     opts.sfx();
   }
   const kindToVoice = {
-    bomb: 'bomb', shake: 'shake', jjeok: 'jjeok', ppeok: 'ppeok',
+    bomb: 'bomb', shake: 'shake', jjeok: 'jjeok',
     ddadak: 'ddadak', 'ppeok-eat': 'ppeok_eat', ssak: 'ssak'
   };
   const vKey = opts.voiceKey || opts.voice || kindToVoice[opts.kind];
@@ -5111,6 +5117,8 @@ function finishGame(winIdx, reason, overridePts) {
       reason,
       isReverse,
       streak: curStreak,
+      myBankrupt: money[myIdx] <= 0,
+      opBankrupt: money[1 - myIdx] <= 0,
       bankruptTarget: money[myIdx] <= 0 || money[1 - myIdx] <= 0,
       headline: money[myIdx] <= 0
         ? '파산!'
@@ -5443,8 +5451,8 @@ function afterTurn(playerIdx) {
           cards: [],
           duration: cnt >= 3 ? 1350 : 1200,
           shake: cnt >= 3 ? 'heavy' : 'soft',
-          voiceKey: goVoiceKey(cnt),
-          voiceIntensity: Math.min(5, cnt),
+          voiceKey: 'op_go',
+          voiceIntensity: 2,
           sfx: () => playGoSfx(cnt)
         }, () => {
           turn = 1 - playerIdx; setBusy(false); render();
@@ -5759,6 +5767,8 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
                 mode: 'stack',
                 duration: 1450,
                 shake: 'soft',
+                voiceKey: playerIdx === myIdx ? 'ppeok_me' : 'ppeok_op',
+                voiceIntensity: 2,
                 sfx: playPpeokSfx
               };
             }
@@ -6339,8 +6349,8 @@ function processLanMsg(msg) {
         cards: [],
         duration: cnt >= 3 ? 1350 : 1200,
         shake: cnt >= 3 ? 'heavy' : 'soft',
-        voiceKey: goVoiceKey(cnt),
-        voiceIntensity: Math.min(5, cnt),
+        voiceKey: 'op_go',
+        voiceIntensity: 2,
         sfx: () => playBadFxSfx(true)
       }, () => {
         turn = 1 - msg.idx; setBusy(false); render();

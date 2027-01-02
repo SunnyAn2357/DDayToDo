@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보글보글</title>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#0284c7;}
+body.dark{--bg:#121620;--card:#1b2130;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#38bdf8;}
+*{box-sizing:border-box;user-select:none;}
+body{margin:0;padding:8px 10px;font-family:"Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;}
+.bar{width:544px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:12px;box-shadow:0 2px 8px rgba(15,23,42,.06);}
+.stats{display:flex;align-items:center;gap:10px;font-weight:600;font-variant-numeric:tabular-nums;}
+button{font-family:inherit;font-size:11px;font-weight:500;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:3px 9px;cursor:pointer;outline:none;}
+button:hover{border-color:var(--accent);color:var(--accent);}
+canvas{display:block;border-radius:12px;border:1px solid rgba(100,116,139,.38);box-shadow:0 10px 26px rgba(15,23,42,.24);background:#0c1222;}
+.hint{width:544px;text-align:center;font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="stats">
+    <span style="color:#0284c7;" id="stLbl">ST 1</span>
+    <span style="color:#16a34a;" id="scLbl">0점</span>
+    <span style="color:#ef4444;" id="lifeLbl">목숨 3</span>
+    <span style="font-size:11px;color:var(--muted);" id="buffLbl"></span>
+    <span style="font-size:11px;color:var(--muted);" id="bestLbl">최고 0</span>
+  </div>
+  <div style="display:flex;gap:5px;">
+    <button id="newBtn">새 게임</button>
+    <button id="muteBtn">음소거</button>
+  </div>
+</div>
+<canvas id="cv"></canvas>
+<div class="hint" id="hintEl">←/→(A/D) 이동 · ↑(W) 점프(거품 위를 밟아 버블 점프!) · Space/Z 거품 발사 · P 일시정지</div>
+
+<script src="./lan_client.js"></script>
+<script src="./game_kit.js"></script>
+<script>
+GameKit.initTheme();
+GameKit.Audio.bindButton(document.getElementById('muteBtn'));
+
+const W = 544, H = 372, FLOOR = 344;
+const { ctx } = GameKit.setupHiDPI(document.getElementById('cv'), W, H);
+const parts = GameKit.Juice.createParticles();
+const floats = GameKit.Juice.createFloats();
+const cam = GameKit.Juice.createCamera();
+const input = GameKit.createInput();
+
+const isLan = LanGame.isLan;
+const BEST_KEY = 'my_bubble_best_v2';
+if (isLan) LanGame.mountBar({ roleLabel: '점수 배틀', showProgress: false });
+
+const LAYOUTS = [
+  [ {x:10,y:FLOOR,w:W-20}, {x:18,y:272,w:152}, {x:374,y:272,w:152}, {x:148,y:202,w:248}, {x:18,y:132,w:136}, {x:390,y:132,w:136} ],
+  [ {x:10,y:FLOOR,w:W-20}, {x:98,y:272,w:348}, {x:18,y:202,w:134}, {x:392,y:202,w:134}, {x:122,y:132,w:300} ],
+  [ {x:10,y:FLOOR,w:W-20}, {x:18,y:270,w:216}, {x:310,y:218,w:216}, {x:18,y:160,w:216}, {x:268,y:110,w:248} ]
+];
+const BG_COLORS = [['#0c1222','#1a2540','#38bdf8'],['#181126','#2c1d45','#c084fc'],['#0b1f24','#153840','#2dd4bf']];
+
+let best = parseInt(window.__safeStorage.get(BEST_KEY) || '0', 10) || 0;
+let stage = 1, score = 0, lives = 3, over = false, clearT = 0, tick = 0;
+let plats = [], enemies = [], bubbles = [], fruits = [], bolts = [], powerups = [];
+let player = { x: 64, y: FLOOR, vx: 0, vy: 0, face: 1, onGround: true, inv: 0, shootCd: 0, coyote: 0, shoeT: 0, candyT: 0, walk: 0 };
+let lastLanSend = 0;
+
+function buildStage(st) {
+  plats = LAYOUTS[(st - 1) % LAYOUTS.length];
+  enemies = [];
+  const cnt = Math.min(9, 3 + st);
+  for (let i = 0; i < cnt; i++) {
+    const p = plats[1 + (i % (plats.length - 1))];
+    const sx = p.x + 28 + ((i * 57) % Math.max(24, p.w - 56));
+    enemies.push({
+      x: sx, y: p.y, vx: (i % 2 === 0 ? 1 : -1) * (1.2 + Math.min(1.4, st * 0.16)),
+      vy: 0, trapped: false, trapT: 0,
+      col: i % 3 === 0 ? '#a855f7' : (i % 3 === 1 ? '#f43f5e' : '#f59e0b'),
+      alive: true, kind: i % 3
+    });
+  }
+  bubbles = []; fruits = []; bolts = []; powerups = [];
+  parts.clear(); floats.clear();
+  resetPlayer();
+}
+
+function resetPlayer() {
+  player.x = 64; player.y = FLOOR; player.vx = 0; player.vy = 0;
+  player.face = 1; player.onGround = true; player.inv = 80; player.coyote = 0;
+}
+
+function newGame() {
+  stage = 1; score = 0; lives = 3; over = false; clearT = 0;
+  player.shoeT = 0; player.candyT = 0;
+  document.getElementById('hintEl').textContent = '←/→(A/D) 이동 · ↑(W) 점프(거품 위를 밟아 버블 점프!) · Space/Z 거품 발사 · P 일시정지';
+  buildStage(1); syncHud();
+}
+
+function syncHud() {
+  if (score > best) { best = score; window.__safeStorage.set(BEST_KEY, String(best)); }
+  document.getElementById('stLbl').textContent = 'ST ' + stage;
+  document.getElementById('scLbl').textContent = score.toLocaleString() + '점';
+  document.getElementById('lifeLbl').textContent = '목숨 ' + lives;
+  document.getElementById('bestLbl').textContent = '최고 ' + best.toLocaleString();
+  const buffs = [];
+  if (player.shoeT > 0) buffs.push('신발');
+  if (player.candyT > 0) buffs.push('사탕');
+  document.getElementById('buffLbl').textContent = buffs.length ? '[' + buffs.join('·') + ']' : '';
+  if (isLan) {
+    const now = performance.now();
+    if (now - lastLanSend > 200 || over) {
+      lastLanSend = now;
+      LanGame.send({ t: 'sc', score, stage, lives, over });
+    }
+  }
+}
+
+function hitPlayer() {
+  if (player.inv > 0 || over) return;
+  lives--; GameKit.Audio.hit(true); cam.shake(6); cam.hitStop(4);
+  parts.burst(player.x, player.y - 11, '#ef4444', 14);
+  if (lives <= 0) {
+    over = true; GameKit.Audio.gameOver();
+    document.getElementById('hintEl').textContent = '게임 오버! 최종 점수 ' + score.toLocaleString() + '점';
+  } else resetPlayer();
+  syncHud();
+}
+
+function shootBubble() {
+  if (player.shootCd > 0 || over) return;
+  player.shootCd = player.candyT > 0 ? 10 : 15;
+  bubbles.push({
+    x: player.x + player.face * 16, y: player.y - 12,
+    vx: player.face * (player.candyT > 0 ? 7.0 : 5.4), vy: 0,
+    age: 0, enemy: null, kind: 'normal', maxAge: player.candyT > 0 ? 22 : 17
+  });
+  GameKit.Audio.bubble();
+}
+
+function popChain(startBubble) {
+  const queue = [startBubble];
+  const popped = new Set([startBubble]);
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const other of bubbles) {
+      if (!popped.has(other) && Math.hypot(cur.x - other.x, cur.y - other.y) < 42) {
+        popped.add(other); queue.push(other);
+      }
+    }
+  }
+  let enemyCount = 0;
+  popped.forEach(b => {
+    parts.ring(b.x, b.y, b.kind === 'lightning' ? '#fde047' : '#38bdf8', 22, 14);
+    parts.burst(b.x, b.y, b.kind === 'lightning' ? '#fde047' : '#7dd3fc', 6, { speed: 2.5, life: 16 });
+    if (b.kind === 'lightning') {
+      bolts.push({ x: b.x, y: b.y, vx: player.face * 9.0, life: 70 });
+      GameKit.Audio.shoot('laser');
+    }
+    if (b.enemy) {
+      enemyCount++;
+      b.enemy.alive = false;
+      fruits.push({ x: b.x, y: b.y, vy: -2.4, life: 420, col: b.enemy.col });
+    }
+  });
+  bubbles = bubbles.filter(b => !popped.has(b));
+  if (enemyCount > 0) {
+    const pts = enemyCount === 1 ? 300 : enemyCount * enemyCount * 250;
+    score += pts;
+    GameKit.Audio.pop(enemyCount);
+    if (enemyCount >= 2) { cam.shake(4); cam.hitStop(3); }
+    floats.add(startBubble.x, startBubble.y - 12, enemyCount > 1 ? `${enemyCount}연쇄! +${pts}` : `+${pts}`, enemyCount > 1 ? '#fde047' : '#4ade80', enemyCount > 1 ? 14 : 12);
+    syncHud();
+  } else {
+    score += popped.size * 10;
+    GameKit.Audio.pop(0);
+    syncHud();
+  }
+}
+
+function applyGravity(obj) {
+  const prevY = obj.y;
+  obj.vy = Math.min(8.6, obj.vy + 0.36);
+  obj.y += obj.vy;
+  let landed = false;
+  if (obj.vy >= 0) {
+    for (const p of plats) {
+      if (obj.x > p.x - 6 && obj.x < p.x + p.w + 6 && prevY <= p.y + 4 && obj.y >= p.y) {
+        obj.y = p.y; obj.vy = 0; landed = true; break;
+      }
+    }
+  }
+  if (obj.y > H + 12) obj.y = -4;
+  return landed;
+}
+
+function step() {
+  cam.update(); parts.update(); floats.update();
+  if (over || LanGame.isPeerPaused) return;
+  if (cam.consumeStop()) return;
+
+  tick++;
+  if (clearT > 0) {
+    clearT--;
+    if (clearT === 0) { stage++; buildStage(stage); syncHud(); }
+    return;
+  }
+  if (player.inv > 0) player.inv--;
+  if (player.shootCd > 0) player.shootCd--;
+  if (player.shoeT > 0) { player.shoeT--; if (player.shoeT === 0) syncHud(); }
+  if (player.candyT > 0) { player.candyT--; if (player.candyT === 0) syncHud(); }
+
+  const spd = player.shoeT > 0 ? 4.35 : 3.25;
+  if (input.down('ArrowLeft', 'KeyA')) { player.x -= spd; player.face = -1; player.walk++; }
+  if (input.down('ArrowRight', 'KeyD')) { player.x += spd; player.face = 1; player.walk++; }
+  player.x = Math.max(18, Math.min(W - 18, player.x));
+
+  if (player.onGround) player.coyote = 6;
+  else if (player.coyote > 0) player.coyote--;
+
+  if (input.buffered('ArrowUp', 'KeyW') && player.coyote > 0) {
+    player.vy = -8.75; player.onGround = false; player.coyote = 0;
+    input.consumeBuffer('ArrowUp', 'KeyW');
+    GameKit.Audio.jump();
+  }
+  if (input.down('Space', 'KeyZ')) shootBubble();
+  player.onGround = applyGravity(player);
+
+  // Special lightning bubble & powerup drops
+  if (tick % 380 === 0) {
+    bubbles.push({ x: 80 + Math.random() * (W - 160), y: H - 10, vx: 0, vy: -0.85, age: 25, enemy: null, kind: 'lightning', maxAge: 20 });
+  }
+  if (tick % 560 === 0 && powerups.length < 1) {
+    powerups.push({ x: 90 + Math.random() * (W - 180), y: 80, vy: 0, kind: Math.random() < 0.5 ? 'shoe' : 'candy', life: 420 });
+  }
+
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (!b) continue;
+    b.age++;
+    if (b.age < b.maxAge) { b.x += b.vx; b.vx *= 0.91; }
+    else { b.y -= 0.72; b.x += Math.sin(b.age * 0.11) * 0.45; }
+    b.x = Math.max(18, Math.min(W - 18, b.x));
+    if (b.y < 34) b.y = 34;
+
+    if (!b.enemy && b.kind === 'normal' && b.age < b.maxAge + 8) {
+      for (const e of enemies) {
+        if (e.alive && !e.trapped && Math.hypot(b.x - e.x, b.y - (e.y - 10)) < 24) {
+          e.trapped = true; e.trapT = 0; b.enemy = e;
+          GameKit.Audio.coin(2);
+          break;
+        }
+      }
+    }
+    if (b.enemy) {
+      b.enemy.x = b.x; b.enemy.y = b.y + 10; b.enemy.trapT++;
+      if (b.enemy.trapT > 320) {
+        b.enemy.trapped = false; b.enemy.vx *= 1.15; b.enemy = null;
+        bubbles.splice(i, 1); continue;
+      }
+    }
+
+    // Core Bubble Bobble mechanic: BOUNCE on top of empty bubbles!
+    if (b.age > 9) {
+      const dx = Math.abs(player.x - b.x);
+      const footY = player.y;
+      if (!b.enemy && b.kind === 'normal' && player.vy >= 0 && dx < 16 && footY >= b.y - 14 && footY <= b.y + 4) {
+        player.vy = input.down('ArrowUp', 'KeyW') ? -8.9 : -6.6;
+        player.onGround = false;
+        b.y += 4;
+        GameKit.Audio.bounce();
+        parts.burst(b.x, b.y - 8, '#bae6fd', 4, { speed: 1.5, life: 10 });
+      } else if (Math.hypot(b.x - player.x, b.y - (player.y - 11)) < 21) {
+        popChain(b); break;
+      }
+    }
+    if (!b.enemy && b.age > 360) bubbles.splice(i, 1);
+  }
+
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const bt = bolts[i]; bt.x += bt.vx; bt.life--;
+    for (const e of enemies) {
+      if (e.alive && Math.hypot(bt.x - e.x, bt.y - (e.y - 10)) < 24) {
+        e.alive = false; score += 400; fruits.push({ x: e.x, y: e.y, vy: -2, life: 360, col: '#38bdf8' });
+        parts.burst(e.x, e.y - 10, '#fde047', 14);
+        floats.add(e.x, e.y - 18, '번개 +400', '#38bdf8'); syncHud();
+      }
+    }
+    if (bt.life <= 0 || bt.x < -20 || bt.x > W + 20) bolts.splice(i, 1);
+  }
+
+  for (let i = powerups.length - 1; i >= 0; i--) {
+    const pu = powerups[i]; pu.life--; applyGravity(pu);
+    if (Math.hypot(pu.x - player.x, pu.y - player.y) < 24) {
+      if (pu.kind === 'shoe') { player.shoeT = 600; floats.add(pu.x, pu.y - 16, '스피드 UP!', '#38bdf8'); }
+      else { player.candyT = 600; floats.add(pu.x, pu.y - 16, '연사·사거리 UP!', '#f472b6'); }
+      score += 200; GameKit.Audio.powerup(); powerups.splice(i, 1); syncHud(); continue;
+    }
+    if (pu.life <= 0) powerups.splice(i, 1);
+  }
+
+  for (let i = fruits.length - 1; i >= 0; i--) {
+    const f = fruits[i]; f.life--; applyGravity(f);
+    if (Math.hypot(f.x - player.x, f.y - player.y) < 22) {
+      score += 150; GameKit.Audio.coin(3);
+      parts.burst(f.x, f.y - 6, '#fde047', 8);
+      floats.add(f.x, f.y - 14, '+150', '#fde047');
+      fruits.splice(i, 1); syncHud(); continue;
+    }
+    if (f.life <= 0) fruits.splice(i, 1);
+  }
+
+  let aliveCnt = 0;
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    aliveCnt++;
+    if (e.trapped) continue;
+    e.x += e.vx;
+    if (e.x < 18) { e.x = 18; e.vx = Math.abs(e.vx); }
+    if (e.x > W - 18) { e.x = W - 18; e.vx = -Math.abs(e.vx); }
+    applyGravity(e);
+    if (Math.hypot(e.x - player.x, e.y - player.y) < 20) hitPlayer();
+  }
+  if (aliveCnt === 0) {
+    score += 500; clearT = 60;
+    GameKit.Audio.clearFanfare(); parts.confetti(W, 44); syncHud();
+  }
+  input.endFrame();
+}
+
+function drawBubble(x, y, r, isLit, hasEnemy) {
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+  if (isLit) {
+    g.addColorStop(0, 'rgba(254,249,195,0.75)'); g.addColorStop(1, 'rgba(250,204,21,0.32)');
+  } else if (hasEnemy) {
+    g.addColorStop(0, 'rgba(254,240,138,0.5)'); g.addColorStop(1, 'rgba(249,115,22,0.28)');
+  } else {
+    g.addColorStop(0, 'rgba(224,242,254,0.45)'); g.addColorStop(0.7, 'rgba(56,189,248,0.22)'); g.addColorStop(1, 'rgba(192,132,252,0.35)');
+  }
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = isLit ? '#fde047' : (hasEnemy ? '#fb923c' : '#7dd3fc');
+  ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - r * 0.36, r * 0.24, r * 0.14, -0.6, 0, Math.PI * 2); ctx.fill();
+  if (isLit) {
+    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x + 2, y - 6); ctx.lineTo(x - 3, y); ctx.lineTo(x + 1, y); ctx.lineTo(x - 2, y + 6); ctx.stroke();
+  }
+}
+
+function render() {
+  const [b1, b2, rim] = BG_COLORS[(stage - 1) % BG_COLORS.length];
+  ctx.save(); cam.apply(ctx);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, b1); bg.addColorStop(1, b2);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // Subtle cave brick wall pattern
+  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < H; y += 24) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    const off = (Math.floor(y / 24) % 2) * 20;
+    for (let x = off; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 24); ctx.stroke(); }
+  }
+
+  // Platforms
+  plats.forEach(p => {
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(p.x, p.y + 12, p.w, 4);
+    ctx.fillStyle = '#334155'; GameKit.roundRectPath(ctx, p.x, p.y, p.w, 12, 4); ctx.fill();
+    ctx.fillStyle = rim; GameKit.roundRectPath(ctx, p.x, p.y, p.w, 3.5, 2); ctx.fill();
+  });
+
+  // Powerups
+  powerups.forEach(pu => {
+    const bob = Math.sin(tick * 0.12) * 2.5;
+    ctx.fillStyle = pu.kind === 'shoe' ? '#38bdf8' : '#f472b6';
+    ctx.beginPath(); ctx.arc(pu.x, pu.y - 9 + bob, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(pu.kind === 'shoe' ? 'S' : 'C', pu.x, pu.y - 5.5 + bob);
+  });
+
+  // Fruits
+  fruits.forEach(f => {
+    const bob = Math.sin(tick * 0.14 + f.x) * 1.5;
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(f.x, f.y - 7 + bob, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(f.x - 1, f.y - 16 + bob, 3, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(f.x - 2.5, f.y - 9 + bob, 2, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Enemies
+  enemies.forEach(e => {
+    if (!e.alive) return;
+    const bob = e.trapped ? 0 : Math.sin(tick * 0.25 + e.x) * 1.6;
+    ctx.fillStyle = e.trapped ? '#fde047' : e.col;
+    GameKit.roundRectPath(ctx, e.x - 10, e.y - 21 + bob, 20, 21, 7); ctx.fill();
+    // Little horns
+    if (!e.trapped) {
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.moveTo(e.x - 7, e.y - 21 + bob); ctx.lineTo(e.x - 4, e.y - 26 + bob); ctx.lineTo(e.x - 1, e.y - 21 + bob); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(e.x + 1, e.y - 21 + bob); ctx.lineTo(e.x + 4, e.y - 26 + bob); ctx.lineTo(e.x + 7, e.y - 21 + bob); ctx.fill();
+    }
+    ctx.fillStyle = '#fff'; ctx.fillRect(e.x - 6, e.y - 16 + bob, 4.5, 4.5); ctx.fillRect(e.x + 1.5, e.y - 16 + bob, 4.5, 4.5);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - 4.5, e.y - 14.5 + bob, 2.2, 2.2); ctx.fillRect(e.x + 3, e.y - 14.5 + bob, 2.2, 2.2);
+  });
+
+  bubbles.forEach(b => drawBubble(b.x, b.y, b.enemy ? 16 : 12, b.kind === 'lightning', !!b.enemy));
+  bolts.forEach(bt => {
+    ctx.fillStyle = '#fde047'; GameKit.roundRectPath(ctx, bt.x - 12, bt.y - 3.5, 24, 7, 3); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(bt.x - 8, bt.y - 1, 16, 2);
+  });
+
+  // Cute Dragon Player
+  if (!over && !(player.inv > 0 && Math.floor(player.inv / 4) % 2 === 0)) {
+    ctx.save(); ctx.translate(player.x, player.y); ctx.scale(player.face, 1);
+    const step = player.onGround ? Math.sin(player.walk * 0.4) * 2.5 : 1.5;
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(-13, -10, 5, 6); // tail
+    // Spines
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.moveTo(-7, -21); ctx.lineTo(-4, -26); ctx.lineTo(-1, -21); ctx.fill();
+    const dg = ctx.createRadialGradient(-2, -16, 2, 0, -11, 14);
+    dg.addColorStop(0, '#4ade80'); dg.addColorStop(1, '#16a34a');
+    ctx.fillStyle = dg;
+    GameKit.roundRectPath(ctx, -10, -23, 20, 22, 8); ctx.fill();
+    ctx.fillStyle = '#bbf7d0'; GameKit.roundRectPath(ctx, -3, -13, 10, 9, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(4, -17, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(5.2, -17, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(-6 - step, -2, 5, 3); ctx.fillRect(2 + step, -2, 5, 3);
+    ctx.restore();
+  }
+
+  parts.draw(ctx);
+  floats.draw(ctx);
+
+  if (clearT > 0) {
+    ctx.fillStyle = 'rgba(9,13,22,0.75)'; GameKit.roundRectPath(ctx, W/2-120, H/2-28, 240, 56, 12); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.font = '700 20px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('STAGE ' + stage + ' CLEAR!', W/2, H/2+7);
+  } else if (over) {
+    ctx.fillStyle = 'rgba(9,13,22,0.82)'; GameKit.roundRectPath(ctx, W/2-126, H/2-28, 252, 56, 12); ctx.fill();
+    ctx.fillStyle = '#fb7185'; ctx.font = '700 19px "Pretendard","Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('GAME OVER · ' + score.toLocaleString() + '점', W/2, H/2+7);
+  }
+  ctx.restore();
+}
+
+LanGame.onMessage(msg => {
+  if (msg && msg.t === 'sc') LanGame.setPeerStatus('상대 ST' + msg.stage + ' · ' + msg.score.toLocaleString() + '점' + (msg.over ? ' (종료)' : ''));
+});
+LanGame.onSystem(ev => { if (ev.type === 'lan-rematch-start') newGame(); });
+
+document.getElementById('newBtn').onclick = newGame;
+function loop() { step(); render(); requestAnimationFrame(loop); }
+newGame();
+loop();
+</script>
+</body>
+</html>
