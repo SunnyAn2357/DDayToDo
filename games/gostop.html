@@ -63,6 +63,7 @@ body{display:flex;flex-direction:column;}
   flex-shrink:0;
 }
 .cheat-badge.show{display:inline-flex;}
+.cheat-badge.mode-auto{color:#c4b5fd;background:rgba(139,92,246,0.22);border:1px solid rgba(196,181,253,0.58);}
 .cheat-badge.mode-normal{color:#6ee7b7;background:rgba(16,185,129,0.18);border:1px solid rgba(110,231,183,0.55);}
 .cheat-badge.mode-lose{color:#93c5fd;background:rgba(59,130,246,0.20);border:1px solid rgba(147,197,253,0.58);}
 .cheat-badge.mode-win{color:#fcd34d;background:rgba(245,158,11,0.22);border:1px solid rgba(252,211,77,0.62);}
@@ -2490,11 +2491,76 @@ let cheatMode = (() => {
     return (m === 'normal' || m === 'lose' || m === 'win') ? m : 'normal';
   } catch (_) { return 'normal'; }
 })();
+let autoPlayOn = (() => {
+  try { return sessionStorage.getItem('__gg_auto') === '1'; } catch (_) { return false; }
+})();
+let autoSessionWins = 0, autoSessionLosses = 0, autoWinStreak = 0, autoLoseStreak = 0;
+let autoRoundPlan = 'close_win'; // 'lose' | 'close_win' | 'big_win'
+let autoMoveTimer = null, autoModalTimer = null, autoRematchTimer = null;
+let activeModalAutoPicker = null;
+let activeModalAutoDelay = [1250, 2200];
+let lanRematchActedThisRound = false;
+
 function saveCheatState() {
   try {
     sessionStorage.setItem('__gg_dbg', cheatOn ? '1' : '0');
     sessionStorage.setItem('__gg_dbg_mode', cheatMode);
+    sessionStorage.setItem('__gg_auto', autoPlayOn ? '1' : '0');
   } catch (_) {}
+}
+function clearAutoTimers(keepRematch) {
+  if (autoMoveTimer) { clearTimeout(autoMoveTimer); autoMoveTimer = null; }
+  if (autoModalTimer) { clearTimeout(autoModalTimer); autoModalTimer = null; }
+  if (!keepRematch && autoRematchTimer) { clearTimeout(autoRematchTimer); autoRematchTimer = null; }
+}
+function humanDelayMs(minMs, maxMs) {
+  const lo = Math.max(1050, minMs | 0);
+  const hi = Math.max(lo, maxMs | 0);
+  return Math.max(1050, Math.round(lo + Math.random() * (hi - lo)));
+}
+function pickAutoRoundPlan() {
+  const opMoney = money[1 - myIdx];
+  if (opMoney <= 50000) {
+    // F7 단독일 때 상대 보유금 5만원 이하 → 파산 보호 (대승 0%)
+    autoRoundPlan = Math.random() < 0.82 ? 'lose' : 'close_win';
+    return autoRoundPlan;
+  }
+  let pLose = 0.45, pBigWin = 0.15, pCloseWin = 0.40;
+  if (autoWinStreak >= 3) { pLose = 0.80; pBigWin = 0.04; pCloseWin = 0.16; }
+  else if (autoWinStreak === 2) { pLose = 0.62; pBigWin = 0.08; pCloseWin = 0.30; }
+  else if (autoLoseStreak >= 3) { pLose = 0.12; pBigWin = 0.28; pCloseWin = 0.60; }
+  else if (autoLoseStreak === 2) { pLose = 0.25; pBigWin = 0.20; pCloseWin = 0.55; }
+
+  const total = autoSessionWins + autoSessionLosses;
+  if (total >= 4) {
+    const curWr = autoSessionWins / total;
+    if (curWr > 0.62) {
+      const shift = Math.min(0.15, 0.92 - pLose);
+      pLose += shift;
+      pBigWin = Math.max(0.03, pBigWin - shift * 0.45);
+      pCloseWin = Math.max(0.05, 1 - pLose - pBigWin);
+    } else if (curWr < 0.48) {
+      const shift = Math.min(0.15, pLose - 0.08);
+      pLose -= shift;
+      pCloseWin += shift * 0.7;
+      pBigWin += shift * 0.3;
+    }
+  }
+  const r = Math.random();
+  if (r < pLose) autoRoundPlan = 'lose';
+  else if (r < pLose + pBigWin) autoRoundPlan = 'big_win';
+  else autoRoundPlan = 'close_win';
+  return autoRoundPlan;
+}
+function getEffectiveAutoEngine() {
+  if (cheatOn) return cheatMode; // F7 + F8/F9/F10 조합 시 지정 모드 직결 (파산 보호 미적용)
+  if (money[1 - myIdx] <= 50000) return 'lose'; // F7 단독 자금 보호
+  if (autoRoundPlan === 'lose') return 'lose';
+  if (autoRoundPlan === 'big_win') return 'win';
+  const sOp = scoreOf(caps[1 - myIdx], 1 - myIdx);
+  const sMe = scoreOf(caps[myIdx], myIdx);
+  if (sOp.base >= 5 || (hands[myIdx].length <= 3 && sMe.base < sOp.base)) return 'win';
+  return 'normal';
 }
 function ensureCheatBadge() {
   let badge = document.getElementById('cheatModeBadge');
@@ -2517,17 +2583,28 @@ function updateCheatModeBadge() {
   const tbl = document.getElementById('tableMain');
   if (tbl) tbl.dataset.cheatMode = cheatMode;
   if (!badge) return;
-  if (!cheatOn) {
+  if (!cheatOn && !autoPlayOn) {
     badge.className = 'cheat-badge';
     badge.textContent = '';
     badge.removeAttribute('data-tooltip');
     return;
   }
-  const info = cheatMode === 'lose'
-    ? { ch: 'L', cls: 'mode-lose', tip: '루즈 모드 활성 (F9)' }
-    : (cheatMode === 'win'
-      ? { ch: 'W', cls: 'mode-win', tip: '승리 모드 활성 (F10)' }
-      : { ch: 'N', cls: 'mode-normal', tip: '노멀 모드 활성 (F8)' });
+  let info;
+  if (autoPlayOn && !cheatOn) {
+    info = { ch: 'A', cls: 'mode-auto', tip: '자동 밸런스 모드 (F7)' };
+  } else if (autoPlayOn && cheatOn) {
+    info = cheatMode === 'lose'
+      ? { ch: 'AL', cls: 'mode-lose', tip: '자동 루즈 모드 (F7+F9)' }
+      : (cheatMode === 'win'
+        ? { ch: 'AW', cls: 'mode-win', tip: '자동 승리 모드 (F7+F10)' }
+        : { ch: 'AN', cls: 'mode-normal', tip: '자동 노멀 모드 (F7+F8)' });
+  } else {
+    info = cheatMode === 'lose'
+      ? { ch: 'L', cls: 'mode-lose', tip: '루즈 모드 활성 (F9)' }
+      : (cheatMode === 'win'
+        ? { ch: 'W', cls: 'mode-win', tip: '승리 모드 활성 (F10)' }
+        : { ch: 'N', cls: 'mode-normal', tip: '노멀 모드 활성 (F8)' });
+  }
   badge.className = 'cheat-badge show ' + info.cls;
   badge.textContent = info.ch;
   badge.setAttribute('data-tooltip', info.tip);
@@ -2536,6 +2613,87 @@ function refreshActiveModalRecs() {
   if (typeof activeModalRecUpdater === 'function') {
     try { activeModalRecUpdater(); } catch (_) {}
   }
+}
+function scheduleAutoMoveIfNeeded() {
+  if (!autoPlayOn || over || busy || waitingPeerGs || waitingPeerDpick || turn !== myIdx) return;
+  if (window.LanGame && LanGame.isPaused) return;
+  if (document.getElementById('modalOv').classList.contains('show')) return;
+  if (autoMoveTimer) return;
+  const hLen = hands[myIdx].length;
+  const delay = hLen <= 2 ? humanDelayMs(1150, 1750)
+    : (hLen >= 7 ? humanDelayMs(1450, 2950) : humanDelayMs(1250, 2550));
+  const seq = matchSeq;
+  autoMoveTimer = setTimeout(() => {
+    autoMoveTimer = null;
+    if (!autoPlayOn || over || busy || waitingPeerGs || waitingPeerDpick || turn !== myIdx || seq !== matchSeq) return;
+    if (window.LanGame && LanGame.isPaused) return;
+    if (document.getElementById('modalOv').classList.contains('show')) return;
+    const hand = hands[myIdx];
+    if (!hand || !hand.length) return;
+    const eng = getEffectiveAutoEngine();
+    let mvCard = null, isBomb = false;
+    const myMonthCnt = {};
+    hand.forEach(c => { if (!c.blank) myMonthCnt[c.m] = (myMonthCnt[c.m] || 0) + 1; });
+    if (eng === 'win') {
+      const bm = winSearchBestMove(myIdx);
+      if (bm && bm.card) { mvCard = bm.card; isBomb = !!bm.isBomb; }
+    } else if (eng === 'lose') {
+      const bm = loseSearchBestMove(myIdx);
+      if (bm && bm.card) { mvCard = bm.card; isBomb = !!bm.isBomb; }
+    } else {
+      const cid = normalPickBestCard(myIdx);
+      mvCard = hand.find(c => c.id === cid) || hand[0];
+      isBomb = mvCard && !mvCard.blank && myMonthCnt[mvCard.m] === 3 && floor.filter(f => f.m === mvCard.m).length === 1;
+    }
+    if (!mvCard) mvCard = hand[0];
+    playTurn(myIdx, mvCard.id, null, false, isBomb);
+  }, delay);
+}
+function scheduleAutoModalIfNeeded() {
+  if (!autoPlayOn || typeof activeModalAutoPicker !== 'function') return;
+  if (window.LanGame && LanGame.isPaused) return;
+  if (!document.getElementById('modalOv').classList.contains('show')) return;
+  if (autoModalTimer) clearTimeout(autoModalTimer);
+  const rng = activeModalAutoDelay || [1250, 2200];
+  const delay = humanDelayMs(rng[0], rng[1]);
+  const seq = matchSeq;
+  autoModalTimer = setTimeout(() => {
+    autoModalTimer = null;
+    if (!autoPlayOn || seq !== matchSeq || typeof activeModalAutoPicker !== 'function') return;
+    if (window.LanGame && LanGame.isPaused) return;
+    if (!document.getElementById('modalOv').classList.contains('show')) return;
+    const fn = activeModalAutoPicker;
+    activeModalAutoPicker = null;
+    try { fn(); } catch (_) {}
+  }, delay);
+}
+function scheduleAutoRematchIfNeeded() {
+  if (!autoPlayOn || !over || lanRematchActedThisRound) return;
+  if (window.LanGame && LanGame.isPaused) return;
+  if (autoRematchTimer) return;
+  autoRematchTimer = setTimeout(() => {
+    autoRematchTimer = null;
+    if (!autoPlayOn || !over || lanRematchActedThisRound) return;
+    if (window.LanGame && LanGame.isPaused) return;
+    if (isLan) {
+      const centerRm = document.getElementById('__lanCenterRematch');
+      const acceptBtn = document.getElementById('__lanCenterAccept');
+      if (centerRm && centerRm.style.display === 'flex' && acceptBtn) {
+        lanRematchActedThisRound = true;
+        document.getElementById('modalOv').classList.remove('show', 'no-blur');
+        acceptBtn.click();
+        return;
+      }
+      lanRematchActedThisRound = true;
+      document.getElementById('modalOv').classList.remove('show', 'no-blur');
+      const rmBtn = document.getElementById('__lanRematchBtn');
+      if (rmBtn && rmBtn.textContent.trim() === '재대국') rmBtn.click();
+      else if (window.LanGame) LanGame.requestRematch();
+    } else {
+      const primBtn = document.querySelector('#modalBtns .m-btn.primary');
+      if (primBtn) { lanRematchActedThisRound = true; primBtn.click(); }
+    }
+  }, 1500);
 }
 
 let winJjokCount = 0;
@@ -3440,6 +3598,7 @@ function render() {
       if (e.button !== 0) return;
       e.preventDefault();
       hideTip(true);
+      clearAutoTimers(true);
       const cid = parseInt(node.dataset.id, 10);
       const cd = hands[me].find(c => c.id === cid);
       if (!cd) return;
@@ -3484,6 +3643,7 @@ function render() {
     tblHot.classList.toggle('go-hot-2', maxGo === 2 && !over);
     tblHot.classList.toggle('go-hot-3', maxGo >= 3 && !over);
   }
+  scheduleAutoMoveIfNeeded();
 }
 
 // ============================================================
@@ -3699,7 +3859,9 @@ function showModal(title, desc, buttons, opts) {
     }
     el.onclick = () => {
       stopTurnTimer();
+      clearAutoTimers(true);
       activeModalRecUpdater = null;
+      activeModalAutoPicker = null;
       ov.classList.remove('show', 'no-blur');
       b.onClick();
     };
@@ -3735,21 +3897,33 @@ function showModal(title, desc, buttons, opts) {
   activeModalRecUpdater = (opts && typeof opts.onRecUpdate === 'function')
     ? () => opts.onRecUpdate(btnNodes)
     : null;
+  activeModalAutoPicker = (opts && typeof opts.onAutoPick === 'function')
+    ? () => opts.onAutoPick(btnNodes)
+    : null;
+  activeModalAutoDelay = (opts && Array.isArray(opts.autoDelay)) ? opts.autoDelay : [1250, 2200];
 
   ov.classList.add('show');
   if (opts && typeof opts.onTimeout === 'function') {
     startTurnTimer(opts.onTimeout);
   }
+  scheduleAutoModalIfNeeded();
 }
 
 function finishGame(winIdx, reason, overridePts) {
   stopTurnTimer();
   clearPeerWaitTimers();
+  clearAutoTimers(false);
   waitingPeerGs = false;
   waitingPeerDpick = false;
   pendingDeckPickResolve = null;
   activeModalRecUpdater = null;
+  activeModalAutoPicker = null;
+  lanRematchActedThisRound = false;
   over = true; setBusy(false); pendingFlipCard = null;
+  if (winIdx !== -1) {
+    if (winIdx === myIdx) { autoSessionWins++; autoWinStreak++; autoLoseStreak = 0; }
+    else { autoSessionLosses++; autoLoseStreak++; autoWinStreak = 0; }
+  }
   let title = '', desc = reason || '';
   let modalBtns = [{ label: '다음 판 계속', cls: 'primary', onClick: () => startMatch() }];
   let showLanEndModal = false;
@@ -3878,6 +4052,7 @@ function finishGame(winIdx, reason, overridePts) {
   if (!isLan || showLanEndModal) {
     showModal(title, desc || '다시 한 판 하시겠습니까?', modalBtns);
   }
+  scheduleAutoRematchIfNeeded();
 }
 
 function cheatRecDotColor() {
@@ -3908,10 +4083,10 @@ function oppCanWinNextTurn(opIdx) {
   return false;
 }
 
-function evalGoStopRec(playerIdx, oppGo) {
+function evalGoStopForEngine(eng, playerIdx, oppGo) {
   const opIdx = 1 - playerIdx;
-  if (cheatMode === 'lose') return loseEvalGoStop(playerIdx, oppGo);
-  if (cheatMode === 'win') {
+  if (eng === 'lose') return loseEvalGoStop(playerIdx, oppGo);
+  if (eng === 'win') {
     const curSt = simMakeCurrentState(playerIdx);
     const sc = scoreOf(curSt.caps[playerIdx], playerIdx);
     const fs = finalScoreOf(playerIdx);
@@ -3933,6 +4108,23 @@ function evalGoStopRec(playerIdx, oppGo) {
     return goVal > stopVal + 150 ? 'go' : 'stop';
   }
   return normalEvalGoStop(playerIdx, oppGo);
+}
+
+function evalGoStopRec(playerIdx, oppGo) {
+  return evalGoStopForEngine(cheatMode, playerIdx, oppGo);
+}
+
+function evalGoStopAuto(playerIdx, oppGo) {
+  if (!cheatOn) {
+    if (money[1 - playerIdx] <= 50000) return 'stop'; // F7 단독 자금 보호: 배수 확대 방지
+    if (autoRoundPlan === 'close_win' && (finalScoreOf(playerIdx).total >= 9 || goCnt[playerIdx] >= 1)) return 'stop';
+  }
+  return evalGoStopForEngine(getEffectiveAutoEngine(), playerIdx, oppGo);
+}
+
+function clickBtnByRecKey(btnNodes, key) {
+  const target = btnNodes.find(b => b.dataset.recKey === String(key)) || btnNodes[btnNodes.length - 1];
+  if (target) target.click();
 }
 
 function applyRecDotToButtons(btnNodes, activeKey) {
@@ -4009,9 +4201,14 @@ function afterTurn(playerIdx) {
           ],
           {
             noBlur: true,
+            autoDelay: [1450, 2750],
             onRecUpdate: (btns) => {
               const rec = cheatOn ? evalGoStopRec(playerIdx, oppGo) : null;
               applyRecDotToButtons(btns, rec === 'go' ? 'go' : (rec === 'stop' ? stopKey : null));
+            },
+            onAutoPick: (btns) => {
+              const act = evalGoStopAuto(playerIdx, oppGo);
+              clickBtnByRecKey(btns, act === 'go' ? 'go' : stopKey);
             },
             onTimeout: () => {
               kukjinAsPi[playerIdx] = bestPi;
@@ -4046,9 +4243,13 @@ function afterTurn(playerIdx) {
           }}
         ], {
           noBlur: true,
+          autoDelay: [1450, 2750],
           onRecUpdate: (btns) => {
             const rec = cheatOn ? evalGoStopRec(playerIdx, oppGo) : null;
             applyRecDotToButtons(btns, rec);
+          },
+          onAutoPick: (btns) => {
+            clickBtnByRecKey(btns, evalGoStopAuto(playerIdx, oppGo));
           },
           onTimeout: () => {
             if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
@@ -4177,11 +4378,14 @@ function playBombDropExplosion(playedCards, targetFloorCard, actorLabel, m, onDo
   }, playedCards.length * 95 + 190);
 }
 
+function pickFloorRecIdForEngine(eng, playerIdx, card, matches, isDeckPhase) {
+  if (eng === 'lose') return loseBestFloorPickId(playerIdx, card, matches, isDeckPhase);
+  if (eng === 'win') return winBestFloorPickId(playerIdx, card, matches, isDeckPhase);
+  return chooseBestFloorCard(matches, playerIdx).id;
+}
 function pickFloorRecIdForMode(playerIdx, card, matches, isDeckPhase) {
   if (!cheatOn) return null;
-  if (cheatMode === 'lose') return loseBestFloorPickId(playerIdx, card, matches, isDeckPhase);
-  if (cheatMode === 'win') return winBestFloorPickId(playerIdx, card, matches, isDeckPhase);
-  return chooseBestFloorCard(matches, playerIdx).id;
+  return pickFloorRecIdForEngine(cheatMode, playerIdx, card, matches, isDeckPhase);
 }
 
 function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
@@ -4210,8 +4414,13 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
           onClick: () => playTurn(playerIdx, cardId, mc.id, false, false)
         })), {
           noBlur: true,
+          autoDelay: [1200, 2100],
           onRecUpdate: (btns) => {
             applyRecDotToButtons(btns, pickFloorRecIdForMode(playerIdx, played, pMatches, false));
+          },
+          onAutoPick: (btns) => {
+            const cid = pickFloorRecIdForEngine(getEffectiveAutoEngine(), playerIdx, played, pMatches, false);
+            clickBtnByRecKey(btns, cid);
           },
           onTimeout: () => playTurn(playerIdx, cardId, pickBestFloorCard(pMatches).id, false, false)
         });
@@ -4539,8 +4748,13 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
                 }
               })), {
                 noBlur: true,
+                autoDelay: [1200, 2100],
                 onRecUpdate: (btns) => {
                   applyRecDotToButtons(btns, pickFloorRecIdForMode(playerIdx, flipped, fm, true));
+                },
+                onAutoPick: (btns) => {
+                  const cid = pickFloorRecIdForEngine(getEffectiveAutoEngine(), playerIdx, flipped, fm, true);
+                  clickBtnByRecKey(btns, cid);
                 },
                 onTimeout: () => {
                   const chosen = pickBestFloorCard(fm).id;
@@ -4647,11 +4861,14 @@ function startMatch(seedVal) {
   const seq = matchSeq;
   stopTurnTimer();
   clearPeerWaitTimers();
+  clearAutoTimers(false);
   if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
   slappedCardIds.clear();
   hiddenFloorIds.clear();
   hideFxStage();
   activeModalRecUpdater = null;
+  activeModalAutoPicker = null;
+  lanRematchActedThisRound = false;
   document.getElementById('modalOv').classList.remove('show', 'no-blur');
   const rng = (window.LanGame && LanGame.rng)
     ? LanGame.rng(seedVal || Math.floor(Math.random() * 900000 + 10000))
@@ -4663,8 +4880,9 @@ function startMatch(seedVal) {
   for (let i = 0; i < 8; i++) floor.push(deck.pop());
   hands[0].sort((a, b) => a.m - b.m);
   hands[1].sort((a, b) => a.m - b.m);
-  // 치트 모드(cheatOn / cheatMode)는 사용자가 직접 끄기 전까지 다음 판에도 유지!
+  // 치트/자동 모드(autoPlayOn / cheatOn / cheatMode)는 사용자가 직접 끄기 전까지 다음 판에도 유지!
   winJjokCount = 0; winTdadakCount = 0;
+  pickAutoRoundPlan();
   turn = lastWinnerIdx; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
   kukjinAsPi = [null, null];
   waitingPeerGs = false; waitingPeerDpick = false; turnSeq = 0; oppTimerExpired = false;
@@ -4746,6 +4964,20 @@ document.getElementById('newBtn').onclick = () => {
 };
 
 document.addEventListener('keydown', e => {
+  if (!e.repeat && e.code === 'F7') {
+    e.preventDefault();
+    autoPlayOn = !autoPlayOn;
+    saveCheatState();
+    if (!autoPlayOn) {
+      clearAutoTimers(false);
+    } else {
+      scheduleAutoMoveIfNeeded();
+      scheduleAutoModalIfNeeded();
+      scheduleAutoRematchIfNeeded();
+    }
+    render();
+    return;
+  }
   if (!e.repeat && (e.code === 'F8' || e.code === 'F9' || e.code === 'F10')) {
     e.preventDefault();
     const target = e.code === 'F8' ? 'normal' : (e.code === 'F9' ? 'lose' : 'win');
@@ -4915,6 +5147,20 @@ if (window.LanGame) {
         saveLanRecords();
       }
       startMatch(ev.seed);
+    } else if (ev.type === 'lan-rematch-req') {
+      if (autoPlayOn && over && !lanRematchActedThisRound) {
+        if (autoRematchTimer) { clearTimeout(autoRematchTimer); autoRematchTimer = null; }
+        autoRematchTimer = setTimeout(() => {
+          autoRematchTimer = null;
+          if (!autoPlayOn || !over || lanRematchActedThisRound) return;
+          if (window.LanGame && LanGame.isPaused) return;
+          lanRematchActedThisRound = true;
+          document.getElementById('modalOv').classList.remove('show', 'no-blur');
+          const acceptBtn = document.getElementById('__lanCenterAccept');
+          if (acceptBtn) acceptBtn.click();
+          else if (window.LanGame) LanGame.acceptRematch();
+        }, 1000);
+      }
     } else if (ev.type === 'lan-peer-pause') {
       setTimeout(() => { render(); maybeScheduleAI(); }, 0);
     }
@@ -4923,8 +5169,14 @@ if (window.LanGame) {
     LanGame.onPause(paused => {
       if (!paused) {
         if (!muted && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        setTimeout(() => { render(); maybeScheduleAI(); }, 0);
+        setTimeout(() => {
+          render();
+          maybeScheduleAI();
+          scheduleAutoModalIfNeeded();
+          scheduleAutoRematchIfNeeded();
+        }, 0);
       } else {
+        clearAutoTimers(false);
         if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
         render();
       }
