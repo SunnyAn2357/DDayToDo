@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오목 AI</title>
 <style>
-:root{--bg:#f4f6fa;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#4f46e5;}
-body.dark{--bg:#191d26;--card:#212632;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#818cf8;}
+:root{--bg:#f4f6fa;--card:#ffffff;--border:#cbd5e1;--text:#1e293b;--muted:#64748b;--accent:#4f46e5;--danger:#dc2626;--warn:#d97706;--ok:#059669;}
+body.dark{--bg:#191d26;--card:#212632;--border:rgba(226,232,240,.14);--text:#e8edf5;--muted:#94a3b8;--accent:#818cf8;--danger:#f87171;--warn:#fbbf24;--ok:#34d399;}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}
 body{
   margin:0;padding:12px;font-family:"Pretendard","Malgun Gothic",sans-serif;
@@ -14,26 +14,87 @@ body{
 }
 .bar{
   display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;
-  margin-bottom:8px;background:var(--card);padding:7px 11px;border-radius:11px;border:1px solid var(--border);
+  margin-bottom:7px;background:var(--card);padding:7px 11px;border-radius:11px;border:1px solid var(--border);
+  max-width:520px;width:100%;
 }
 button,select{
   font-family:inherit;font-size:12px;font-weight:500;padding:5px 9px;border-radius:8px;
   border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;
 }
-button:hover:not(:disabled),select:hover{border-color:var(--accent);color:var(--accent);}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
 button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
-button:disabled{opacity:.4;cursor:not-allowed;}
+button.danger{color:var(--danger);border-color:rgba(220,38,38,.35);}
+button.danger:hover:not(:disabled){background:rgba(220,38,38,.1);border-color:var(--danger);color:var(--danger);}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+button.primary:hover:not(:disabled){opacity:.92;color:#fff;}
+button:disabled{opacity:.42;cursor:not-allowed;}
 button.icon-btn{padding:5px 8px;display:inline-flex;align-items:center;}
 .stat{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:500;}
+
+.timer-row{
+  width:468px;max-width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:6px;padding:7px 12px;border-radius:11px;
+  background:var(--card);border:1px solid var(--border);
+}
+.turn-pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+}
+.stone-dot{
+  width:13px;height:13px;border-radius:50%;display:inline-block;
+  border:1px solid rgba(100,116,139,.6);
+}
+.stone-dot.black{background:radial-gradient(circle at 35% 35%,#475569,#0b0f19);}
+.stone-dot.white{background:radial-gradient(circle at 35% 35%,#ffffff,#cbd5e1);}
+.timer-box{
+  display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;
+}
+.timer-track{
+  width:130px;max-width:42vw;height:8px;border-radius:99px;
+  background:rgba(148,163,184,.25);overflow:hidden;
+}
+.timer-fill{
+  height:100%;width:100%;border-radius:99px;
+  background:var(--ok);transition:width .2s linear,background .2s ease;
+}
+.timer-fill.warn{background:var(--warn);}
+.timer-fill.urgent{background:var(--danger);}
+.timer-num{
+  min-width:48px;text-align:right;font-size:15px;font-weight:800;
+  font-variant-numeric:tabular-nums;color:var(--text);
+}
+.timer-num.warn{color:var(--warn);}
+.timer-num.urgent{color:var(--danger);animation:pulseUrgent .55s ease-in-out infinite alternate;}
+@keyframes pulseUrgent{from{transform:scale(1);}to{transform:scale(1.1);}}
+
 .eval-wrap{width:468px;max-width:100%;display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;color:var(--muted);}
 .eval-bar{flex:1;height:7px;border-radius:99px;background:#e2e8f0;overflow:hidden;display:flex;border:1px solid var(--border);}
 .eval-black{background:#1e293b;transition:width .35s ease;}
 .eval-white{background:#f8fafc;flex:1;}
-canvas{border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.24);cursor:pointer;max-width:100%;height:auto;}
+
+.board-wrap{position:relative;display:inline-block;max-width:100%;line-height:0;}
+canvas{border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.24);cursor:pointer;max-width:100%;height:auto;display:block;}
+
+.result-overlay{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(15,23,42,.52);backdrop-filter:blur(2px);border-radius:12px;z-index:20;padding:16px;
+}
+.result-overlay.show{display:flex;}
+.result-card{
+  background:var(--card);border:1.5px solid var(--border);border-radius:14px;
+  padding:20px 24px;min-width:250px;max-width:92%;text-align:center;line-height:1.45;
+  box-shadow:0 18px 40px rgba(0,0,0,.38);
+}
+.result-title{font-size:21px;font-weight:800;margin-bottom:4px;}
+.result-title.win{color:var(--ok);}
+.result-title.lose{color:var(--danger);}
+.result-title.draw{color:var(--warn);}
+.result-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px;}
+.result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+
 .replay-bar{display:flex;visibility:hidden;pointer-events:none;gap:6px;align-items:center;margin-top:8px;height:30px;}
 .replay-bar.show{visibility:visible;pointer-events:auto;}
-.msg{margin-top:6px;font-size:13px;font-weight:500;min-height:20px;color:var(--accent);}
-.sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.msg{margin-top:6px;font-size:13px;font-weight:600;min-height:20px;color:var(--accent);text-align:center;}
+.sub{font-size:11.5px;color:var(--muted);margin-top:2px;text-align:center;}
 </style>
 </head>
 <body>
@@ -50,17 +111,44 @@ canvas{border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.24);cursor:point
   <button id="renjuBtn" class="active" title="흑돌 쌍삼(3-3) 금수 규칙">3-3 금수</button>
   <button id="numBtn" title="돌 위에 수순 번호 표시">수순</button>
   <button id="undoBtn">무르기</button>
+  <button id="resignBtn" class="danger" title="현재 대국 기권">기권</button>
   <button id="hintBtn">추천 수</button>
   <button id="newBtn">새 대국</button>
   <span class="stat" id="recordEl">0승 0패</span>
   <button id="soundBtn" class="icon-btn" title="효과음"></button>
 </div>
+
+<div class="timer-row" id="timerRow">
+  <div class="turn-pill">
+    <span class="stone-dot black" id="turnDot"></span>
+    <span id="turnLabel">흑돌 · 내 차례</span>
+  </div>
+  <div class="timer-box">
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    <span class="timer-num" id="timerNum">15초</span>
+  </div>
+</div>
+
 <div class="eval-wrap">
   <span>흑</span>
   <div class="eval-bar"><div class="eval-black" id="evalBlack" style="width:50%"></div><div class="eval-white"></div></div>
   <span>백</span>
 </div>
-<canvas id="board" width="468" height="468"></canvas>
+
+<div class="board-wrap">
+  <canvas id="board" width="468" height="468"></canvas>
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-card">
+      <div class="result-title" id="resultTitle">승리!</div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-actions">
+        <button id="resultPrimaryBtn" class="primary">새 대국</button>
+        <button id="resultReviewBtn">복기하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="replay-bar" id="replayBar">
   <button id="rpFirst">&lt;&lt;</button>
   <button id="rpPrev">&lt; 이전 수</button>
@@ -69,26 +157,62 @@ canvas{border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.24);cursor:point
   <button id="rpLast">&gt;&gt;</button>
 </div>
 <div class="msg" id="msg">흑돌 차례입니다. 원하는 교차점을 클릭하세요.</div>
-<div class="sub">15×15 오목 · 형세 게이지 · 수순 표시 · 대국 종료 후 복기 지원</div>
+<div class="sub">15×15 오목 · 턴 타이머 15초(시간패) · 착수 불가 즉시 판정 · 승자 선공(흑돌) · 대전 무르기 불가</div>
+
 <script src="./lan_client.js"></script>
 <script>
 if(new URLSearchParams(location.search).get('theme')==='dark')document.body.classList.add('dark');
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='theme')document.body.classList.toggle('dark',!!e.data.dark);});
 
 let audioCtx=null,muted=(()=>{const v=window.__safeStorage.get('g_muted');return v===null?true:v==='1';})();
-function playStoneSound(isAi){
-  if(muted)return;
+function ensureCtx(){
+  if(muted)return null;
   try{
     if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-    const now=audioCtx.currentTime;
-    // Crisp wood-click body + short resonance
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+    return audioCtx;
+  }catch(_){return null;}
+}
+function playStoneSound(isAi){
+  const ac=ensureCtx();if(!ac)return;
+  try{
+    const now=ac.currentTime;
+    const o=ac.createOscillator(),g=ac.createGain();
     o.type='triangle';o.frequency.setValueAtTime(isAi?260:320,now);
     o.frequency.exponentialRampToValueAtTime(95,now+0.048);
     g.gain.setValueAtTime(0.11,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.055);
-    o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+0.06);
+    o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+0.06);
   }catch(_){}
 }
+function playTickSound(){
+  const ac=ensureCtx();if(!ac)return;
+  try{
+    const now=ac.currentTime;
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='square';o.frequency.setValueAtTime(880,now);
+    o.frequency.exponentialRampToValueAtTime(520,now+0.04);
+    g.gain.setValueAtTime(0.055,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.048);
+    o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+0.052);
+  }catch(_){}
+}
+function playEndSound(outcome){
+  const ac=ensureCtx();if(!ac)return;
+  try{
+    const now=ac.currentTime;
+    const notes=outcome==='win'?[523.25,659.25,783.99,1046.5]:(outcome==='draw'?[440,440]:[311.1,261.6,196.0]);
+    notes.forEach((f,i)=>{
+      const t=now+i*0.1;
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type=outcome==='win'?'triangle':'sawtooth';
+      o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(outcome==='win'?0.10:0.06,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.34);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.36);
+    });
+  }catch(_){}
+}
+
 const ICON_ON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
 const ICON_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 const soundBtn=document.getElementById('soundBtn');
@@ -96,37 +220,225 @@ function renderSound(){soundBtn.innerHTML=muted?ICON_OFF:ICON_ON;}
 soundBtn.onclick=()=>{muted=!muted;window.__safeStorage.set('g_muted',muted?'1':'0');renderSound();};
 renderSound();
 
-const N=15,PAD=28,CELL=29.4285,SIZE=468;
+const N=15,PAD=28,CELL=29.4285,SIZE=468,TURN_LIMIT=15;
 const DIRS=[[1,0],[0,1],[1,1],[1,-1]];
 const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
-const msgEl=document.getElementById('msg'),recordEl=document.getElementById('recordEl'),undoBtn=document.getElementById('undoBtn');
-const diffSel=document.getElementById('diff'),sideSel=document.getElementById('sideSel'),renjuBtn=document.getElementById('renjuBtn'),numBtn=document.getElementById('numBtn');
+const msgEl=document.getElementById('msg'),recordEl=document.getElementById('recordEl');
+const undoBtn=document.getElementById('undoBtn'),resignBtn=document.getElementById('resignBtn');
+const diffSel=document.getElementById('diff'),sideSel=document.getElementById('sideSel');
+const renjuBtn=document.getElementById('renjuBtn'),numBtn=document.getElementById('numBtn');
 const evalBlack=document.getElementById('evalBlack'),replayBar=document.getElementById('replayBar'),rpStat=document.getElementById('rpStat');
+const turnDot=document.getElementById('turnDot'),turnLabel=document.getElementById('turnLabel');
+const timerFill=document.getElementById('timerFill'),timerNum=document.getElementById('timerNum');
+const resultOverlay=document.getElementById('resultOverlay'),resultTitle=document.getElementById('resultTitle'),resultSub=document.getElementById('resultSub');
+const resultPrimaryBtn=document.getElementById('resultPrimaryBtn'),resultReviewBtn=document.getElementById('resultReviewBtn');
+
+const IS_LAN=!!(window.LanGame&&LanGame.isLan);
+const peerKey=()=>IS_LAN?((window.LanGame&&LanGame.peerIp)||'LAN상대'):'solo';
 
 let board=[],history=[],human=1,ai=2,turn=1,over=false,aiThinking=false;
 let hover=null,hintCell=null,winLine=null,renju=true,showNums=false,replayIdx=-1,ripples=[];
-let rec=(()=>{try{return JSON.parse(window.__safeStorage.get('gomok_rec')||'{"w":0,"l":0}');}catch(_){return {w:0,l:0};}})();
-function updateRec(){recordEl.textContent=`${rec.w}승 ${rec.l}패`;}
+let lanHumanSide=IS_LAN?(LanGame.role==='host'?1:2):1;
+let lastWinnerIsHuman=null; // true: I won (black next), false: opp won (white next), null: draw/first
+let turnLeft=TURN_LIMIT,turnTimerId=null,lastTickSec=-1,peerGraceTimer=null,soloPaused=false;
+
+// Solo & per-IP LAN records
+let rec=(()=>{try{const r=JSON.parse(window.__safeStorage.get('gomok_rec')||'{"w":0,"l":0,"d":0}');if(typeof r.d!=='number')r.d=0;return r;}catch(_){return {w:0,l:0,d:0};}})();
+let lanRecords=(()=>{try{return JSON.parse(window.__safeStorage.get('gomok_lan_records')||'{}');}catch(_){return {};}})();
+function getLanRec(){
+  const k=peerKey();
+  if(!lanRecords[k])lanRecords[k]={w:0,l:0,d:0};
+  return lanRecords[k];
+}
+function saveRecords(){
+  if(IS_LAN)window.__safeStorage.set('gomok_lan_records',JSON.stringify(lanRecords));
+  else window.__safeStorage.set('gomok_rec',JSON.stringify(rec));
+}
+function updateRec(){
+  if(IS_LAN){
+    const r=getLanRec();
+    recordEl.textContent=`${peerKey()} · ${r.w}승 ${r.l}패${r.d?` ${r.d}무`:''}`;
+  }else{
+    recordEl.textContent=`${rec.w}승 ${rec.l}패${rec.d?` ${rec.d}무`:''}`;
+  }
+}
 updateRec();
 
-const IS_LAN=!!(window.LanGame&&LanGame.isLan);
-let lanHumanSide=IS_LAN?(LanGame.role==='host'?1:2):1;
 function inB(r,c){return r>=0&&r<N&&c>=0&&c<N;}
-function init(){
-  board=Array.from({length:N},()=>Array(N).fill(0));
-  history=[];
-  if(IS_LAN){human=lanHumanSide;ai=human===1?2:1;}
-  else{human=Number(sideSel.value);ai=human===1?2:1;}
-  turn=1;over=false;aiThinking=false;
-  hintCell=null;winLine=null;replayIdx=-1;ripples=[];
-  replayBar.classList.remove('show');evalBlack.style.width='50%';undoBtn.disabled=true;
+function updateUndoState(){
   if(IS_LAN){
-    msgEl.textContent=human===1?'흑돌(내 차례)입니다. 착수하세요.':'상대방(흑돌) 착수 대기 중...';
-    LanGame.setPeerStatus((human===1?'상대(백돌)':'상대(흑돌)')+' · 0수');
-  }else if(human===2){place(7,7,1,true);msgEl.textContent='AI가 중앙(천원)에 착수했습니다. 백돌 차례입니다.';}
-  else msgEl.textContent='흑돌 차례입니다. 원하는 교차점을 클릭하세요.';
+    undoBtn.disabled=true;
+    undoBtn.title='대전 모드에서는 무르기를 사용할 수 없습니다.';
+    undoBtn.textContent='무르기 불가';
+  }else{
+    undoBtn.textContent='무르기';
+    undoBtn.title='직전 한 수 무르기';
+    undoBtn.disabled=over||aiThinking||history.length<(human===2?3:2);
+  }
+  resignBtn.disabled=over;
+  if(IS_LAN){
+    renjuBtn.disabled=!over&&history.length>0;
+    renjuBtn.title=renjuBtn.disabled?'대국 중에는 금수 규칙을 변경할 수 없습니다.':'흑돌 쌍삼(3-3) 금수 규칙';
+  }
+}
+
+function renderTimerUI(){
+  const colorName=turn===1?'흑돌':'백돌';
+  turnDot.className='stone-dot '+(turn===1?'black':'white');
+  if(over){
+    turnLabel.textContent='대국 종료';
+    timerNum.textContent='--';
+    timerNum.className='timer-num';
+    timerFill.style.width='0%';
+    timerFill.className='timer-fill';
+    return;
+  }
+  const owner=turn===human?'내 차례':(IS_LAN?'상대 차례':'AI 차례');
+  turnLabel.textContent=`${colorName} · ${owner}`;
+  const sec=Math.max(0,Math.ceil(turnLeft));
+  const pct=Math.max(0,Math.min(100,(turnLeft/TURN_LIMIT)*100));
+  timerNum.textContent=`${sec}초`;
+  timerFill.style.width=pct+'%';
+  const state=sec<=3?'urgent':(sec<=5?'warn':'');
+  timerNum.className='timer-num'+(state?' '+state:'');
+  timerFill.className='timer-fill'+(state?' '+state:'');
+}
+
+function stopTurnTimer(){
+  if(turnTimerId){clearInterval(turnTimerId);turnTimerId=null;}
+  if(peerGraceTimer){clearTimeout(peerGraceTimer);peerGraceTimer=null;}
+}
+
+function startTurnTimer(){
+  stopTurnTimer();
+  turnLeft=TURN_LIMIT;
+  lastTickSec=-1;
+  renderTimerUI();
+  if(over)return;
+  turnTimerId=setInterval(()=>{
+    if(over){stopTurnTimer();return;}
+    if((IS_LAN&&LanGame.isPeerPaused)||(!IS_LAN&&soloPaused))return;
+    turnLeft=Math.max(0,turnLeft-0.2);
+    const sec=Math.ceil(turnLeft);
+    if(turn===human&&sec<=3&&sec>=1&&sec!==lastTickSec){
+      lastTickSec=sec;
+      playTickSound();
+    }
+    renderTimerUI();
+    if(turnLeft<=0){
+      stopTurnTimer();
+      handleTimeout(turn);
+    }
+  },200);
+}
+
+function handleTimeout(timedOutSide){
+  if(over)return;
+  if(IS_LAN){
+    if(timedOutSide===human){
+      // My timer expired -> I lose by timeout
+      LanGame.send({act:'timeout',loser:human});
+      finishGame(ai,'시간패 (15초 초과)',false);
+    }else{
+      // Peer timer expired: give a tiny grace window for in-flight packet
+      peerGraceTimer=setTimeout(()=>{
+        if(!over&&turn===ai){
+          finishGame(human,'상대 시간패 (15초 초과)',false);
+        }
+      },1200);
+    }
+  }else{
+    if(timedOutSide===human){
+      finishGame(ai,'시간패 (15초 초과)',false);
+    }else{
+      finishGame(human,'AI 시간패',false);
+    }
+  }
+}
+
+function finishGame(winnerSide,reasonText,skipRecord){
+  if(over)return;
+  over=true;aiThinking=false;stopTurnTimer();
+  replayIdx=history.length;
+  replayBar.classList.add('show');
+  rpStat.textContent=`${replayIdx} / ${history.length}`;
+
+  let title='',cls='',sub='';
+  if(winnerSide===0){
+    title='무승부';cls='draw';lastWinnerIsHuman=null;
+    sub=`${reasonText} (${history.length}수) · 다음 대국은 선/후공 교대`;
+    if(!skipRecord){
+      if(IS_LAN)getLanRec().d++;else rec.d++;
+    }
+    playEndSound('draw');
+    msgEl.textContent=`무승부입니다. (${reasonText})`;
+  }else if(winnerSide===human){
+    title='승리!';cls='win';lastWinnerIsHuman=true;
+    sub=`${reasonText} (${history.length}수) · 다음 대국 선공(흑돌) 획득!`;
+    if(!skipRecord){
+      if(IS_LAN)getLanRec().w++;else rec.w++;
+    }
+    playEndSound('win');
+    msgEl.textContent=`승리했습니다! (${reasonText}, ${history.length}수) · 다음 판 선공(흑돌)`;
+  }else{
+    title='패배';cls='lose';lastWinnerIsHuman=false;
+    sub=`${reasonText} (${history.length}수) · 다음 대국은 백돌 후공`;
+    if(!skipRecord){
+      if(IS_LAN)getLanRec().l++;else rec.l++;
+    }
+    playEndSound('lose');
+    msgEl.textContent=`패배했습니다. (${reasonText}, ${history.length}수)`;
+  }
+  saveRecords();updateRec();updateUndoState();renderTimerUI();
+  if(IS_LAN){
+    const st=winnerSide===0?'무승부':(winnerSide===human?'승리!':'패배');
+    LanGame.setPeerStatus(`${st} · ${history.length}수`);
+  }
+
+  resultTitle.textContent=title;
+  resultTitle.className='result-title '+cls;
+  resultSub.textContent=sub;
+  resultPrimaryBtn.textContent=IS_LAN?'재대국 신청':'새 대국';
+  resultOverlay.classList.add('show');
   draw();
 }
+
+function init(){
+  stopTurnTimer();
+  board=Array.from({length:N},()=>Array(N).fill(0));
+  history=[];
+  if(IS_LAN){
+    human=lanHumanSide;ai=human===1?2:1;
+  }else{
+    if(over&&lastWinnerIsHuman!==null){
+      sideSel.value=lastWinnerIsHuman?'1':'2';
+    }
+    human=Number(sideSel.value);ai=human===1?2:1;
+  }
+  turn=1;over=false;aiThinking=false;soloPaused=false;
+  hintCell=null;winLine=null;replayIdx=-1;ripples=[];
+  replayBar.classList.remove('show');
+  resultOverlay.classList.remove('show');
+  evalBlack.style.width='50%';
+  updateUndoState();
+  updateRec();
+
+  if(IS_LAN){
+    const tag=document.querySelector('.lan-tag');
+    if(tag)tag.textContent='LAN · '+(human===1?'흑돌(선공)':'백돌(후공)');
+    msgEl.textContent=human===1?'흑돌(내 차례)입니다. 15초 내 착수하세요.':'상대방(흑돌) 착수 대기 중...';
+    LanGame.setPeerStatus((human===1?'상대(백돌)':'상대(흑돌)')+' · 0수');
+    startTurnTimer();
+  }else if(human===2){
+    place(7,7,1,true);
+    if(!over)msgEl.textContent='AI가 중앙(천원)에 착수했습니다. 백돌 차례입니다.';
+  }else{
+    msgEl.textContent='흑돌 차례입니다. 원하는 교차점을 클릭하세요.';
+    startTurnTimer();
+  }
+  draw();
+}
+
 function checkWin(r,c,p){
   for(const [dr,dc] of DIRS){
     const pts=[[r,c]];
@@ -136,6 +448,7 @@ function checkWin(r,c,p){
   }
   return null;
 }
+
 function isDoubleThree(r,c){
   if(!renju||board[r][c]!==0)return false;
   board[r][c]=1;
@@ -151,6 +464,18 @@ function isDoubleThree(r,c){
   board[r][c]=0;
   return openThrees>=2;
 }
+
+function hasLegalMove(p){
+  for(let r=0;r<N;r++){
+    for(let c=0;c<N;c++){
+      if(board[r][c]!==0)continue;
+      if(p===1&&isDoubleThree(r,c))continue;
+      return true;
+    }
+  }
+  return false;
+}
+
 function updateEvalBar(){
   let bScore=1,wScore=1;
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
@@ -160,27 +485,43 @@ function updateEvalBar(){
   const pct=Math.max(10,Math.min(90,Math.round(bScore/(bScore+wScore)*100)));
   evalBlack.style.width=pct+'%';
 }
+
 function place(r,c,p,isAi){
   board[r][c]=p;history.push({r,c,p});hintCell=null;
   ripples.push({x:PAD+c*CELL,y:PAD+r*CELL,r:10,alpha:0.65});
   playStoneSound(isAi);updateEvalBar();
+
   const w=checkWin(r,c,p);
   if(w){
-    over=true;winLine=w;replayIdx=history.length;
-    replayBar.classList.add('show');rpStat.textContent=`${replayIdx} / ${history.length}`;
-    if(p===human){rec.w++;msgEl.textContent=`승리했습니다! (${history.length}수) · 아래 버튼으로 복기할 수 있습니다.`;}
-    else{rec.l++;msgEl.textContent=(IS_LAN?'상대방이':'AI가')+` 승리했습니다. (${history.length}수) · 아래 버튼으로 복기해 보세요.`;}
-    window.__safeStorage.set('gomok_rec',JSON.stringify(rec));updateRec();
-    if(IS_LAN)LanGame.setPeerStatus(p===human?'승리! ('+history.length+'수)':'패배 ('+history.length+'수)');
-  }else if(history.length>=N*N){
-    over=true;msgEl.textContent='무승부입니다.';
-  }else{
-    turn=p===1?2:1;
-    if(IS_LAN)LanGame.setPeerStatus((turn===human?'내 차례':'상대 차례')+' · '+history.length+'수');
+    winLine=w;
+    finishGame(p,(p===1?'흑돌':'백돌')+' 5목 완성!',false);
+    return;
   }
-  undoBtn.disabled=IS_LAN?(history.length<1||over):(history.length<(human===2?3:2)||aiThinking);
+
+  // Board completely full -> immediate draw
+  if(history.length>=N*N){
+    finishGame(0,'모든 교차점이 채워짐',false);
+    return;
+  }
+
+  turn=p===1?2:1;
+
+  // Next player has no legal move left (e.g. only 3-3 forbidden spots remain for Black) -> decide immediately!
+  if(!hasLegalMove(turn)){
+    if(turn===1){
+      finishGame(2,'흑돌 착수 가능 위치 없음 (금수 패)',false);
+    }else{
+      finishGame(0,'더 이상 착수할 곳이 없음',false);
+    }
+    return;
+  }
+
+  if(IS_LAN)LanGame.setPeerStatus((turn===human?'내 차례':'상대 차례')+' · '+history.length+'수');
+  updateUndoState();
+  startTurnTimer();
   draw();
 }
+
 function evalLine(r,c,dr,dc,p){
   let cnt=1,open=0,s=1;
   while(inB(r+dr*s,c+dc*s)&&board[r+dr*s][c+dc*s]===p){cnt++;s++;}
@@ -207,12 +548,14 @@ function getCandidates(){
     }
     if(near)cand.push([r,c]);
   }
-  return cand.length?cand:[[7,7]];
+  if(cand.length)return cand;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(board[r][c]===0)cand.push([r,c]);
+  return cand;
 }
 function chooseBestMove(forPlayer,level){
   const opp=forPlayer===1?2:1;
   const cands=getCandidates().filter(([r,c])=>!(forPlayer===1&&isDoubleThree(r,c)));
-  if(!cands.length)return [7,7];
+  if(!cands.length)return null;
   let scored=cands.map(([r,c])=>{
     const atk=scorePoint(r,c,forPlayer),def=scorePoint(r,c,opp);
     const wDef=level===1?0.78:(level===2?1.08:1.14);
@@ -237,18 +580,25 @@ function chooseBestMove(forPlayer,level){
 }
 function aiTurn(){
   if(over)return;
-  aiThinking=true;msgEl.textContent='AI가 수를 계산하는 중...';
+  aiThinking=true;updateUndoState();msgEl.textContent='AI가 수를 계산하는 중...';
   setTimeout(()=>{
-    const [r,c]=chooseBestMove(ai,Number(diffSel.value));
-    aiThinking=false;place(r,c,ai,true);
+    if(over){aiThinking=false;return;}
+    const mv=chooseBestMove(ai,Number(diffSel.value));
+    aiThinking=false;
+    if(!mv){
+      finishGame(ai===1?2:0,ai===1?'흑돌 착수 가능 위치 없음':'더 이상 착수할 곳이 없음',false);
+      return;
+    }
+    place(mv[0],mv[1],ai,true);
     if(!over)msgEl.textContent=(human===1?'흑돌':'백돌')+' 차례입니다.';
-  },160);
+  },180);
 }
 function renderBoardAt(limit){
   const grad=ctx.createLinearGradient(0,0,SIZE,SIZE);
   grad.addColorStop(0,'#eac993');grad.addColorStop(1,'#d2a25a');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,SIZE,SIZE);ctx.strokeStyle='rgba(120,76,24,.07)';ctx.lineWidth=1.5;for(let gy=8;gy<SIZE;gy+=14){ctx.beginPath();ctx.moveTo(0,gy);for(let gx=0;gx<=SIZE;gx+=32){ctx.lineTo(gx,gy+Math.sin(gx*0.03+gy*0.05)*2.2);}ctx.stroke();}
-  // Coordinate labels
+  ctx.fillStyle=grad;ctx.fillRect(0,0,SIZE,SIZE);
+  ctx.strokeStyle='rgba(120,76,24,.07)';ctx.lineWidth=1.5;
+  for(let gy=8;gy<SIZE;gy+=14){ctx.beginPath();ctx.moveTo(0,gy);for(let gx=0;gx<=SIZE;gx+=32){ctx.lineTo(gx,gy+Math.sin(gx*0.03+gy*0.05)*2.2);}ctx.stroke();}
   ctx.fillStyle='rgba(74,50,20,.55)';ctx.font='400 9px Pretendard,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   for(let i=0;i<N;i++){
     const p=PAD+i*CELL;
@@ -300,7 +650,8 @@ function renderBoardAt(limit){
   }
   if(winLine&&(!over||limit<0||limit===history.length)){
     const a=winLine[0],b=winLine[winLine.length-1];
-    ctx.strokeStyle='#facc15';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(PAD+a[1]*CELL,PAD+a[0]*CELL);ctx.lineTo(PAD+b[1]*CELL,PAD+b[0]*CELL);ctx.stroke();ctx.strokeStyle='#ef4444';ctx.lineWidth=2.6;
+    ctx.strokeStyle='#facc15';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(PAD+a[1]*CELL,PAD+a[0]*CELL);ctx.lineTo(PAD+b[1]*CELL,PAD+b[0]*CELL);ctx.stroke();
+    ctx.strokeStyle='#ef4444';ctx.lineWidth=2.6;
     ctx.beginPath();ctx.moveTo(PAD+a[1]*CELL,PAD+a[0]*CELL);ctx.lineTo(PAD+b[1]*CELL,PAD+b[0]*CELL);ctx.stroke();
   }
   for(let i=ripples.length-1;i>=0;i--){
@@ -337,35 +688,48 @@ canvas.addEventListener('click',e=>{
     if(!over)msgEl.textContent='상대방 착수 대기 중...';
   }else if(!over)aiTurn();
 });
+
 function rollbackMoves(cnt){
   over=false;winLine=null;hintCell=null;replayIdx=-1;replayBar.classList.remove('show');
+  resultOverlay.classList.remove('show');
   for(let k=0;k<cnt;k++){const last=history.pop();if(last)board[last.r][last.c]=0;}
   turn=history.length%2===0?1:2;
   updateEvalBar();
-  undoBtn.disabled=IS_LAN?(history.length<1||over):(history.length<(human===2?3:2));
+  updateUndoState();
+  startTurnTimer();
   draw();
 }
 undoBtn.onclick=()=>{
-  if(aiThinking)return;
-  if(IS_LAN){
-    if(over||history.length<1)return;
-    const cnt=(turn===human&&history.length>=2)?2:1;
-    rollbackMoves(cnt);
-    LanGame.send({act:'undo',cnt});
-    msgEl.textContent=turn===human?'한 수 물렀습니다. 다시 착수하세요.':'상대방 차례로 되돌렸습니다.';
-    LanGame.setPeerStatus((turn===human?'내 차례':'상대 차례')+' · '+history.length+'수');
-    return;
-  }
+  if(IS_LAN||aiThinking||over)return;
   const minKeep=human===2?1:0;
   if(history.length<minKeep+2)return;
   rollbackMoves(2);
-  turn=human;msgEl.textContent='한 수 물렀습니다. 다시 착수하세요.';draw();
+  turn=human;msgEl.textContent='한 수 물렀습니다. 다시 착수하세요.';renderTimerUI();draw();
 };
+resignBtn.onclick=()=>{
+  if(over)return;
+  if(!confirm('현재 대국을 기권하시겠습니까? (패배 처리됩니다)'))return;
+  if(IS_LAN)LanGame.send({act:'resign',loser:human});
+  finishGame(ai,'기권 패배',false);
+};
+resultPrimaryBtn.onclick=()=>{
+  if(IS_LAN){
+    if(window.LanGame&&typeof LanGame.requestRematch==='function')LanGame.requestRematch();
+    resultOverlay.classList.remove('show');
+  }else{
+    init();
+  }
+};
+resultReviewBtn.onclick=()=>{resultOverlay.classList.remove('show');};
+
 document.getElementById('hintBtn').onclick=()=>{
   if(over||aiThinking||turn!==human)return;
-  hintCell=chooseBestMove(human,3);msgEl.textContent='초록색 원 위치가 추천 수입니다.';draw();
+  const mv=chooseBestMove(human,3);
+  if(!mv){msgEl.textContent='착수 가능한 위치가 없습니다.';return;}
+  hintCell=mv;msgEl.textContent='초록색 원 위치가 추천 수입니다.';draw();
 };
 renjuBtn.onclick=()=>{
+  if(IS_LAN&&!over&&history.length>0)return;
   renju=!renju;renjuBtn.classList.toggle('active',renju);
   if(IS_LAN)LanGame.send({act:'renju',val:renju});
   draw();
@@ -376,7 +740,8 @@ document.getElementById('rpPrev').onclick=()=>setReplay(replayIdx-1);
 document.getElementById('rpNext').onclick=()=>setReplay(replayIdx+1);
 document.getElementById('rpLast').onclick=()=>setReplay(history.length);
 document.getElementById('newBtn').onclick=init;
-sideSel.onchange=init;
+sideSel.onchange=()=>{lastWinnerIsHuman=null;init();};
+
 if(IS_LAN){
   diffSel.style.display='none';sideSel.style.display='none';
   document.getElementById('hintBtn').style.display='none';
@@ -385,24 +750,32 @@ if(IS_LAN){
   LanGame.onMessage(p=>{
     if(!p)return;
     if(p.act==='move'&&!over&&turn===ai&&inB(p.r,p.c)&&board[p.r][p.c]===0){
+      if(peerGraceTimer){clearTimeout(peerGraceTimer);peerGraceTimer=null;}
       place(p.r,p.c,ai,true);
-      if(!over)msgEl.textContent=(human===1?'흑돌':'백돌')+'(내 차례)입니다. 착수하세요.';
-    }else if(p.act==='undo'&&p.cnt>0){
-      rollbackMoves(p.cnt);
-      msgEl.textContent=turn===human?'상대방이 무르기를 했습니다. 내 차례입니다.':'상대방이 한 수 물렀습니다.';
-      LanGame.setPeerStatus((turn===human?'내 차례':'상대 차례')+' · '+history.length+'수');
+      if(!over)msgEl.textContent=(human===1?'흑돌':'백돌')+'(내 차례)입니다. 15초 내 착수하세요.';
+    }else if(p.act==='timeout'&&!over){
+      if(p.loser===ai)finishGame(human,'상대 시간패 (15초 초과)',false);
+      else if(p.loser===human)finishGame(ai,'시간패 (15초 초과)',false);
+    }else if(p.act==='resign'&&!over){
+      if(p.loser===ai)finishGame(human,'상대 기권승',false);
+      else if(p.loser===human)finishGame(ai,'기권 패배',false);
     }else if(p.act==='renju'){
-      renju=!!p.val;renjuBtn.classList.toggle('active',renju);draw();
+      if(over||history.length===0){
+        renju=!!p.val;renjuBtn.classList.toggle('active',renju);draw();
+      }
     }
+    // Note: p.act === 'undo' is intentionally ignored in LAN competitive mode
   });
   LanGame.onSystem(ev=>{
     if(ev.type==='lan-rematch-start'){
-      lanHumanSide=lanHumanSide===1?2:1;
-      const tag=document.querySelector('.lan-tag');
-      if(tag)tag.textContent='LAN · '+(lanHumanSide===1?'흑돌(선공)':'백돌(후공)');
+      // Winner goes first (Black=1)! On draw, swap fairly.
+      if(lastWinnerIsHuman===true)lanHumanSide=1;
+      else if(lastWinnerIsHuman===false)lanHumanSide=2;
+      else lanHumanSide=lanHumanSide===1?2:1;
       init();
     }else if(ev.type==='lan-disconnected'){
-      over=true;msgEl.textContent='상대방 연결이 종료되었습니다.';
+      stopTurnTimer();over=true;updateUndoState();
+      msgEl.textContent='상대방 연결이 종료되었습니다.';
     }
   });
 }
@@ -415,13 +788,14 @@ init();
     try{if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage(JSON.stringify({type:'stealth-escape'}));}catch(_){}
   };
   window.__stealthMute=()=>{
-    try{
-      if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}
-    }catch(_){}
+    try{if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}}catch(_){}
   };
   window.__stealthPause=()=>{
-    try{}catch(_){}
+    try{if(!IS_LAN)soloPaused=true;}catch(_){}
     try{if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='running'){audioCtx.suspend().catch(()=>{});}}catch(_){}
+  };
+  window.__stealthResume=()=>{
+    try{soloPaused=false;}catch(_){}
   };
   window.__stealthSetTheme=(dark)=>{document.body.classList.toggle('dark',!!dark);};
   window.addEventListener('keydown',(e)=>{
@@ -432,7 +806,8 @@ init();
     }
   },true);
   window.addEventListener('blur',()=>{window.__stealthPause();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)window.__stealthPause();});
+  window.addEventListener('focus',()=>{window.__stealthResume();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)window.__stealthPause();else window.__stealthResume();});
   window.addEventListener('message',(e)=>{
     const d=e.data;
     if(!d||typeof d!=='object')return;
@@ -440,7 +815,6 @@ init();
     else if(d.type==='stealth-mute')window.__stealthMute();
     else if(d.type==='theme')window.__stealthSetTheme(!!d.dark);
   });
-  
 })();
 /*STEALTH_BRIDGE_END*/
 </script>
