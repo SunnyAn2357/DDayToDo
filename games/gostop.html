@@ -2415,58 +2415,135 @@ function renderCapZone(containerId, tagsId, summaryId, ptsId, playerIdx) {
 let cheatOn = (() => {
   try { return sessionStorage.getItem('__gg_dbg') === '1'; } catch (_) { return false; }
 })();
+let cheatMode = 'normal'; // 'normal' | 'lose' | 'win' (resets to 'normal' each match)
+let winAllowTdadak = true;
+let winTdadakUsed = false;
 
 function evalBestCardForPlayer(pIdx) {
   const hand = hands[pIdx];
   const opIdx = 1 - pIdx;
   if (!hand || !hand.length) return null;
+  const mode = (pIdx === myIdx) ? cheatMode : 'normal';
   const capturedByMonth = {};
   [...caps[0], ...caps[1]].forEach(c => { capturedByMonth[c.m] = (capturedByMonth[c.m] || 0) + 1; });
   const handByMonth = {};
   hand.forEach(c => { if (!c.blank) handByMonth[c.m] = (handByMonth[c.m] || 0) + 1; });
 
-  // Bomb opportunity (3 in hand + 1 on floor)
-  for (const mStr of Object.keys(handByMonth)) {
-    const m = Number(mStr);
-    if (handByMonth[m] === 3 && floor.filter(c => c.m === m).length === 1) {
-      const bc = hand.find(c => c.m === m);
-      if (bc) return bc.id;
+  // Bomb opportunity (skip in lose mode)
+  if (mode !== 'lose') {
+    for (const mStr of Object.keys(handByMonth)) {
+      const m = Number(mStr);
+      if (handByMonth[m] === 3 && floor.filter(c => c.m === m).length === 1) {
+        const bc = hand.find(c => c.m === m);
+        if (bc) return bc.id;
+      }
     }
   }
+
   const nextDeckCard = deck.length ? deck[deck.length - 1] : null;
+  const sOp = scoreOf(caps[opIdx], opIdx);
+  const opHand = hands[opIdx] || [];
   let bestId = null, bestScore = -1e9;
+
   for (const cd of hand) {
     if (cd.blank) {
-      if (8 > bestScore) { bestScore = 8; bestId = cd.id; }
+      const blankSc = mode === 'lose' ? 40 : 8;
+      if (blankSc > bestScore) { bestScore = blankSc; bestId = cd.id; }
       continue;
     }
     const fms = floor.filter(c => c.m === cd.m);
+    const myVal = cardStrategicValue(cd, caps[pIdx], caps[opIdx]);
+    const opVal = cardStrategicValue(cd, caps[opIdx], caps[pIdx]);
+    const isBigCard = (cd.t === 'g' || cd.bird || cd.kukjin || (cd.pi || 0) >= 2 || cd.rib === 'r' || cd.rib === 'b' || cd.rib === 'c');
     let sc = 0;
-    if (fms.length > 0) {
-      if (fms.length === 3) {
-        sc = 115 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + cardStrategicValue(cd, caps[pIdx], caps[opIdx]);
-      } else if (fms.length === 2) {
-        const bf = chooseBestFloorCard(fms, pIdx);
-        sc = cardStrategicValue(cd, caps[pIdx], caps[opIdx]) + cardStrategicValue(bf, caps[pIdx], caps[opIdx]) + 10;
+
+    if (mode === 'lose') {
+      // 루즈 모드: 나는 점수 억제, 상대는 7~12점대로 자연스럽게 승리하도록 유도
+      if (fms.length > 0) {
+        if (fms.length === 3) {
+          sc = -220 - myVal;
+        } else if (fms.length === 2) {
+          const worstFloor = fms.slice().sort((a, b) => cardStrategicValue(a, caps[pIdx], caps[opIdx]) - cardStrategicValue(b, caps[pIdx], caps[opIdx]))[0];
+          sc = -(myVal + cardStrategicValue(worstFloor, caps[pIdx], caps[opIdx])) * 0.9 - 15;
+          if (nextDeckCard && nextDeckCard.m === cd.m) sc -= 120; // 따닥 회피
+        } else {
+          sc = -(myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 0.85;
+          if (nextDeckCard && nextDeckCard.m === cd.m) sc += 25; // 뻑으로 흘려주기
+        }
+        if (floor.length === fms.length && deck.length > 0) sc -= 95; // 싹쓸이 회피
       } else {
-        sc = cardStrategicValue(cd, caps[pIdx], caps[opIdx]) + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx]);
-        const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
-        if (unseen === 0) sc += 16;
+        const feedsOp = opHand.some(oc => oc.m === cd.m);
+        if (sOp.base < 7) {
+          // 아직 7점 미만: 상대가 먹을 수 있는 패를 적절히 내줌
+          sc = feedsOp ? (60 + Math.min(opVal, 55) * 0.55) : (20 - myVal * 0.15);
+          if (cd.t === 'g' && sOp.g >= 2) sc += 25;
+        } else if (sOp.base <= 11) {
+          // 7~11점 구간: 12점 넘지 않도록 잔패/일반 패 위주로만 먹임
+          if (feedsOp) {
+            sc = isBigCard ? -10 : (55 - opVal * 0.2);
+          } else {
+            sc = isBigCard ? -25 : 22;
+          }
+        } else {
+          // 이미 12점 이상: 추가 대량 실점 최소화
+          sc = isBigCard ? -45 : (feedsOp ? 8 : 30);
+        }
+        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) sc -= 120; // 쪽 회피
       }
-      if (floor.length === fms.length && deck.length > 0) sc += 45;
-      if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 36; // avoid ppeok!
-      if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 0) sc += 28; // bonus jjok!
+    } else if (mode === 'win') {
+      // 승리 모드: 대승 유도 + "쪽" 적극 회피 + 따닥은 한두 판에 1번 이하
+      if (fms.length > 0) {
+        if (fms.length === 3) {
+          sc = 155 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + myVal * 1.25;
+        } else if (fms.length === 2) {
+          const bf = chooseBestFloorCard(fms, pIdx);
+          sc = (myVal + cardStrategicValue(bf, caps[pIdx], caps[opIdx])) * 1.25 + 18;
+          if (nextDeckCard && nextDeckCard.m === cd.m) {
+            sc += (winAllowTdadak && !winTdadakUsed) ? 22 : -110;
+          }
+        } else {
+          sc = (myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 1.25;
+          const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
+          if (unseen === 0) sc += 22;
+          if (nextDeckCard && nextDeckCard.m === cd.m) sc -= 55; // 뻑 회피 강화
+        }
+        if (floor.length === fms.length && deck.length > 0) sc += 62;
+      } else {
+        let risk = myVal * 1.1 + opVal * 0.9;
+        if (opHand.some(oc => oc.m === cd.m)) risk += 44; // 상대 먹이 강력 차단
+        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk += 260; // 쪽 완벽 회피!
+        const seenGone = capturedByMonth[cd.m] || 0;
+        if (seenGone >= 2) risk -= 32;
+        else if (seenGone === 1) risk -= 12;
+        if (handByMonth[cd.m] >= 2) risk += 16;
+        sc = -risk;
+      }
     } else {
-      let risk = cardStrategicValue(cd, caps[pIdx], caps[opIdx]);
-      risk += cardStrategicValue(cd, caps[opIdx], caps[pIdx]) * 0.65;
-      if (hands[opIdx] && hands[opIdx].some(oc => oc.m === cd.m)) risk += 26; // avoid feeding opponent!
-      if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk -= 40; // instant jjok!
-      const seenGone = capturedByMonth[cd.m] || 0;
-      if (seenGone >= 2) risk -= 30;
-      else if (seenGone === 1) risk -= 10;
-      if (handByMonth[cd.m] >= 2) risk += 12;
-      sc = -risk;
+      // 보통 모드 (기본): 쪽 유도 가중치 제거한 자연스러운 추천
+      if (fms.length > 0) {
+        if (fms.length === 3) {
+          sc = 115 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + myVal;
+        } else if (fms.length === 2) {
+          const bf = chooseBestFloorCard(fms, pIdx);
+          sc = myVal + cardStrategicValue(bf, caps[pIdx], caps[opIdx]) + 10;
+        } else {
+          sc = myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx]);
+          const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
+          if (unseen === 0) sc += 16;
+        }
+        if (floor.length === fms.length && deck.length > 0) sc += 45;
+        if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 36; // avoid ppeok!
+      } else {
+        let risk = myVal + opVal * 0.65;
+        if (opHand.some(oc => oc.m === cd.m)) risk += 26; // avoid feeding opponent!
+        const seenGone = capturedByMonth[cd.m] || 0;
+        if (seenGone >= 2) risk -= 30;
+        else if (seenGone === 1) risk -= 10;
+        if (handByMonth[cd.m] >= 2) risk += 12;
+        sc = -risk;
+      }
     }
+
     if (sc > bestScore) { bestScore = sc; bestId = cd.id; }
   }
   return bestId;
@@ -2479,7 +2556,7 @@ function updateCheatPeekOverlay() {
     bar = document.createElement('div');
     bar.id = 'cheatPeekBar';
     bar.className = 'cheat-peek';
-    bar.innerHTML = '<div class="cheat-row"><div class="cheat-lbl">상대 패</div><div class="cheat-cards" id="cheatOpCards"></div></div><div class="cheat-row"><div class="cheat-lbl">덱 다음 4장</div><div class="cheat-cards" id="cheatDeckCards"></div></div>';
+    bar.innerHTML = '<div class="cheat-row"><div class="cheat-lbl">상대 패 <span id="cheatModeTag" style="opacity:.85;margin-left:4px;font-weight:800;"></span></div><div class="cheat-cards" id="cheatOpCards"></div></div><div class="cheat-row"><div class="cheat-lbl">덱 다음 4장</div><div class="cheat-cards" id="cheatDeckCards"></div></div>';
     tbl.appendChild(bar);
   }
   if (!cheatOn || over || busy) {
@@ -2488,6 +2565,12 @@ function updateCheatPeekOverlay() {
   }
   bar.classList.add('show');
   const op = 1 - myIdx;
+  const modeTag = document.getElementById('cheatModeTag');
+  if (modeTag) {
+    if (cheatMode === 'lose') { modeTag.textContent = 'L'; modeTag.style.color = '#93c5fd'; }
+    else if (cheatMode === 'win') { modeTag.textContent = 'W'; modeTag.style.color = '#fcd34d'; }
+    else { modeTag.textContent = '보통'; modeTag.style.color = '#6ee7b7'; }
+  }
   const opWrap = document.getElementById('cheatOpCards');
   const dkWrap = document.getElementById('cheatDeckCards');
   if (opWrap) opWrap.innerHTML = (hands[op] || []).map(cd => cardHtml(cd, 'sm')).join('');
@@ -3335,6 +3418,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
             // 따닥! (마지막 패에서도 4장은 획득, 피 뺏기만 불인정)
             wonCards.push(played, flipped, ...handMatchesBefore);
             floor = floor.filter(c => c.m !== played.m);
+            if (playerIdx === myIdx) winTdadakUsed = true;
             if (!isLastTurn) {
               tookPi++;
               evt.push('따닥');
@@ -3581,6 +3665,7 @@ function startMatch(seedVal) {
   for (let i = 0; i < 8; i++) floor.push(deck.pop());
   hands[0].sort((a, b) => a.m - b.m);
   hands[1].sort((a, b) => a.m - b.m);
+  cheatMode = 'normal'; winAllowTdadak = (Math.random() < 0.55); winTdadakUsed = false;
   turn = lastWinnerIdx; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
   kukjinAsPi = [null, null];
   setBusy(true); over = false; lastSlamId = -1; pendingFlipCard = null;
@@ -3663,7 +3748,20 @@ document.addEventListener('keydown', e => {
   if (e.code === 'F8' && !e.repeat) {
     e.preventDefault();
     cheatOn = !cheatOn;
+    if (!cheatOn) cheatMode = 'normal';
     try { sessionStorage.setItem('__gg_dbg', cheatOn ? '1' : '0'); } catch (_) {}
+    render();
+    return;
+  }
+  if (cheatOn && !e.repeat && e.code === 'F9') {
+    e.preventDefault();
+    cheatMode = (cheatMode === 'lose') ? 'normal' : 'lose';
+    render();
+    return;
+  }
+  if (cheatOn && !e.repeat && e.code === 'F10') {
+    e.preventDefault();
+    cheatMode = (cheatMode === 'win') ? 'normal' : 'win';
     render();
     return;
   }
