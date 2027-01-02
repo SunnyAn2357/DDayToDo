@@ -10440,7 +10440,7 @@
       /* =====================================================================
        * 앱 버전 식별 정보 (F12 개발자 도구 콘솔 확인용)
        * ===================================================================== */
-      window.APP_VERSION = 'v2.8.15';
+      window.APP_VERSION = 'v2.8.36';
 
       /* =====================================================================
        * [V2.6.4] 무거운 모듈 지연 로딩 헬퍼 (체감 속도 유지 + 시작 메모리 절감)
@@ -19601,7 +19601,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
               <!-- [TAB 1] 일반 · 알림 -->
               <div id="settingsPaneGeneral" style="display:${effectiveTab === 'general' ? 'flex' : 'none'}; flex-direction:column; gap:6px; width:100%;">
                 <h2 class="sfv-pane-title">알림 · 자동실행</h2>
-                <p class="sfv-pane-sub">자동 알림 동작, Windows 시작 프로그램 및 공용 API 키를 관리합니다.</p>
+                <p class="sfv-pane-sub">${isDesktopEnv ? '자동 알림 동작, Windows 시작 프로그램 및 공용 API 키를 관리합니다.' : '자동 알림 동작을 관리합니다.'}</p>
                 <div class="zen-ed-section-label">알림 설정</div>
 
                 <!-- 1-1. 전체 팝업 중지 -->
@@ -19645,6 +19645,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                   </div>
                 </div>
 
+                ${isDesktopEnv ? `
                 <div class="zen-ed-hairline" aria-hidden="true"></div>
                 <div class="zen-ed-section-label" id="stealthUnlockTrigger" style="user-select:none;">시스템 · 공용 API 키</div>
 
@@ -19696,6 +19697,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                     </div>
                   </div>
                 </div>
+                ` : ''}
 
               </div>
 
@@ -19968,6 +19970,7 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                 <div class="zen-ed-section-label">키보드 단축키 안내</div>
                 <div class="zen-shortcut-list">
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">새 일정 등록</span><kbd class="zen-shortcut-kbd">N</kbd></div>
+                  <div class="zen-shortcut-row"><span class="zen-shortcut-desc">선택한 날짜 빠른 일정 추가</span><kbd class="zen-shortcut-kbd">Enter</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">오늘 날짜로 이동</span><kbd class="zen-shortcut-kbd">T</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">일정 검색 (캘린더 / 포스트잇)</span><kbd class="zen-shortcut-kbd">Ctrl + F</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">직전 작업 되돌리기</span><kbd class="zen-shortcut-kbd">Ctrl + Z</kbd></div>
@@ -19977,12 +19980,13 @@ window.chipLabel = function (t) { var s = String(t.title == null ? '' : t.title)
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">이전 / 다음 달 이동</span><kbd class="zen-shortcut-kbd">Ctrl + ← / →</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">이전 / 다음 연도 이동</span><kbd class="zen-shortcut-kbd">Ctrl + ↑ / ↓</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">날짜 셀 이동 (1일 / 7일)</span><kbd class="zen-shortcut-kbd">방향키</kbd></div>
+                  <div class="zen-shortcut-row"><span class="zen-shortcut-desc">포스트잇 자석 정렬 일시 해제</span><kbd class="zen-shortcut-kbd">Alt + 드래그</kbd></div>
                   <div class="zen-shortcut-row"><span class="zen-shortcut-desc">설정 닫기 · 열린 창 닫기</span><kbd class="zen-shortcut-kbd">Esc</kbd></div>
                 </div>
                 <div class="sfv-footer-bar">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span class="zen-footer-brand">MY 일정관리</span>
-                    <span class="zen-ver-badge">v2.7.0</span>
+                    <span class="zen-ver-badge">${esc(window.APP_VERSION || 'v2.8.36')}</span>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     ${isDesktopEnv ? '<button type="button" class="zen-ed-btn-danger" data-action="exitDesktopApp" title="백그라운드 상주 앱 완전 종료">앱 완전 종료</button>' : ''}
@@ -29076,6 +29080,7 @@ function getRandomAppQuote() {
         document.addEventListener('keydown', (e) => {
           if (e.isComposing || e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
           if (ui.view !== 'calendar') return;
+          if (ui.settingsOpen) return;
           if (document.querySelector('dialog[open]')) return;
           if ($('headerSearchWrap') && $('headerSearchWrap').classList.contains('is-open')) return;
           const qaPop = $('mainQuickAddPopover');

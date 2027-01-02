@@ -54,6 +54,18 @@ body{display:flex;flex-direction:column;}
   border-radius:0!important;border-left:none!important;border-right:none!important;border-top:none!important;
   padding:4px 10px!important;
 }
+.lan-hud .lan-peer-txt{flex:0 1 auto!important;min-width:0!important;}
+.lan-hud #__lanRematchBtn{margin-left:auto;}
+.cheat-badge{
+  display:none;align-items:center;justify-content:center;
+  min-width:19px;height:18px;padding:0 5px;margin-left:5px;border-radius:4px;
+  font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1;
+  flex-shrink:0;
+}
+.cheat-badge.show{display:inline-flex;}
+.cheat-badge.mode-normal{color:#6ee7b7;background:rgba(16,185,129,0.18);border:1px solid rgba(110,231,183,0.55);}
+.cheat-badge.mode-lose{color:#93c5fd;background:rgba(59,130,246,0.20);border:1px solid rgba(147,197,253,0.58);}
+.cheat-badge.mode-win{color:#fcd34d;background:rgba(245,158,11,0.22);border:1px solid rgba(252,211,77,0.62);}
 .app{display:flex;flex-direction:column;width:100%;flex:1;min-height:0;}
 
 /* Top Header Band (Modern Restraint: flat borderless controls, 1-step shade ladder) */
@@ -84,6 +96,7 @@ body{display:flex;flex-direction:column;}
   font-size:13.5px;font-weight:800;color:var(--text-main);
   background:rgba(255,255,255,0.10);border:1.5px solid rgba(255,255,255,0.28);
   padding:3px 11px;min-width:86px;border-radius:6px;
+  margin-left:clamp(16px,2.4vw,28px);
   font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;gap:4px;
   white-space:nowrap;line-height:1.2;letter-spacing:0.2px;
 }
@@ -658,6 +671,35 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
   z-index:30;backdrop-filter:blur(3px);
 }
 .modal-ov.show{display:flex;}
+.modal-ov.no-blur{
+  background:transparent;
+  backdrop-filter:none;
+  align-items:flex-start;
+  justify-content:center;
+  padding-top:70px;
+  pointer-events:none;
+}
+.modal-ov.no-blur .modal-box{
+  pointer-events:auto;
+  padding:9px 14px;
+  gap:6px;
+  min-width:248px;
+  max-width:420px;
+  background:rgba(24,28,36,0.94);
+  border:1px solid rgba(255,255,255,0.20);
+  box-shadow:0 10px 28px rgba(0,0,0,0.52);
+}
+body:not(.dark) .modal-ov.no-blur .modal-box{
+  background:rgba(255,255,255,0.96);
+  border:1px solid rgba(24,24,27,0.18);
+}
+.modal-ov.no-blur .modal-title{font-size:13px;cursor:grab;user-select:none;}
+.modal-ov.no-blur .modal-title:active{cursor:grabbing;}
+.modal-ov.no-blur .modal-desc{font-size:11.5px;line-height:1.36;}
+.modal-ov.no-blur .pick-row{gap:7px;}
+.modal-ov.no-blur .m-btn{padding:5px 12px;font-size:11.5px;}
+.modal-ov.no-blur .pick-card-btn{padding:4px 7px;font-size:10.5px;}
+.modal-ov.no-blur .pick-card-btn .hw{width:44px;height:68px;}
 .modal-box{
   background:var(--popup-bg);color:var(--text-main);
   border:0.8px solid var(--popup-border);border-radius:6px;
@@ -725,13 +767,16 @@ body.hide-months .hw-m,.hw.sm .hw-m{display:none;}
 .cheat-lbl{font-size:9px;font-weight:700;color:#6ee7b7;letter-spacing:.03em;}
 .cheat-cards{display:flex;flex-wrap:wrap;gap:2px;align-items:center;}
 .cheat-cards .hw.sm{width:24px;height:38px;}
+.table[data-cheat-mode="normal"]{--cheat-accent:#10b981;--cheat-glow:rgba(16,185,129,0.82);--cheat-tag-bg:#059669;}
+.table[data-cheat-mode="lose"]{--cheat-accent:#3b82f6;--cheat-glow:rgba(59,130,246,0.84);--cheat-tag-bg:#2563eb;}
+.table[data-cheat-mode="win"]{--cheat-accent:#f59e0b;--cheat-glow:rgba(245,158,11,0.86);--cheat-tag-bg:#d97706;}
 .hw.cheat-best{
-  box-shadow:0 0 0 2.5px #10b981,0 0 18px rgba(16,185,129,0.82)!important;
+  box-shadow:0 0 0 2.5px var(--cheat-accent,#10b981),0 0 18px var(--cheat-glow,rgba(16,185,129,0.82))!important;
   transform:translateY(-5px);
 }
 .hw.cheat-best::before{
   content:"추천";position:absolute;top:-14px;left:50%;transform:translateX(-50%);
-  font-size:8px;font-weight:800;color:#ecfdf5;background:#059669;
+  font-size:8px;font-weight:800;color:#ffffff;background:var(--cheat-tag-bg,#059669);
   padding:1px 4px;border-radius:4px;white-space:nowrap;z-index:6;pointer-events:none;
 }
 .modal-sub{white-space:pre-line;line-height:1.58!important;}
@@ -1699,9 +1744,17 @@ const savedSoloMoneyRaw = parseInt(safeStore.get('ggo_money', String(START_MONEY
 const initialSoloMoney = (!Number.isNaN(savedSoloMoneyRaw) && savedSoloMoneyRaw > 0) ? savedSoloMoneyRaw : START_MONEY;
 let lanMatchEnded = false;
 let pendingDeckPickResolve = null;
+let waitingPeerGs = false;
+let waitingPeerDpick = false;
+let turnSeq = 0;
+let peerSyncTimer = null;
+let peerFallbackTimer = null;
+let oppTimerExpired = false;
 let lanMsgQueue = [];
 let lanPendingDeckPicks = [];
 let lanDrainScheduled = false;
+let activeModalRecUpdater = null;
+const BASE_CARD_MAP = new Map(buildDeck().map(c => [c.id, c]));
 
 // Persistent Solo (vs AI) cumulative score & W/L/D record
 let soloRec = { netPts: 0, wins: 0, losses: 0, draws: 0 };
@@ -2431,33 +2484,73 @@ function renderCapZone(containerId, tagsId, summaryId, ptsId, playerIdx) {
 let cheatOn = (() => {
   try { return sessionStorage.getItem('__gg_dbg') === '1'; } catch (_) { return false; }
 })();
-let cheatMode = 'normal'; // 'normal' | 'lose' | 'win' (resets to 'normal' each match)
-let winAllowTdadak = true;
-let winTdadakUsed = false;
-let winJjokUsed = false;
-let winTurnJjokRoll = { key: '', allow: false };
-
-// ============================================================
-// 5-B. Perfect-Information Alpha-Beta Engine for F10 Win Mode
-// ============================================================
-function getWinJjokAllowance() {
-  if (winJjokUsed) return false;
-  const key = matchSeq + ':' + hands[myIdx].length + ':' + deck.length;
-  if (winTurnJjokRoll.key !== key) {
-    winTurnJjokRoll = { key, allow: Math.random() < 0.05 };
+let cheatMode = (() => {
+  try {
+    const m = sessionStorage.getItem('__gg_dbg_mode');
+    return (m === 'normal' || m === 'lose' || m === 'win') ? m : 'normal';
+  } catch (_) { return 'normal'; }
+})();
+function saveCheatState() {
+  try {
+    sessionStorage.setItem('__gg_dbg', cheatOn ? '1' : '0');
+    sessionStorage.setItem('__gg_dbg_mode', cheatMode);
+  } catch (_) {}
+}
+function ensureCheatBadge() {
+  let badge = document.getElementById('cheatModeBadge');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.id = 'cheatModeBadge';
+    badge.className = 'cheat-badge';
   }
-  return winTurnJjokRoll.allow;
+  const peerTxt = document.getElementById('__lanPeerTxt');
+  if (peerTxt) {
+    if (badge.previousElementSibling !== peerTxt) peerTxt.insertAdjacentElement('afterend', badge);
+  } else {
+    const sr = document.querySelector('.score-readout');
+    if (sr && badge.parentElement !== sr) sr.insertBefore(badge, sr.firstChild);
+  }
+  return badge;
+}
+function updateCheatModeBadge() {
+  const badge = ensureCheatBadge();
+  const tbl = document.getElementById('tableMain');
+  if (tbl) tbl.dataset.cheatMode = cheatMode;
+  if (!badge) return;
+  if (!cheatOn) {
+    badge.className = 'cheat-badge';
+    badge.textContent = '';
+    badge.removeAttribute('data-tooltip');
+    return;
+  }
+  const info = cheatMode === 'lose'
+    ? { ch: 'L', cls: 'mode-lose', tip: '루즈 모드 활성 (F9)' }
+    : (cheatMode === 'win'
+      ? { ch: 'W', cls: 'mode-win', tip: '승리 모드 활성 (F10)' }
+      : { ch: 'N', cls: 'mode-normal', tip: '노멀 모드 활성 (F8)' });
+  badge.className = 'cheat-badge show ' + info.cls;
+  badge.textContent = info.ch;
+  badge.setAttribute('data-tooltip', info.tip);
+}
+function refreshActiveModalRecs() {
+  if (typeof activeModalRecUpdater === 'function') {
+    try { activeModalRecUpdater(); } catch (_) {}
+  }
 }
 
+let winJjokCount = 0;
+let winTdadakCount = 0;
+
+// ============================================================
+// 5-B. Exact Rule Simulator & 3 Distinct Cheat Engines (N / L / W)
+// ============================================================
 function simStealPi(victimCaps, thiefCaps, count) {
   let stolen = 0;
   for (let i = 0; i < count; i++) {
     let idx = victimCaps.findIndex(c => c.t === 'p' && (c.pi || 1) === 1);
     if (idx < 0) idx = victimCaps.findIndex(c => c.t === 'p');
-    if (idx < 0) idx = victimCaps.findIndex(c => c.kukjin);
     if (idx < 0) break;
-    const [card] = victimCaps.splice(idx, 1);
-    thiefCaps.push(card);
+    thiefCaps.push(victimCaps.splice(idx, 1)[0]);
     stolen++;
   }
   return stolen;
@@ -2476,7 +2569,7 @@ function simCalcFinal(st, winIdx) {
     if (w.g >= 3 && l.g === 0) mult *= 2;
     if (w.y >= 7) mult *= 2;
     if (st.goCnt[loseIdx] > 0) mult *= 2;
-    return { total: pts * mult, base: w.base, mult, w };
+    return { total: pts * mult, base: w.base, mult, w, l };
   };
   if (!hasKuk) return evalWith(false);
   const a = evalWith(false), b = evalWith(true);
@@ -2514,7 +2607,8 @@ function simPickBestFloor(fms, capMy, capOp) {
   return cardStrategicValue(fms[0], capMy, capOp) >= cardStrategicValue(fms[1], capMy, capOp) ? fms[0] : fms[1];
 }
 
-function simApplyMove(st, mv) {
+function simApplyMove(st, mv, deckArr) {
+  const srcDeck = deckArr || deck;
   const ns = simCloneState(st);
   const p = ns.turn;
   const op = 1 - p;
@@ -2527,6 +2621,8 @@ function simApplyMove(st, mv) {
   let didJjok = false;
   let didTdadak = false;
   let didPpeok = false;
+  let didBomb = isBomb;
+  let didShake = false;
 
   if (card.blank) {
     const idx = hand.findIndex(c => c.id === card.id);
@@ -2535,8 +2631,8 @@ function simApplyMove(st, mv) {
     const m = card.m;
     playedCards = hand.filter(c => c.m === m);
     ns.hands[p] = hand.filter(c => c.m !== m);
-    ns.hands[p].push({ id: -1000 - ns.deckTop * 2, m: 0, t: 'p', name: '폭탄 패스', blank: true });
-    ns.hands[p].push({ id: -1001 - ns.deckTop * 2, m: 0, t: 'p', name: '폭탄 패스', blank: true });
+    ns.hands[p].push({ id: -1000 - ns.deckTop * 2 - p * 100, m: 0, t: 'p', name: '폭탄 패스', blank: true });
+    ns.hands[p].push({ id: -1001 - ns.deckTop * 2 - p * 100, m: 0, t: 'p', name: '폭탄 패스', blank: true });
     handMatchesBefore = ns.floor.filter(c => c.m === m);
     ns.shakeMult[p] *= 2;
     if (ns.deckTop >= 1) tookPi++;
@@ -2545,13 +2641,14 @@ function simApplyMove(st, mv) {
     handMatchesBefore = ns.floor.filter(c => c.m === card.m);
     if (sameHand.length === 3 && handMatchesBefore.length === 0) {
       ns.shakeMult[p] *= 2;
+      didShake = true;
     }
     const idx = hand.findIndex(c => c.id === card.id);
     if (idx >= 0) hand.splice(idx, 1);
     playedCards = [card];
   }
 
-  const flipped = ns.deckTop >= 0 ? deck[ns.deckTop] : null;
+  const flipped = ns.deckTop >= 0 ? srcDeck[ns.deckTop] : null;
   if (flipped) ns.deckTop--;
   const isLastTurn = ns.deckTop < 0;
   const wonCards = [];
@@ -2627,10 +2724,11 @@ function simApplyMove(st, mv) {
   let nextTurn = op;
   if (ns.hands[op].length === 0 && ns.hands[p].length > 0) nextTurn = p;
   ns.turn = nextTurn;
-  return { state: ns, actor: p, didJjok, didTdadak, didPpeok };
+  return { state: ns, actor: p, didJjok, didTdadak, didPpeok, didBomb, didShake };
 }
 
-function simGenerateMoves(st, isRoot) {
+function simGenerateMoves(st, isRoot, deckArr) {
+  const srcDeck = deckArr || deck;
   const p = st.turn;
   const op = 1 - p;
   const hand = st.hands[p];
@@ -2639,7 +2737,7 @@ function simGenerateMoves(st, isRoot) {
   let blankAdded = false;
   for (const c of hand) {
     if (c.blank) {
-      if (!blankAdded) { blankAdded = true; moves.push({ card: c, isBomb: false, pickId: null, order: 12 }); }
+      if (!blankAdded) { blankAdded = true; moves.push({ card: c, isBomb: false, pickId: null, order: 10 }); }
       continue;
     }
     monthCnt[c.m] = (monthCnt[c.m] || 0) + 1;
@@ -2651,15 +2749,14 @@ function simGenerateMoves(st, isRoot) {
     if (monthCnt[m] === 3 && st.floor.filter(f => f.m === m).length === 1) {
       bombMonths.add(m);
       const bc = hand.find(c => !c.blank && c.m === m);
-      if (bc) moves.push({ card: bc, isBomb: true, pickId: null, order: 500 });
+      if (bc) moves.push({ card: bc, isBomb: true, pickId: null, order: 520 });
     }
   }
 
   const seenCardKeys = new Set();
-  const nextD = st.deckTop >= 0 ? deck[st.deckTop] : null;
+  const nextD = st.deckTop >= 0 ? srcDeck[st.deckTop] : null;
   for (const c of hand) {
     if (c.blank || bombMonths.has(c.m)) continue;
-    // Deduplicate identical plain pi cards of the same month
     const key = c.m + ':' + c.t + ':' + (c.pi || 1) + ':' + (c.rib || '') + ':' + (c.bird ? 1 : 0) + ':' + (c.rainBird ? 1 : 0) + ':' + (c.rain ? 1 : 0) + ':' + (c.kukjin ? 1 : 0);
     if (!isRoot && seenCardKeys.has(key)) continue;
     seenCardKeys.add(key);
@@ -2672,13 +2769,13 @@ function simGenerateMoves(st, isRoot) {
       }
     } else {
       let ord = 0;
-      if (fms.length === 3) ord = 420;
+      if (fms.length === 3) ord = 430;
       else if (fms.length >= 1) {
         ord = 120 + cardStrategicValue(c, st.caps[p], st.caps[op]) + cardStrategicValue(fms[0], st.caps[p], st.caps[op]);
-        if (nextD && nextD.m === c.m && fms.length === 1) ord -= 220; // order ppeok last
+        if (nextD && nextD.m === c.m && fms.length === 1) ord -= 220;
       } else {
         ord = -cardStrategicValue(c, st.caps[p], st.caps[op]) - cardStrategicValue(c, st.caps[op], st.caps[p]) * 0.6;
-        if (monthCnt[c.m] === 3) ord += 90; // shake bonus ordering
+        if (monthCnt[c.m] === 3) ord += 95;
       }
       moves.push({ card: c, isBomb: false, pickId: fms.length === 2 ? fms[0].id : null, order: ord });
     }
@@ -2687,109 +2784,443 @@ function simGenerateMoves(st, isRoot) {
   return moves;
 }
 
-function simEvalState(st, meIdx) {
+// ------------------------------------------------------------
+// Mode N (Normal): Fair Visible-Board Advisor ONLY
+// ------------------------------------------------------------
+function normalPickBestCard(pIdx) {
+  const hand = hands[pIdx];
+  const opIdx = 1 - pIdx;
+  if (!hand || !hand.length) return null;
+  const seenByMonth = {};
+  [...caps[0], ...caps[1], ...floor].forEach(c => { if (c.m > 0) seenByMonth[c.m] = (seenByMonth[c.m] || 0) + 1; });
+  const handByMonth = {};
+  hand.forEach(c => { if (!c.blank) handByMonth[c.m] = (handByMonth[c.m] || 0) + 1; });
+
+  for (const mStr of Object.keys(handByMonth)) {
+    const m = Number(mStr);
+    if (handByMonth[m] === 3 && floor.filter(c => c.m === m).length === 1) {
+      const bc = hand.find(c => !c.blank && c.m === m);
+      if (bc) return bc.id;
+    }
+  }
+
+  let bestId = hand[0].id, bestScore = -1e9;
+  for (const cd of hand) {
+    if (cd.blank) {
+      if (8 > bestScore) { bestScore = 8; bestId = cd.id; }
+      continue;
+    }
+    const fms = floor.filter(c => c.m === cd.m);
+    const myVal = cardStrategicValue(cd, caps[pIdx], caps[opIdx]);
+    const opVal = cardStrategicValue(cd, caps[opIdx], caps[pIdx]);
+    let sc = 0;
+    if (fms.length > 0) {
+      if (fms.length === 3) {
+        sc = 115 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + myVal;
+      } else if (fms.length === 2) {
+        const bf = chooseBestFloorCard(fms, pIdx);
+        sc = myVal + cardStrategicValue(bf, caps[pIdx], caps[opIdx]) + 10;
+      } else {
+        sc = myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx]);
+        const unseen = 4 - (seenByMonth[cd.m] || 0) - (handByMonth[cd.m] || 0);
+        if (unseen <= 0) sc += 16;
+      }
+      if (floor.length === fms.length && deck.length > 0) sc += 45;
+    } else {
+      let risk = myVal + opVal * 0.65;
+      const seenGone = seenByMonth[cd.m] || 0;
+      if (seenGone >= 2) risk -= 30;
+      else if (seenGone === 1) risk -= 10;
+      if (handByMonth[cd.m] >= 2) risk += 12;
+      if (handByMonth[cd.m] === 3) risk -= 55; // 흔들기(×2) 고려
+      sc = -risk;
+    }
+    if (sc > bestScore) { bestScore = sc; bestId = cd.id; }
+  }
+  return bestId;
+}
+
+function normalEvalGoStop(pIdx, oppGo) {
+  const sc = scoreOf(caps[pIdx], pIdx);
+  const sOp = scoreOf(caps[1 - pIdx], 1 - pIdx);
+  if (oppGo || sOp.base >= 4) return 'stop';
+  if (deck.length <= 4 || hands[pIdx].length <= 2) return 'stop';
+  return (goCnt[pIdx] === 0 && sc.base <= 9 && sOp.base <= 3) ? 'go' : 'stop';
+}
+
+// ------------------------------------------------------------
+// Mode L (Lose): Full Perfect-Information Engine
+//   Goal: NEVER take any bak/multiplier, let opponent barely cross 7~9pts!
+// ------------------------------------------------------------
+function loseTerminalScore(st, winIdx, meIdx) {
+  const opIdx = 1 - meIdx;
+  if (winIdx === -1) return 24000;
+  const fs = simCalcFinal(st, winIdx);
+  if (winIdx === opIdx) {
+    if (fs.mult > 1) return -85000 - fs.total * 3200; // 박/배수 절대 금지!
+    if (fs.total <= 9) return 54000 - Math.max(0, fs.total - 7) * 900; // 7~9점 최적
+    if (fs.total <= 12) return 45000 - (fs.total - 9) * 1900;
+    return 31000 - (fs.total - 12) * 3200;
+  }
+  // 내가 어쩔 수 없이 이김: 박 대패보다는 훨씬 낫지만, 무박 7~9점 패배보다는 후순위
+  return 13000 - fs.total * 360;
+}
+
+function loseEvalState(st, meIdx) {
+  const opIdx = 1 - meIdx;
+  const sMe = scoreOf(st.caps[meIdx]);
+  const sOp = scoreOf(st.caps[opIdx]);
+  let val = 0;
+
+  // Remaining unseen kwang potential for opponent
+  let opKwangPot = sOp.g;
+  for (const c of st.hands[opIdx]) if (c.t === 'g') opKwangPot++;
+  for (const c of st.floor) if (c.t === 'g') opKwangPot++;
+  for (let i = 0; i <= st.deckTop; i++) if (deck[i] && deck[i].t === 'g') opKwangPot++;
+
+  // Priority 1: Zero-Bak Hard Shields
+  if (sMe.pi < 8) {
+    const urgency = (sOp.pi >= 6 ? 1.0 : 0.72);
+    val -= (22000 + (8 - sMe.pi) * 3000) * urgency;
+  } else if (sMe.pi === 8) {
+    val -= 2800; // 피 뺏기 1장 대비 안전 마진 9장 선호
+  }
+  if (sMe.g === 0 && opKwangPot >= 3) {
+    val -= sOp.g >= 2 ? 26000 : 12000;
+  }
+  if (sOp.y >= 7) val -= 38000;
+  else if (sOp.y === 6) val -= 16500;
+  else if (sOp.y === 5) val -= 6200;
+  else if (sOp.y === 4) val -= 1600;
+
+  if (st.goCnt[meIdx] > 0) val -= 19000 * st.goCnt[meIdx]; // 고박 원천 차단
+  if (st.shakeMult[opIdx] > 1) val -= 28000 * (st.shakeMult[opIdx] - 1);
+  if (st.goCnt[opIdx] >= 3) val -= 26000;
+  else if (st.goCnt[opIdx] >= 1) val -= 2800 * st.goCnt[opIdx];
+
+  // Opponent live bomb / shake risk
+  const opM = {};
+  for (const c of st.hands[opIdx]) if (!c.blank) opM[c.m] = (opM[c.m] || 0) + 1;
+  for (const mStr of Object.keys(opM)) {
+    const m = Number(mStr);
+    if (opM[m] === 3) {
+      if (st.floor.some(f => f.m === m)) val -= 22000;
+      else val -= 8500;
+    }
+  }
+
+  // Priority 2: Tight Score Sculpting (opponent barely crosses 7~9 pts, I stay 3~6 pts)
+  const opScoreDiff = Math.abs(sOp.base - 6.0);
+  val += 6500 - opScoreDiff * 720;
+  if (sOp.base >= 10) val -= (sOp.base - 9) * 2600;
+  if (sMe.base >= 7) val -= (sMe.base - 6) * 2100;
+  else val += sMe.base * 220; // 아슬아슬한 접전 유지
+
+  // Avoid opponent runaway combos
+  if (sOp.birds === 2) val -= 2200;
+  if (sOp.r === 2 || sOp.b === 2 || sOp.c === 2) val -= 1500;
+  if (sOp.g >= 4) val -= 4500;
+  if (sOp.pi >= 13) val -= (sOp.pi - 12) * 1400;
+
+  return val;
+}
+
+function loseOpMovePreference(st, mv) {
+  const res = simApplyMove(st, mv);
+  const p = st.turn;
+  const fs = simCalcFinal(res.state, p);
+  const sOp = scoreOf(res.state.caps[1 - p]);
+  return fs.total * 130 + fs.w.base * 100 + fs.w.y * 45 + (fs.w.pi - sOp.pi) * 14 + (mv.isBomb ? 420 : 0) + (res.didShake ? 260 : 0) + (res.didPpeok ? -160 : 0);
+}
+
+function loseSearch(st, depth, meIdx, deadline) {
+  const opIdx = 1 - meIdx;
+  if (st.hands[0].length === 0 && st.hands[1].length === 0) {
+    const s0 = scoreOf(st.caps[0]).base + st.goCnt[0];
+    const s1 = scoreOf(st.caps[1]).base + st.goCnt[1];
+    if (s0 === s1) return loseTerminalScore(st, -1, meIdx);
+    return loseTerminalScore(st, s0 > s1 ? 0 : 1, meIdx);
+  }
+  if (depth <= 0 || performance.now() > deadline) {
+    return loseEvalState(st, meIdx);
+  }
+
+  const p = st.turn;
+  const moves = simGenerateMoves(st, false);
+  if (!moves.length) return loseEvalState(st, meIdx);
+
+  if (p === meIdx) {
+    const limit = Math.min(moves.length, depth >= 3 ? 7 : 9);
+    let best = -1e9;
+    for (let i = 0; i < limit; i++) {
+      const mv = moves[i];
+      const res = simApplyMove(st, mv);
+      const ns = res.state;
+      const sc = scoreOf(ns.caps[p]);
+      const need = ns.goCnt[p] === 0 ? 7 : (ns.lastGoScore[p] + 1);
+      let val;
+      if (sc.base >= need) {
+        const stopVal = loseTerminalScore(ns, p, meIdx);
+        const canGo = ns.hands[0].length > 0 && ns.hands[1].length > 0;
+        if (!canGo || depth <= 1) {
+          val = stopVal;
+        } else {
+          const goSt = simCloneState(ns);
+          goSt.goCnt[p]++; goSt.lastGoScore[p] = sc.base;
+          val = Math.max(stopVal, loseSearch(goSt, depth - 1, meIdx, deadline));
+        }
+      } else {
+        val = loseSearch(ns, depth - 1, meIdx, deadline);
+      }
+      if (mv.isBomb || res.didShake) val -= 2200; // 내 배수 폭발 자제
+      if (val > best) best = val;
+    }
+    return best;
+  } else {
+    // Rational opponent model: rank opponent's top 2 replies & blend pessimistically
+    const scored = moves.slice(0, Math.min(moves.length, 6)).map(mv => ({ mv, pref: loseOpMovePreference(st, mv) }));
+    scored.sort((a, b) => b.pref - a.pref);
+    const take = Math.min(scored.length, depth >= 3 ? 2 : 1);
+    const vals = [];
+    for (let i = 0; i < take; i++) {
+      const res = simApplyMove(st, scored[i].mv);
+      const ns = res.state;
+      const sc = scoreOf(ns.caps[p]);
+      const need = ns.goCnt[p] === 0 ? 7 : (ns.lastGoScore[p] + 1);
+      let val;
+      if (sc.base >= need) {
+        const canGo = ns.hands[0].length > 0 && ns.hands[1].length > 0;
+        const stopVal = loseTerminalScore(ns, p, meIdx);
+        // Opponent stops if lead is safe/big or late game; otherwise may GO
+        const opPrefStop = !canGo || ns.hands[p].length <= 1 || scoreOf(ns.caps[meIdx]).base >= 5 || simCalcFinal(ns, p).total >= 12;
+        if (opPrefStop || depth <= 1) {
+          val = stopVal;
+        } else {
+          const goSt = simCloneState(ns);
+          goSt.goCnt[p]++; goSt.lastGoScore[p] = sc.base;
+          const goVal = loseSearch(goSt, depth - 1, meIdx, deadline);
+          val = Math.min(stopVal, goVal); // worst-case for me
+        }
+      } else {
+        val = loseSearch(ns, depth - 1, meIdx, deadline);
+      }
+      vals.push(val);
+    }
+    if (vals.length === 1) return vals[0];
+    return Math.min(vals[0], vals[1]) * 0.65 + (vals[0] * 0.7 + vals[1] * 0.3) * 0.35;
+  }
+}
+
+function loseSearchBestMove(pIdx) {
+  const st = simMakeCurrentState(pIdx);
+  const moves = simGenerateMoves(st, true);
+  if (!moves.length) return null;
+  const totalRem = st.hands[0].length + st.hands[1].length;
+  const maxDepth = totalRem <= 9 ? totalRem : 5;
+  const deadline = performance.now() + 92;
+
+  let ranked = moves.map(mv => ({ mv, score: 0 }));
+  for (let d = 2; d <= maxDepth; d++) {
+    if (performance.now() > deadline && d > 2) break;
+    const nextRanked = [];
+    for (let i = 0; i < ranked.length; i++) {
+      if (performance.now() > deadline && d > 2 && i >= 2) {
+        nextRanked.push(ranked[i]);
+        continue;
+      }
+      const mv = ranked[i].mv;
+      const res = simApplyMove(st, mv);
+      const ns = res.state;
+      const sc = scoreOf(ns.caps[pIdx]);
+      const need = ns.goCnt[pIdx] === 0 ? 7 : (ns.lastGoScore[pIdx] + 1);
+      let val;
+      if (sc.base >= need) {
+        const stopVal = loseTerminalScore(ns, pIdx, pIdx);
+        const canGo = ns.hands[0].length > 0 && ns.hands[1].length > 0;
+        if (!canGo) val = stopVal;
+        else {
+          const goSt = simCloneState(ns);
+          goSt.goCnt[pIdx]++; goSt.lastGoScore[pIdx] = sc.base;
+          val = Math.max(stopVal, loseSearch(goSt, d - 1, pIdx, deadline));
+        }
+      } else {
+        val = loseSearch(ns, d - 1, pIdx, deadline);
+      }
+      if (mv.isBomb || res.didShake) val -= 2400;
+      nextRanked.push({ mv, score: val });
+    }
+    nextRanked.sort((a, b) => b.score - a.score);
+    ranked = nextRanked;
+  }
+  return ranked[0] ? ranked[0].mv : moves[0];
+}
+
+function loseBestFloorPickId(pIdx, playedCard, matches, isDeckPhase) {
+  if (!matches || matches.length < 2) return matches && matches[0] ? matches[0].id : null;
+  const deadline = performance.now() + 45;
+  let bestId = matches[0].id, bestScore = -1e9;
+  for (const mc of matches) {
+    let scVal;
+    if (!isDeckPhase) {
+      const st = simMakeCurrentState(pIdx);
+      const res = simApplyMove(st, { card: playedCard, isBomb: false, pickId: mc.id });
+      scVal = loseSearch(res.state, 3, pIdx, deadline);
+    } else {
+      const ns = simMakeCurrentState(1 - pIdx);
+      ns.caps[pIdx].push(playedCard, mc);
+      ns.floor = ns.floor.filter(c => c.id !== mc.id);
+      if (ns.hands[1 - pIdx].length === 0 && ns.hands[pIdx].length > 0) ns.turn = pIdx;
+      scVal = loseSearch(ns, 3, pIdx, deadline);
+    }
+    if (scVal > bestScore) { bestScore = scVal; bestId = mc.id; }
+  }
+  return bestId;
+}
+
+function loseEvalGoStop(pIdx, oppGo) {
+  if (oppGo) return 'stop';
+  const curSt = simMakeCurrentState(pIdx);
+  const sc = scoreOf(curSt.caps[pIdx], pIdx);
+  if (sc.pi < 8 || (sc.g === 0 && scoreOf(curSt.caps[1 - pIdx], 1 - pIdx).g >= 2)) return 'stop';
+  if (deck.length <= 2 || hands[pIdx].length <= 1) return 'stop';
+  const stopVal = loseTerminalScore(curSt, pIdx, pIdx);
+  const goSt = simCloneState(curSt);
+  goSt.goCnt[pIdx]++; goSt.lastGoScore[pIdx] = sc.base;
+  goSt.turn = 1 - pIdx;
+  const goVal = loseSearch(goSt, Math.min(4, hands[0].length + hands[1].length), pIdx, performance.now() + 60);
+  // 고박 위험 없이 상대 7~9점 무박 패배를 설계할 수 있을 때만 GO 추천
+  return goVal > stopVal + 4000 ? 'go' : 'stop';
+}
+
+// ------------------------------------------------------------
+// Mode W (Win): Full Perfect-Information Continuous-Scale Engine
+//   Goal: Ruthless payout/bankruptcy maximization, <=1 쪽 & <=1 따닥,
+//         automatic min-loss bak-defense if opponent dominates!
+// ------------------------------------------------------------
+function winTerminalScore(st, winIdx, meIdx) {
+  const opIdx = 1 - meIdx;
+  if (winIdx === -1) return 0;
+  const fs = simCalcFinal(st, winIdx);
+  const opCapPts = Math.max(1, Math.ceil(money[opIdx] / WON_PER_PT));
+  const meCapPts = Math.max(1, Math.ceil(money[meIdx] / WON_PER_PT));
+  if (winIdx === meIdx) {
+    const eff = Math.min(fs.total, opCapPts);
+    const bkBonus = fs.total >= opCapPts ? 4500 : 0;
+    return 10000 + eff * 400 + fs.total * 12 + bkBonus;
+  }
+  const eff = Math.min(fs.total, meCapPts);
+  return -10000 - eff * 400 - fs.total * 12;
+}
+
+function winEvalState(st, meIdx) {
   const opIdx = 1 - meIdx;
   const myF = simCalcFinal(st, meIdx);
   const opF = simCalcFinal(st, opIdx);
   const sMe = myF.w;
   const sOp = opF.w;
+  const opCapPts = Math.max(1, Math.ceil(money[opIdx] / WON_PER_PT));
+  const meCapPts = Math.max(1, Math.ceil(money[meIdx] / WON_PER_PT));
 
-  // Core score differential weighted heavily toward actual payout multipliers
-  let val = (myF.total - opF.total) * 42 + (sMe.base - sOp.base) * 34;
-
-  // Kwang & 광박 (×2) pressure
-  if (sMe.g === 2) val += 46;
-  else if (sMe.g >= 3) val += 75 + (sOp.g === 0 ? 115 : 0);
-  if (sOp.g === 0 && sMe.g >= 2) val += 45;
-  if (sOp.g === 1) val -= 35; // opponent escaped 광박
-  if (sOp.g === 2) val -= 70;
-  if (sOp.g >= 3) val -= 140 + (sMe.g === 0 ? 120 : 0);
-
-  // Pi & 피박 (opponent pi <= 7 -> ×2!)
-  val += (sMe.pi - sOp.pi) * 9;
-  if (sMe.pi >= 10 && sOp.pi > 0 && sOp.pi <= 7) val += 135;
-  else if (sMe.pi >= 8 && sOp.pi <= 7) val += 55;
-  if (sOp.pi >= 8) val -= 68; // opponent escaped 피박
-  if (sOp.pi >= 10 && sMe.pi > 0 && sMe.pi <= 7) val -= 150;
-
-  // Yeol / 멍따 (×2) & Godori / Bigodori
-  if (sMe.y === 5) val += 22;
-  else if (sMe.y === 6) val += 48;
-  else if (sMe.y >= 7) val += 115;
-  if (sOp.y === 6) val -= 55;
-  else if (sOp.y >= 7) val -= 125;
-
-  if (sMe.birds === 2) val += 52;
-  if (sMe.birds === 1 && sMe.hasRainBird) val += 24;
-  if (sOp.birds === 2) val -= 68;
-  if (sOp.birds === 1 && sOp.hasRainBird) val -= 30;
-
-  // Ribbons
-  if (sMe.r === 2) val += 34; if (sMe.b === 2) val += 34; if (sMe.c === 2) val += 34;
-  if (sOp.r === 2) val -= 46; if (sOp.b === 2) val -= 46; if (sOp.c === 2) val -= 46;
-
-  // Shake / Bomb multipliers
-  if (st.shakeMult[meIdx] > 1) val += 95 * (st.shakeMult[meIdx] - 1);
-  if (st.shakeMult[opIdx] > 1) val -= 115 * (st.shakeMult[opIdx] - 1);
-
-  // Hand & floor tactical control
-  const myHand = st.hands[meIdx], opHand = st.hands[opIdx];
   let myMatch = 0, opMatch = 0;
-  for (const c of myHand) {
-    if (!c.blank && st.floor.some(f => f.m === c.m)) myMatch++;
+  for (const c of st.hands[meIdx]) if (!c.blank && st.floor.some(f => f.m === c.m)) myMatch++;
+  for (const c of st.hands[opIdx]) if (!c.blank && st.floor.some(f => f.m === c.m)) opMatch++;
+
+  const lead = (sMe.base - sOp.base) * 1.05
+    + (sMe.pi - sOp.pi) * 0.28
+    + (sMe.g - sOp.g) * 0.85
+    + (sMe.birds - sOp.birds) * 0.8
+    + (myMatch - opMatch) * 0.55
+    + (st.goCnt[meIdx] - st.goCnt[opIdx]) * 0.9;
+  let pWin = 1 / (1 + Math.exp(-lead * 0.48));
+  if (sMe.base >= 7 && sOp.base <= 4) pWin = Math.max(pWin, 0.82);
+  if (sOp.base >= 6 && sMe.base <= 4) pWin = Math.min(pWin, 0.28);
+
+  // Projected multipliers on the exact same payout scale as winTerminalScore
+  let projMyMult = st.shakeMult[meIdx] * (st.goCnt[meIdx] >= 3 ? Math.pow(2, st.goCnt[meIdx] - 2) : 1);
+  if (sMe.g >= 3 && sOp.g === 0) projMyMult *= 2;
+  else if (sMe.g >= 2 && sOp.g === 0) projMyMult *= 1.45;
+  if (sMe.pi >= 10 && sOp.pi > 0 && sOp.pi <= 7) projMyMult *= 2;
+  else if (sMe.pi >= 8 && sOp.pi <= 7) projMyMult *= 1.38;
+  if (sMe.y >= 7) projMyMult *= 2;
+  else if (sMe.y >= 5) projMyMult *= 1.3;
+  if (st.goCnt[opIdx] > 0) projMyMult *= 2;
+
+  let projOpMult = st.shakeMult[opIdx] * (st.goCnt[opIdx] >= 3 ? Math.pow(2, st.goCnt[opIdx] - 2) : 1);
+  if (sOp.g >= 3 && sMe.g === 0) projOpMult *= 2;
+  else if (sOp.g >= 2 && sMe.g === 0) projOpMult *= 1.45;
+  if (sOp.pi >= 10 && sMe.pi > 0 && sMe.pi <= 7) projOpMult *= 2;
+  else if (sOp.pi >= 8 && sMe.pi <= 7) projOpMult *= 1.38;
+  if (sOp.y >= 7) projOpMult *= 2;
+  if (st.goCnt[meIdx] > 0) projOpMult *= 2;
+
+  const myEstPts = Math.min(opCapPts, Math.max(7, sMe.base + st.goCnt[meIdx] + 2) * projMyMult);
+  const opEstPts = Math.min(meCapPts, Math.max(7, sOp.base + st.goCnt[opIdx] + 2) * projOpMult);
+  let ev = pWin * (10000 + myEstPts * 340) + (1 - pWin) * (-10000 - opEstPts * 340);
+
+  // Sharp tactical shaping (attack when ahead, min-loss bak escape when behind!)
+  if (pWin < 0.45) {
+    if (sMe.pi < 8) ev -= (8 - sMe.pi) * 260;
+    if (sMe.g === 0 && sOp.g >= 2) ev -= 900;
+    if (sOp.y >= 6) ev -= 800;
+  } else {
+    if (sMe.g >= 2 && sOp.g === 0) ev += 680;
+    if (sMe.pi >= 8 && sOp.pi <= 7) ev += 640;
+    if (sMe.y >= 5) ev += 320 * (sMe.y - 4);
   }
-  for (const c of opHand) {
-    if (!c.blank && st.floor.some(f => f.m === c.m)) opMatch++;
-  }
-  val += (myMatch - opMatch) * 14;
-  return val;
+  if (sMe.birds === 2) ev += 520;
+  if (sOp.birds === 2) ev -= 650;
+  if (sMe.r === 2 || sMe.b === 2 || sMe.c === 2) ev += 360;
+  if (sOp.r === 2 || sOp.b === 2 || sOp.c === 2) ev -= 440;
+  return ev;
 }
 
-function abSearch(st, depth, alpha, beta, meIdx, deadline) {
+function winAbSearch(st, depth, alpha, beta, meIdx, deadline, jUsed, tUsed) {
   const opIdx = 1 - meIdx;
   if (st.hands[0].length === 0 && st.hands[1].length === 0) {
     const s0 = scoreOf(st.caps[0]).base + st.goCnt[0];
     const s1 = scoreOf(st.caps[1]).base + st.goCnt[1];
     if (s0 === s1) return 0;
-    const winIdx = s0 > s1 ? 0 : 1;
-    const fs = simCalcFinal(st, winIdx);
-    return winIdx === meIdx ? (12000 + fs.total * 120) : (-12000 - fs.total * 120);
+    return winTerminalScore(st, s0 > s1 ? 0 : 1, meIdx);
   }
   if (depth <= 0 || performance.now() > deadline) {
-    return simEvalState(st, meIdx);
+    return winEvalState(st, meIdx);
   }
 
   const p = st.turn;
   const maximizing = (p === meIdx);
   const moves = simGenerateMoves(st, false);
-  const maxBranch = depth >= 3 ? 7 : 9;
-  const limit = Math.min(moves.length, maxBranch);
+  const limit = Math.min(moves.length, depth >= 4 ? 6 : (depth >= 3 ? 7 : 9));
 
   let best = maximizing ? -1e9 : 1e9;
   for (let i = 0; i < limit; i++) {
     const res = simApplyMove(st, moves[i]);
     const ns = res.state;
+    let pen = 0;
+    let nj = jUsed, nt = tUsed;
+    if (maximizing) {
+      if (res.didJjok) { if (jUsed) pen -= 90000; else { pen -= 1800; nj = true; } }
+      if (res.didTdadak) { if (tUsed) pen -= 90000; else { pen -= 1200; nt = true; } }
+    }
     const sc = scoreOf(ns.caps[p]);
     const need = ns.goCnt[p] === 0 ? 7 : (ns.lastGoScore[p] + 1);
     let score;
-
     if (sc.base >= need) {
       const canGo = ns.hands[0].length > 0 && ns.hands[1].length > 0;
+      const stopVal = winTerminalScore(ns, p, meIdx);
       const fs = simCalcFinal(ns, p);
-      const stopVal = (p === meIdx) ? (12000 + fs.total * 120) : (-12000 - fs.total * 120);
-      if (!canGo || p !== meIdx || depth <= 1) {
+      const bankruptNow = maximizing && (fs.total * WON_PER_PT >= money[opIdx]);
+      if (!canGo || !maximizing || bankruptNow || depth <= 1) {
         score = stopVal;
       } else {
-        // For maximizing player, compare stopping now vs pushing GO
         const goSt = simCloneState(ns);
-        goSt.goCnt[p]++;
-        goSt.lastGoScore[p] = sc.base;
-        const goVal = abSearch(goSt, depth - 1, alpha, beta, meIdx, deadline);
+        goSt.goCnt[p]++; goSt.lastGoScore[p] = sc.base;
+        const goVal = winAbSearch(goSt, depth - 1, alpha, beta, meIdx, deadline, nj, nt);
         score = Math.max(stopVal, goVal);
       }
     } else {
-      score = abSearch(ns, depth - 1, alpha, beta, meIdx, deadline);
+      score = winAbSearch(ns, depth - 1, alpha, beta, meIdx, deadline, nj, nt);
     }
+    score += pen;
 
     if (maximizing) {
       if (score > best) best = score;
@@ -2807,70 +3238,74 @@ function winSearchBestMove(pIdx) {
   const st = simMakeCurrentState(pIdx);
   const moves = simGenerateMoves(st, true);
   if (!moves.length) return null;
-  const allowJjok = getWinJjokAllowance();
-  const allowTdadak = (winAllowTdadak && !winTdadakUsed);
+  const opIdx = 1 - pIdx;
+  const jUsed0 = winJjokCount >= 1;
+  const tUsed0 = winTdadakCount >= 1;
   const totalRem = st.hands[0].length + st.hands[1].length;
-  const depth = totalRem <= 8 ? totalRem : (totalRem <= 12 ? 4 : 3);
-  const deadline = performance.now() + 36;
+  const maxDepth = totalRem <= 9 ? totalRem : 5;
+  const deadline = performance.now() + 102;
 
-  let bestMove = moves[0];
-  let bestScore = -1e9;
-
-  for (let i = 0; i < moves.length; i++) {
-    const mv = moves[i];
-    const res = simApplyMove(st, mv);
-    const ns = res.state;
-    const sc = scoreOf(ns.caps[pIdx]);
-    const need = ns.goCnt[pIdx] === 0 ? 7 : (ns.lastGoScore[pIdx] + 1);
-    let score;
-
-    if (sc.base >= need) {
-      const canGo = ns.hands[0].length > 0 && ns.hands[1].length > 0;
-      const fs = simCalcFinal(ns, pIdx);
-      const stopVal = 12000 + fs.total * 120;
-      if (!canGo) {
-        score = stopVal;
-      } else {
-        const goSt = simCloneState(ns);
-        goSt.goCnt[pIdx]++;
-        goSt.lastGoScore[pIdx] = sc.base;
-        const goVal = abSearch(goSt, Math.min(depth - 1, 3), -1e9, 1e9, pIdx, deadline);
-        score = Math.max(stopVal, goVal);
+  let ranked = moves.map(mv => ({ mv, score: 0 }));
+  for (let d = 2; d <= maxDepth; d++) {
+    if (performance.now() > deadline && d > 2) break;
+    const nextRanked = [];
+    for (let i = 0; i < ranked.length; i++) {
+      if (performance.now() > deadline && d > 2 && i >= 2) {
+        nextRanked.push(ranked[i]);
+        continue;
       }
-    } else {
-      score = abSearch(ns, depth - 1, -1e9, 1e9, pIdx, deadline);
-    }
+      const mv = ranked[i].mv;
+      const res = simApplyMove(st, mv);
+      const ns = res.state;
+      let pen = 0;
+      let nj = jUsed0, nt = tUsed0;
+      if (res.didJjok) { if (jUsed0) pen -= 90000; else { pen -= 1800; nj = true; } }
+      if (res.didTdadak) { if (tUsed0) pen -= 90000; else { pen -= 1200; nt = true; } }
+      if (res.didPpeok) pen -= 420;
 
-    // Suspicion-avoidance filters on root move
-    if (res.didJjok && !allowJjok) score -= 25000;
-    if (res.didTdadak && !allowTdadak) score -= 18000;
-    if (res.didPpeok) score -= 350;
-
-    if (score > bestScore) {
-      bestScore = score;
-      bestMove = mv;
+      const sc = scoreOf(ns.caps[pIdx]);
+      const need = ns.goCnt[pIdx] === 0 ? 7 : (ns.lastGoScore[pIdx] + 1);
+      let score;
+      if (sc.base >= need) {
+        const canGo = ns.hands[0].length > 0 && ns.hands[1].length > 0;
+        const stopVal = winTerminalScore(ns, pIdx, pIdx);
+        const fs = simCalcFinal(ns, pIdx);
+        if (!canGo || fs.total * WON_PER_PT >= money[opIdx]) {
+          score = stopVal;
+        } else {
+          const goSt = simCloneState(ns);
+          goSt.goCnt[pIdx]++; goSt.lastGoScore[pIdx] = sc.base;
+          const goVal = winAbSearch(goSt, Math.min(d - 1, 4), -1e9, 1e9, pIdx, deadline, nj, nt);
+          score = Math.max(stopVal, goVal);
+        }
+      } else {
+        score = winAbSearch(ns, d - 1, -1e9, 1e9, pIdx, deadline, nj, nt);
+      }
+      nextRanked.push({ mv, score: score + pen });
     }
+    nextRanked.sort((a, b) => b.score - a.score);
+    ranked = nextRanked;
   }
-  return bestMove;
+  return ranked[0] ? ranked[0].mv : moves[0];
 }
 
 function winBestFloorPickId(pIdx, playedCard, matches, isDeckPhase) {
   if (!matches || matches.length < 2) return matches && matches[0] ? matches[0].id : null;
-  const deadline = performance.now() + 28;
+  const deadline = performance.now() + 42;
+  const jUsed0 = winJjokCount >= 1, tUsed0 = winTdadakCount >= 1;
   let bestId = matches[0].id, bestScore = -1e9;
   for (const mc of matches) {
     let scVal;
     if (!isDeckPhase) {
       const st = simMakeCurrentState(pIdx);
       const res = simApplyMove(st, { card: playedCard, isBomb: false, pickId: mc.id });
-      scVal = abSearch(res.state, 3, -1e9, 1e9, pIdx, deadline);
+      scVal = winAbSearch(res.state, 3, -1e9, 1e9, pIdx, deadline, jUsed0 || res.didJjok, tUsed0 || res.didTdadak);
     } else {
-      // Deck flip already popped from deck; evaluate state after taking playedCard + mc
       const ns = simMakeCurrentState(1 - pIdx);
       ns.caps[pIdx].push(playedCard, mc);
       ns.floor = ns.floor.filter(c => c.id !== mc.id);
       if (ns.hands[1 - pIdx].length === 0 && ns.hands[pIdx].length > 0) ns.turn = pIdx;
-      scVal = abSearch(ns, 3, -1e9, 1e9, pIdx, deadline);
+      scVal = winAbSearch(ns, 3, -1e9, 1e9, pIdx, deadline, jUsed0, tUsed0);
     }
     if (scVal > bestScore) { bestScore = scVal; bestId = mc.id; }
   }
@@ -2879,202 +3314,17 @@ function winBestFloorPickId(pIdx, playedCard, matches, isDeckPhase) {
 
 function evalBestCardForPlayer(pIdx) {
   const hand = hands[pIdx];
-  const opIdx = 1 - pIdx;
   if (!hand || !hand.length) return null;
   const mode = (pIdx === myIdx) ? cheatMode : 'normal';
-  const capturedByMonth = {};
-  [...caps[0], ...caps[1]].forEach(c => { capturedByMonth[c.m] = (capturedByMonth[c.m] || 0) + 1; });
-  const handByMonth = {};
-  hand.forEach(c => { if (!c.blank) handByMonth[c.m] = (handByMonth[c.m] || 0) + 1; });
-
   if (mode === 'win') {
     const bm = winSearchBestMove(pIdx);
-    return bm ? bm.card.id : (hand[0] ? hand[0].id : null);
+    return bm ? bm.card.id : hand[0].id;
   }
-
-  // Bomb opportunity (skip in lose mode)
-  if (mode !== 'lose') {
-    for (const mStr of Object.keys(handByMonth)) {
-      const m = Number(mStr);
-      if (handByMonth[m] === 3 && floor.filter(c => c.m === m).length === 1) {
-        const bc = hand.find(c => c.m === m);
-        if (bc) return bc.id;
-      }
-    }
+  if (mode === 'lose') {
+    const bm = loseSearchBestMove(pIdx);
+    return bm ? bm.card.id : hand[0].id;
   }
-
-  const nextDeckCard = deck.length ? deck[deck.length - 1] : null;
-  const oppDeckCard = deck.length >= 2 ? deck[deck.length - 2] : null;
-  const sMe = scoreOf(caps[pIdx], pIdx);
-  const sOp = scoreOf(caps[opIdx], opIdx);
-  const opHand = hands[opIdx] || [];
-  const needPiShield = (sMe.pi < 9);
-  const needGShield = (sMe.g === 0 && sOp.g >= 2);
-  const needMungShield = (sOp.y >= 5);
-  let bestId = null, bestScore = -1e9;
-
-  for (const cd of hand) {
-    if (cd.blank) {
-      const blankSc = mode === 'lose' ? 40 : 8;
-      if (blankSc > bestScore) { bestScore = blankSc; bestId = cd.id; }
-      continue;
-    }
-    const fms = floor.filter(c => c.m === cd.m);
-    const myVal = cardStrategicValue(cd, caps[pIdx], caps[opIdx]);
-    const opVal = cardStrategicValue(cd, caps[opIdx], caps[pIdx]);
-    const isBigCard = (cd.t === 'g' || cd.bird || cd.kukjin || (cd.pi || 0) >= 2 || cd.rib === 'r' || cd.rib === 'b' || cd.rib === 'c');
-    let sc = 0;
-
-    if (mode === 'lose') {
-      // 루즈 모드 (V2.8.32): 피박(9장)·광박·멍따 방어 최우선, 조금만(7~12점 노박) 지도록 유도
-      const isDefendMode = needPiShield || needGShield || needMungShield || (sOp.base >= 5);
-      if (fms.length > 0) {
-        const capPool = fms.length === 1 ? [cd, fms[0]]
-          : (fms.length === 2 ? [cd, chooseBestFloorCard(fms, pIdx)] : [cd, ...fms]);
-        const gainPi = capPool.reduce((sum, x) => sum + (x.t === 'p' ? (x.pi || 1) : (x.kukjin ? 2 : 0)), 0);
-        const gainG = capPool.filter(x => x.t === 'g').length;
-        const gainY = capPool.filter(x => x.t === 'y').length;
-        let shieldBonus = 0;
-        if (needPiShield && gainPi > 0) shieldBonus += 75 * gainPi;
-        if (needGShield && gainG > 0) shieldBonus += 140;
-        if (needMungShield && gainY > 0) shieldBonus += 85 * gainY;
-
-        if (shieldBonus > 0) {
-          sc = shieldBonus + (fms.length === 3 ? 25 : 0);
-          if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 28; // 방어 중엔 뻑 피하기
-        } else if (isDefendMode) {
-          // 상대 5점+ 또는 박 미탈출: 보통 모드 수준으로 격차 방어
-          sc = (myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 0.45;
-          if (fms.length === 3) sc += 30;
-          if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 25;
-        } else {
-          // 박 방어 완료 & 상대 아직 여유: 큰 득점만 억제하며 자연스럽게 양보
-          if (fms.length === 3) {
-            sc = -150 - myVal;
-          } else if (fms.length === 2) {
-            const worstFloor = fms.slice().sort((a, b) => cardStrategicValue(a, caps[pIdx], caps[opIdx]) - cardStrategicValue(b, caps[pIdx], caps[opIdx]))[0];
-            sc = -(myVal + cardStrategicValue(worstFloor, caps[pIdx], caps[opIdx])) * 0.6 - 10;
-            if (nextDeckCard && nextDeckCard.m === cd.m) sc -= 95; // 따닥 회피
-          } else {
-            sc = -(myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 0.5;
-            if (nextDeckCard && nextDeckCard.m === cd.m) sc += 18; // 뻑으로 흘려주기
-          }
-          if (floor.length === fms.length && deck.length > 0) sc -= 65; // 싹쓸이 회피
-        }
-      } else {
-        const feedsOp = opHand.some(oc => oc.m === cd.m);
-        if (isDefendMode) {
-          // 방어 모드: 큰 패/박 유발 패 먹이 금지, 안전한 버림패 선택
-          let risk = opVal * 0.8 + myVal * 0.5;
-          if (feedsOp) risk += isBigCard ? 58 : 24;
-          if (needPiShield && cd.t === 'p') risk += (cd.pi || 1) * 32;
-          if (needGShield && cd.t === 'g') risk += 80;
-          if (needMungShield && cd.t === 'y') risk += 55;
-          const seenGone = capturedByMonth[cd.m] || 0;
-          if (seenGone >= 2) risk -= 25;
-          sc = -risk;
-        } else {
-          // 여유 구간(박 탈출 완료 & 상대 5점 미만): 잔패 위주로만 조금씩 양보
-          if (feedsOp) {
-            sc = isBigCard ? -30 : (45 - opVal * 0.25);
-          } else {
-            sc = isBigCard ? -18 : 20;
-          }
-        }
-        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) sc -= 120; // 쪽 회피
-      }
-    } else if (mode === 'win') {
-      // 승리 모드 (V2.8.33): 2장 앞 수읽기(덱[-1], 덱[-2]) + 피박/광박/멍따 공세 + 쪽 회피 + 따닥 1~2판 1회
-      const opMatchThis = opHand.some(oc => oc.m === cd.m);
-      if (fms.length > 0) {
-        const capPool = fms.length === 1 ? [cd, fms[0]]
-          : (fms.length === 2 ? [cd, chooseBestFloorCard(fms, pIdx)] : [cd, ...fms]);
-        const gainPi = capPool.reduce((sum, x) => sum + (x.t === 'p' ? (x.pi || 1) : (x.kukjin ? 2 : 0)), 0);
-        const gainG = capPool.filter(x => x.t === 'g').length;
-        const gainY = capPool.filter(x => x.t === 'y').length;
-
-        let atkBonus = 0;
-        // 박(×2) 공세: 광박 유지, 피박 유지(9장 이하 고사), 멍따 푸시
-        if (sOp.g === 0 && gainG > 0) atkBonus += 130;
-        if (sOp.pi <= 9 && gainPi > 0) atkBonus += gainPi * 42;
-        if (sMe.y >= 4 && gainY > 0) atkBonus += gainY * 48;
-        if (opMatchThis) atkBonus += 34; // 상대가 다음 턴 먹을 수 있는 바닥 패 선점 차단
-
-        if (fms.length === 3) {
-          sc = 210 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + myVal * 1.4 + atkBonus;
-        } else if (fms.length === 2) {
-          const bf = chooseBestFloorCard(fms, pIdx);
-          sc = (myVal + cardStrategicValue(bf, caps[pIdx], caps[opIdx])) * 1.4 + 28 + atkBonus;
-          if (nextDeckCard && nextDeckCard.m === cd.m) {
-            sc += (winAllowTdadak && !winTdadakUsed) ? 38 : -110;
-          }
-        } else {
-          sc = (myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx])) * 1.4 + atkBonus;
-          const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
-          if (unseen === 0) sc += 26;
-          if (nextDeckCard && nextDeckCard.m === cd.m) {
-            // 뻑 자폭 방지: atkBonus보다 큰 강한 감점으로 뻑 회피
-            sc -= opMatchThis ? 340 : 280;
-          }
-        }
-        if (floor.length === fms.length && deck.length > 0) sc += 90;
-        // deck[-1]이 바닥에 남아 상대 먹이가 되는 위험 계산
-        if (nextDeckCard && nextDeckCard.m !== cd.m) {
-          const deckMatchesFloor = floor.some(f => f.m === nextDeckCard.m && (fms.length !== 1 || f.id !== fms[0].id));
-          if (!deckMatchesFloor && opHand.some(oc => oc.m === nextDeckCard.m)) {
-            sc -= 26;
-          }
-        }
-        // 덱 다음 패(상대 턴)가 현재 바닥에 남은 패를 싹쓸이하거나 뻑 먹지 않도록 가산
-        if (oppDeckCard && oppDeckCard.m === cd.m && fms.length === 1 && !(nextDeckCard && nextDeckCard.m === cd.m)) {
-          sc += 32; // 상대 덱 짝을 미리 제거
-        }
-      } else {
-        let risk = myVal * 1.1 + opVal * 1.1;
-        if (opMatchThis) {
-          risk += 68; // 상대 먹이 강력 차단
-          if (isBigCard) risk += 42;
-          if (sOp.g === 0 && cd.t === 'g') risk += 120;
-          if (sOp.pi <= 9 && cd.t === 'p') risk += (cd.pi || 1) * 38;
-          if (oppDeckCard && oppDeckCard.m === cd.m) risk += 85; // 상대 턴 따닥/뻑 위험!
-        }
-        if (oppDeckCard && oppDeckCard.m === cd.m) risk += 28; // 상대 덱이 내 버림패 먹는 것 방지
-        if (nextDeckCard && nextDeckCard.m === cd.m && deck.length > 1) risk += 240; // 쪽 회피!
-        const seenGone = capturedByMonth[cd.m] || 0;
-        if (seenGone >= 2) risk -= 36;
-        else if (seenGone === 1) risk -= 14;
-        if (handByMonth[cd.m] >= 2) risk += 20;
-        sc = -risk;
-      }
-    } else {
-      // 보통 모드 (기본): 쪽 유도 가중치 제거한 자연스러운 추천
-      if (fms.length > 0) {
-        if (fms.length === 3) {
-          sc = 115 + fms.reduce((s, x) => s + cardStrategicValue(x, caps[pIdx], caps[opIdx]), 0) + myVal;
-        } else if (fms.length === 2) {
-          const bf = chooseBestFloorCard(fms, pIdx);
-          sc = myVal + cardStrategicValue(bf, caps[pIdx], caps[opIdx]) + 10;
-        } else {
-          sc = myVal + cardStrategicValue(fms[0], caps[pIdx], caps[opIdx]);
-          const unseen = 4 - (capturedByMonth[cd.m] || 0) - 1 - (handByMonth[cd.m] || 0);
-          if (unseen === 0) sc += 16;
-        }
-        if (floor.length === fms.length && deck.length > 0) sc += 45;
-        if (nextDeckCard && nextDeckCard.m === cd.m && fms.length === 1) sc -= 36; // avoid ppeok!
-      } else {
-        let risk = myVal + opVal * 0.65;
-        if (opHand.some(oc => oc.m === cd.m)) risk += 26; // avoid feeding opponent!
-        const seenGone = capturedByMonth[cd.m] || 0;
-        if (seenGone >= 2) risk -= 30;
-        else if (seenGone === 1) risk -= 10;
-        if (handByMonth[cd.m] >= 2) risk += 12;
-        sc = -risk;
-      }
-    }
-
-    if (sc > bestScore) { bestScore = sc; bestId = cd.id; }
-  }
-  return bestId;
+  return normalPickBestCard(pIdx);
 }
 
 function updateCheatPeekOverlay() {
@@ -3084,7 +3334,7 @@ function updateCheatPeekOverlay() {
     bar = document.createElement('div');
     bar.id = 'cheatPeekBar';
     bar.className = 'cheat-peek';
-    bar.innerHTML = '<div class="cheat-row"><div class="cheat-lbl">상대 패 <span id="cheatModeTag" style="opacity:.85;margin-left:4px;font-weight:800;"></span></div><div class="cheat-cards" id="cheatOpCards"></div></div><div class="cheat-row"><div class="cheat-lbl">덱 다음 4장</div><div class="cheat-cards" id="cheatDeckCards"></div></div>';
+    bar.innerHTML = '<div class="cheat-row"><div class="cheat-lbl">상대 패</div><div class="cheat-cards" id="cheatOpCards"></div></div><div class="cheat-row"><div class="cheat-lbl">덱 다음 4장</div><div class="cheat-cards" id="cheatDeckCards"></div></div>';
     tbl.appendChild(bar);
   }
   if (!cheatOn || over || busy) {
@@ -3093,12 +3343,6 @@ function updateCheatPeekOverlay() {
   }
   bar.classList.add('show');
   const op = 1 - myIdx;
-  const modeTag = document.getElementById('cheatModeTag');
-  if (modeTag) {
-    if (cheatMode === 'lose') { modeTag.textContent = 'L'; modeTag.style.color = '#93c5fd'; }
-    else if (cheatMode === 'win') { modeTag.textContent = 'W'; modeTag.style.color = '#fcd34d'; }
-    else { modeTag.textContent = '보통'; modeTag.style.color = '#6ee7b7'; }
-  }
   const opWrap = document.getElementById('cheatOpCards');
   const dkWrap = document.getElementById('cheatDeckCards');
   if (opWrap) opWrap.innerHTML = (hands[op] || []).map(cd => cardHtml(cd, 'sm')).join('');
@@ -3171,16 +3415,18 @@ function render() {
   const fMonths = new Set(floor.map(c => c.m));
   const myMonthCnt = {};
   hands[me].forEach(c => { if (!c.blank) myMonthCnt[c.m] = (myMonthCnt[c.m] || 0) + 1; });
-  const cheatBestId = (cheatOn && !over && !busy && turn === me) ? evalBestCardForPlayer(me) : null;
+  const peerBlocked = waitingPeerGs || waitingPeerDpick;
+  const cheatBestId = (cheatOn && !over && !busy && !peerBlocked && turn === me) ? evalBestCardForPlayer(me) : null;
   const handEl = document.getElementById('myHand');
   handEl.innerHTML = hands[me].map(cd => {
-    const can = !over && !busy && turn === me && !(window.LanGame && LanGame.isPeerPaused);
+    const can = !over && !busy && !peerBlocked && turn === me && !(window.LanGame && LanGame.isPeerPaused);
     const isBomb = can && !cd.blank && myMonthCnt[cd.m] === 3 && floor.filter(f => f.m === cd.m).length === 1;
     const isMatch = can && !cd.blank && fMonths.has(cd.m);
     const isBest = cheatBestId !== null && cd.id === cheatBestId;
     const cls = (can ? 'clickable ' : '') + (isBomb ? 'bomb-ready ' : (isMatch ? 'match ' : '')) + (isBest ? 'cheat-best' : '');
     return cardHtml(cd, cls.trim());
   }).join('');
+  updateCheatModeBadge();
   updateCheatPeekOverlay();
 
   handEl.querySelectorAll('.hw.clickable').forEach(node => {
@@ -3204,7 +3450,13 @@ function render() {
 
   const modalShown = document.getElementById('modalOv').classList.contains('show');
   if (!over) {
-    if (turn === me) {
+    if (waitingPeerGs) {
+      document.getElementById('statusTxt').textContent = '상대방 고/스톱 결정 중...';
+      if (!turnTimerId || !turnTimerIsOpp) startTurnTimer(null, true);
+    } else if (waitingPeerDpick) {
+      document.getElementById('statusTxt').textContent = '상대방 덱 패 선택 중...';
+      if (!turnTimerId || !turnTimerIsOpp) startTurnTimer(null, true);
+    } else if (turn === me) {
       const hasAnyMatch = hands[me].some(c => c.blank || fMonths.has(c.m));
       document.getElementById('statusTxt').textContent = hasAnyMatch
         ? '내 차례입니다. 패에 마우스를 올리면 바닥의 짝 패가 함께 표시됩니다.'
@@ -3256,6 +3508,33 @@ let turnTimerId = null;
 let turnTimerOnTimeout = null;
 let turnTimerIsOpp = false;
 
+function clearPeerWaitTimers() {
+  if (peerSyncTimer) { clearTimeout(peerSyncTimer); peerSyncTimer = null; }
+  if (peerFallbackTimer) { clearTimeout(peerFallbackTimer); peerFallbackTimer = null; }
+}
+
+function schedulePeerSyncWatchdog(kind, onFallback) {
+  clearPeerWaitTimers();
+  if (!isLan || over) return;
+  const seq = matchSeq;
+  const curTurnSeq = turnSeq;
+  peerSyncTimer = setTimeout(() => {
+    if (over || seq !== matchSeq || curTurnSeq !== turnSeq) return;
+    if (kind === 'gs' && !waitingPeerGs) return;
+    if (kind === 'dpick' && !waitingPeerDpick) return;
+    if (kind === 'turn' && (turn === myIdx || busy || waitingPeerGs || waitingPeerDpick)) return;
+    try { LanGame.send({ t: 'sync_req', seq: turnSeq, reason: kind }); } catch (_) {}
+    if (typeof onFallback === 'function') {
+      peerFallbackTimer = setTimeout(() => {
+        if (over || seq !== matchSeq || curTurnSeq !== turnSeq) return;
+        if (kind === 'dpick' && !waitingPeerDpick) return;
+        if (kind === 'gs' && !waitingPeerGs) return;
+        onFallback();
+      }, 2500);
+    }
+  }, (TURN_LIMIT_SEC + 3) * 1000);
+}
+
 function updateTurnTimerUI() {
   const el = document.getElementById('turnTimerEl');
   if (!el) return;
@@ -3264,6 +3543,12 @@ function updateTurnTimerUI() {
     el.textContent = '일시정지';
     el.classList.remove('active', 'warn');
     el.classList.add('idle');
+    return;
+  }
+  if (oppTimerExpired && turnTimerIsOpp && !over) {
+    el.textContent = `${isLan ? '상대' : 'AI'} 응답 대기...`;
+    el.classList.remove('active');
+    el.classList.add('idle', 'warn');
     return;
   }
   if (turnTimerId && turnTimeLeft > 0 && !over) {
@@ -3294,6 +3579,7 @@ function stopTurnTimer() {
   turnTimeLeft = 0;
   turnTimerOnTimeout = null;
   turnTimerIsOpp = false;
+  oppTimerExpired = false;
   updateTurnTimerUI();
 }
 
@@ -3304,6 +3590,7 @@ function startTurnTimer(onTimeout, isOpponent) {
   turnTimeLeft = TURN_LIMIT_SEC;
   turnTimerOnTimeout = isOpponent ? null : onTimeout;
   turnTimerIsOpp = !!isOpponent;
+  oppTimerExpired = false;
   const seq = matchSeq;
   updateTurnTimerUI();
   turnTimerId = setInterval(() => {
@@ -3314,15 +3601,20 @@ function startTurnTimer(onTimeout, isOpponent) {
       const fn = turnTimerOnTimeout;
       const wasOpp = turnTimerIsOpp;
       if (wasOpp) {
-        updateTurnTimerUI();
+        oppTimerExpired = true;
         clearInterval(turnTimerId);
         turnTimerId = null;
+        updateTurnTimerUI();
+        if (isLan && !waitingPeerGs && !waitingPeerDpick) {
+          schedulePeerSyncWatchdog('turn');
+        }
         return;
       }
       stopTurnTimer();
       if (fn) {
         const ov = document.getElementById('modalOv');
-        if (ov && ov.classList.contains('show')) ov.classList.remove('show');
+        activeModalRecUpdater = null;
+        if (ov && ov.classList.contains('show')) { ov.classList.remove('show'); ov.classList.remove('no-blur'); }
         fn();
       }
       return;
@@ -3377,16 +3669,25 @@ function autoPlayMyTurn() {
   playTurn(myIdx, pick.id, pickFloorId, false, isBomb);
 }
 
-function showModal(title, desc, buttons, timeoutOpts) {
+let modalDragOffX = 0, modalDragOffY = 0;
+function showModal(title, desc, buttons, opts) {
   stopTurnTimer();
   const ov = document.getElementById('modalOv');
-  document.getElementById('modalTitle').textContent = title;
+  const box = ov.querySelector('.modal-box');
+  const titleEl = document.getElementById('modalTitle');
+  const isNoBlur = !!(opts && opts.noBlur);
+  ov.classList.toggle('no-blur', isNoBlur);
+  modalDragOffX = 0; modalDragOffY = 0;
+  if (box) box.style.transform = '';
+  titleEl.textContent = title;
   document.getElementById('modalDesc').textContent = desc;
   const wrap = document.getElementById('modalBtns');
   wrap.textContent = '';
+  const btnNodes = [];
   buttons.forEach(b => {
     const el = document.createElement('button');
     el.type = 'button';
+    if (b.recKey !== undefined) el.dataset.recKey = String(b.recKey);
     if (b.card) {
       el.className = 'pick-card-btn' + (b.recDot ? ' cheat-rec' : '');
       if (b.recDot) el.style.setProperty('--rec-dot', b.recDot);
@@ -3396,17 +3697,58 @@ function showModal(title, desc, buttons, timeoutOpts) {
       if (b.recDot) el.style.setProperty('--rec-dot', b.recDot);
       el.textContent = b.label;
     }
-    el.onclick = () => { stopTurnTimer(); ov.classList.remove('show'); b.onClick(); };
+    el.onclick = () => {
+      stopTurnTimer();
+      activeModalRecUpdater = null;
+      ov.classList.remove('show', 'no-blur');
+      b.onClick();
+    };
     wrap.appendChild(el);
+    btnNodes.push(el);
   });
+
+  if (isNoBlur && box) {
+    titleEl.onpointerdown = (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      const startX = ev.clientX - modalDragOffX;
+      const startY = ev.clientY - modalDragOffY;
+      const onMove = (me) => {
+        const tbl = document.getElementById('tableMain');
+        const maxX = tbl ? Math.max(80, tbl.clientWidth * 0.42) : 260;
+        const maxY = tbl ? Math.max(80, tbl.clientHeight * 0.72) : 340;
+        modalDragOffX = Math.max(-maxX, Math.min(maxX, me.clientX - startX));
+        modalDragOffY = Math.max(-60, Math.min(maxY, me.clientY - startY));
+        box.style.transform = `translate3d(${Math.round(modalDragOffX)}px,${Math.round(modalDragOffY)}px,0)`;
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+  } else {
+    titleEl.onpointerdown = null;
+  }
+
+  activeModalRecUpdater = (opts && typeof opts.onRecUpdate === 'function')
+    ? () => opts.onRecUpdate(btnNodes)
+    : null;
+
   ov.classList.add('show');
-  if (timeoutOpts && typeof timeoutOpts.onTimeout === 'function') {
-    startTurnTimer(timeoutOpts.onTimeout);
+  if (opts && typeof opts.onTimeout === 'function') {
+    startTurnTimer(opts.onTimeout);
   }
 }
 
 function finishGame(winIdx, reason, overridePts) {
   stopTurnTimer();
+  clearPeerWaitTimers();
+  waitingPeerGs = false;
+  waitingPeerDpick = false;
+  pendingDeckPickResolve = null;
+  activeModalRecUpdater = null;
   over = true; setBusy(false); pendingFlipCard = null;
   let title = '', desc = reason || '';
   let modalBtns = [{ label: '다음 판 계속', cls: 'primary', onClick: () => startMatch() }];
@@ -3568,33 +3910,39 @@ function oppCanWinNextTurn(opIdx) {
 
 function evalGoStopRec(playerIdx, oppGo) {
   const opIdx = 1 - playerIdx;
-  const sc = scoreOf(caps[playerIdx], playerIdx);
-  const sOp = scoreOf(caps[opIdx], opIdx);
-  const fs = finalScoreOf(playerIdx);
-  if (cheatMode === 'lose') {
-    // 루즈 모드: 고박(×2) 위험이 있으면 안전하게 스톱, 충분히 안전할 때만 고 추천
-    if (oppGo || sOp.base >= 4) return 'stop';
-    if (sc.pi < 9 || (sc.g === 0 && sOp.g >= 2)) return 'stop';
-    if (deck.length <= 4 || hands[playerIdx].length <= 2) return 'stop';
-    return 'go';
-  }
+  if (cheatMode === 'lose') return loseEvalGoStop(playerIdx, oppGo);
   if (cheatMode === 'win') {
-    // 승리 모드 (알파-베타 수읽기 기반 무제한 GO vs 안전 STOP)
-    if (oppGo || sOp.base >= 6) return 'stop';
+    const curSt = simMakeCurrentState(playerIdx);
+    const sc = scoreOf(curSt.caps[playerIdx], playerIdx);
+    const fs = finalScoreOf(playerIdx);
+    if (fs.total * WON_PER_PT >= money[opIdx]) return 'stop'; // 상대 파산 확정 시 즉시 스톱!
+    if (oppGo || oppCanWinNextTurn(opIdx)) return 'stop';
     if (deck.length <= 1 || hands[playerIdx].length <= 1) return 'stop';
-    if (oppCanWinNextTurn(opIdx)) return 'stop';
-    const goSt = simMakeCurrentState(opIdx);
-    goSt.goCnt[playerIdx]++;
-    goSt.lastGoScore[playerIdx] = sc.base;
-    const stopVal = 12000 + fs.total * 120;
-    const deadline = performance.now() + 30;
-    const goVal = abSearch(goSt, Math.min(4, hands[0].length + hands[1].length), -1e9, 1e9, playerIdx, deadline);
-    // 역전(음수/패배) 위험이 없고, 기대치가 현재 스톱보다 높거나 여유가 크면 계속 GO!
-    if (goVal <= 0) return 'stop';
-    return goVal >= stopVal - 180 ? 'go' : 'stop';
+    const stopVal = winTerminalScore(curSt, playerIdx, playerIdx);
+    const goSt = simCloneState(curSt);
+    goSt.goCnt[playerIdx]++; goSt.lastGoScore[playerIdx] = sc.base;
+    goSt.turn = opIdx;
+    const deadline = performance.now() + 72;
+    const jUsed0 = winJjokCount >= 1, tUsed0 = winTdadakCount >= 1;
+    let goVal = winEvalState(goSt, playerIdx);
+    const maxD = Math.min(5, hands[0].length + hands[1].length);
+    for (let d = 2; d <= maxD; d++) {
+      if (performance.now() > deadline && d > 2) break;
+      goVal = winAbSearch(goSt, d, -1e9, 1e9, playerIdx, deadline, jUsed0, tUsed0);
+    }
+    return goVal > stopVal + 150 ? 'go' : 'stop';
   }
-  // 보통 모드: 무리 없는 기본 기준
-  return (goCnt[playerIdx] === 0 && deck.length >= 6 && sOp.base <= 3 && sc.base <= 9) ? 'go' : 'stop';
+  return normalEvalGoStop(playerIdx, oppGo);
+}
+
+function applyRecDotToButtons(btnNodes, activeKey) {
+  const dot = cheatOn ? cheatRecDotColor() : '';
+  btnNodes.forEach(el => {
+    const match = cheatOn && activeKey !== null && el.dataset.recKey === String(activeKey);
+    el.classList.toggle('cheat-rec', match);
+    if (match) el.style.setProperty('--rec-dot', dot);
+    else el.style.removeProperty('--rec-dot');
+  });
 }
 
 function afterTurn(playerIdx) {
@@ -3615,14 +3963,9 @@ function afterTurn(playerIdx) {
       const fs = finalScoreOf(playerIdx);
       const opIdx = 1 - playerIdx;
       const opSc = scoreOf(caps[opIdx], opIdx);
-      const opFs = finalScoreOf(opIdx);
       const ex = fs.extras.length ? ` · ${fs.extras.join(', ')}` : '';
-      const opEx = opFs.extras.length ? ` · ${opFs.extras.join(', ')}` : '';
-      const oppGoNote = oppGo ? '\n※ 상대 고박 역전 ×2 적용!' : '';
-      const cmpLines =
-        `나: 기본 ${sc.base}점 (광${sc.g}·열${sc.y}·띠${sc.t}·피${sc.pi}) · GO ${goCnt[playerIdx]}회 · 예상 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)})${ex}` +
-        `\n상대: 기본 ${opSc.base}점 (광${opSc.g}·열${opSc.y}·띠${opSc.t}·피${opSc.pi}) · GO ${goCnt[opIdx]}회 · 예상 ${opFs.total}점 (${formatWon(opFs.total * WON_PER_PT)})${opEx}` +
-        oppGoNote;
+      const oppGoNote = oppGo ? ' · 상대 고박 ×2' : '';
+      const cmpLine = `나 ${sc.base}점 (예상 ${fs.total}점 · ${formatWon(fs.total * WON_PER_PT)})${ex} / 상대 ${opSc.base}점${oppGoNote}`;
       const gsRec = cheatOn ? evalGoStopRec(playerIdx, oppGo) : null;
       const gsDot = cheatOn ? cheatRecDotColor() : '';
       playPromptSfx();
@@ -3630,12 +3973,13 @@ function afterTurn(playerIdx) {
         const fsY = calcFinalWithKukjin(playerIdx, false);
         const fsP = calcFinalWithKukjin(playerIdx, true);
         const bestPi = fsP.total >= fsY.total;
+        const stopKey = bestPi ? 'stop-pi' : 'stop-yeol';
         showModal(
-          '고 / 스톱 · 9월 국진 선택',
-          `${cmpLines}\n\n국진 정산 선택 → 열끗: ${fsY.total}점 (${formatWon(fsY.total * WON_PER_PT)}) · 쌍피: ${fsP.total}점 (${formatWon(fsP.total * WON_PER_PT)})`,
+          '고 / 스톱 · 국진 선택',
+          `${cmpLine}\n국진 → 열 ${fsY.total}점 / 쌍피 ${fsP.total}점`,
           [
-            { label: '고 (GO)', cls: 'primary', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
-              goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
+            { label: '고 (GO)', cls: 'primary', recKey: 'go', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
+              goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base; turnSeq++;
               const cnt = goCnt[playerIdx];
               const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
               if (isLan) LanGame.send({ t: 'gs', act: 'go', idx: playerIdx, base: sc.base });
@@ -3652,18 +3996,23 @@ function afterTurn(playerIdx) {
                 setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
               });
             }},
-            { label: `스톱 · 열 (${fsY.total}점)`, cls: 'stop-btn', recDot: (gsRec === 'stop' && !bestPi) ? gsDot : '', onClick: () => {
+            { label: `스톱·열 (${fsY.total}점)`, cls: 'stop-btn', recKey: 'stop-yeol', recDot: (gsRec === 'stop' && !bestPi) ? gsDot : '', onClick: () => {
               kukjinAsPi[playerIdx] = false;
               if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: false });
               finishGame(playerIdx, (fsY.tags.join('·') || '기본') + ' · 국진 열 적용' + (oppGo ? ' 역전 스톱' : ' 스톱'));
             }},
-            { label: `스톱 · 쌍피 (${fsP.total}점)`, cls: 'stop-btn', recDot: (gsRec === 'stop' && bestPi) ? gsDot : '', onClick: () => {
+            { label: `스톱·쌍피 (${fsP.total}점)`, cls: 'stop-btn', recKey: 'stop-pi', recDot: (gsRec === 'stop' && bestPi) ? gsDot : '', onClick: () => {
               kukjinAsPi[playerIdx] = true;
               if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: true });
               finishGame(playerIdx, (fsP.tags.join('·') || '기본') + ' · 국진 쌍피 적용' + (oppGo ? ' 역전 스톱' : ' 스톱'));
             }}
           ],
           {
+            noBlur: true,
+            onRecUpdate: (btns) => {
+              const rec = cheatOn ? evalGoStopRec(playerIdx, oppGo) : null;
+              applyRecDotToButtons(btns, rec === 'go' ? 'go' : (rec === 'stop' ? stopKey : null));
+            },
             onTimeout: () => {
               kukjinAsPi[playerIdx] = bestPi;
               if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx, kukPi: bestPi });
@@ -3672,9 +4021,9 @@ function afterTurn(playerIdx) {
           }
         );
       } else {
-        showModal('고 / 스톱 결정', `${cmpLines}\n\n스톱 시 ${fs.total}점 (${formatWon(fs.total * WON_PER_PT)}) 획득`, [
-          { label: '고 (GO)', cls: 'primary', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
-            goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
+        showModal('고 / 스톱 결정', cmpLine, [
+          { label: '고 (GO)', cls: 'primary', recKey: 'go', recDot: gsRec === 'go' ? gsDot : '', onClick: () => {
+            goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base; turnSeq++;
             const cnt = goCnt[playerIdx];
             const goLabel = cnt === 1 ? '원고! (1 GO)' : (cnt === 2 ? '투고! (2 GO)' : `${cnt} GO! ×${Math.pow(2, cnt - 2)}`);
             if (isLan) LanGame.send({ t: 'gs', act: 'go', idx: playerIdx, base: sc.base });
@@ -3691,11 +4040,16 @@ function afterTurn(playerIdx) {
               setBusy(false); turn = 1 - playerIdx; render(); maybeScheduleAI();
             });
           }},
-          { label: '스톱 (STOP)', cls: 'stop-btn', recDot: gsRec === 'stop' ? gsDot : '', onClick: () => {
+          { label: '스톱 (STOP)', cls: 'stop-btn', recKey: 'stop', recDot: gsRec === 'stop' ? gsDot : '', onClick: () => {
             if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
             finishGame(playerIdx, (sc.tags.join('·') || '기본') + (oppGo ? ' 역전 스톱 승리' : ' 스톱 승리'));
           }}
         ], {
+          noBlur: true,
+          onRecUpdate: (btns) => {
+            const rec = cheatOn ? evalGoStopRec(playerIdx, oppGo) : null;
+            applyRecDotToButtons(btns, rec);
+          },
           onTimeout: () => {
             if (isLan) LanGame.send({ t: 'gs', act: 'stop', idx: playerIdx });
             finishGame(playerIdx, (sc.tags.join('·') || '기본') + ' 자동 스톱');
@@ -3705,7 +4059,7 @@ function afterTurn(playerIdx) {
       return;
     } else if (!isLan) {
       if (aiShouldGo(sc)) {
-        goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base;
+        goCnt[playerIdx]++; lastGoScore[playerIdx] = sc.base; turnSeq++;
         const cnt = goCnt[playerIdx];
         const goLabel = cnt >= 3 ? `AI ${cnt} GO! ×${Math.pow(2, cnt - 2)}` : `AI ${cnt} GO!`;
         render();
@@ -3724,7 +4078,15 @@ function afterTurn(playerIdx) {
         finishGame(playerIdx, oppGo ? 'AI 역전 스톱' : 'AI 스톱');
       }
       return;
-    } else { render(); return; }
+    } else {
+      // LAN: opponent reached 7+ and is deciding GO/STOP — release busy so incoming gs is never blocked!
+      waitingPeerGs = true;
+      setBusy(false);
+      render();
+      schedulePeerSyncWatchdog('gs');
+      drainLanQueue();
+      return;
+    }
   }
   if (hands[0].length === 0 && hands[1].length === 0) {
     const s0 = scoreOf(caps[0], 0).base + goCnt[0], s1 = scoreOf(caps[1], 1).base + goCnt[1];
@@ -3741,7 +4103,7 @@ function afterTurn(playerIdx) {
       return;
     }
   }
-  turn = nextTurn; setBusy(false); render(); maybeScheduleAI();
+  turn = nextTurn; turnSeq++; setBusy(false); render(); maybeScheduleAI();
 }
 
 let blankIdSeq = 1000;
@@ -3815,8 +4177,15 @@ function playBombDropExplosion(playedCards, targetFloorCard, actorLabel, m, onDo
   }, playedCards.length * 95 + 190);
 }
 
+function pickFloorRecIdForMode(playerIdx, card, matches, isDeckPhase) {
+  if (!cheatOn) return null;
+  if (cheatMode === 'lose') return loseBestFloorPickId(playerIdx, card, matches, isDeckPhase);
+  if (cheatMode === 'win') return winBestFloorPickId(playerIdx, card, matches, isDeckPhase);
+  return chooseBestFloorCard(matches, playerIdx).id;
+}
+
 function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
-  if (over || busy || turn !== playerIdx) return;
+  if (over || busy || waitingPeerGs || waitingPeerDpick || turn !== playerIdx) return;
   const hIdx = hands[playerIdx].findIndex(c => c.id === cardId);
   if (hIdx < 0) return;
   const played = hands[playerIdx][hIdx];
@@ -3831,18 +4200,19 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
         choicePickId = pMatches[0].id;
       } else {
         playPromptSfx();
-        const recPickId = cheatOn
-          ? (cheatMode === 'lose'
-              ? pMatches.slice().sort((a, b) => cardStrategicValue(a, caps[playerIdx], caps[1 - playerIdx]) - cardStrategicValue(b, caps[playerIdx], caps[1 - playerIdx]))[0].id
-              : (cheatMode === 'win' ? winBestFloorPickId(playerIdx, played, pMatches, false) : pickBestFloorCard(pMatches).id))
-          : null;
+        const recPickId = pickFloorRecIdForMode(playerIdx, played, pMatches, false);
         const pDot = cheatOn ? cheatRecDotColor() : '';
-        showModal('가져올 패 선택', `${played.m}월 바닥 패가 2장 있습니다.`, pMatches.map(mc => ({
+        showModal('가져올 패 선택', `${played.m}월 바닥 패 2장 중 선택`, pMatches.map(mc => ({
           card: mc,
           label: mc.name,
+          recKey: mc.id,
           recDot: mc.id === recPickId ? pDot : '',
           onClick: () => playTurn(playerIdx, cardId, mc.id, false, false)
         })), {
+          noBlur: true,
+          onRecUpdate: (btns) => {
+            applyRecDotToButtons(btns, pickFloorRecIdForMode(playerIdx, played, pMatches, false));
+          },
           onTimeout: () => playTurn(playerIdx, cardId, pickBestFloorCard(pMatches).id, false, false)
         });
         return;
@@ -3964,7 +4334,7 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
             wonCards.push(played, flipped);
             // 마지막 패에서는 쪽 불인정 (피 뺏기 및 연출 없음)
             if (!isLastTurn) {
-              if (playerIdx === myIdx) winJjokUsed = true;
+              if (playerIdx === myIdx) winJjokCount++;
               tookPi++;
               evt.push('쪽');
               postFx = {
@@ -4017,8 +4387,8 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
             // 따닥! (마지막 패에서도 4장은 획득, 피 뺏기만 불인정)
             wonCards.push(played, flipped, ...handMatchesBefore);
             floor = floor.filter(c => c.m !== played.m);
-            if (playerIdx === myIdx) winTdadakUsed = true;
             if (!isLastTurn) {
+              if (playerIdx === myIdx) winTdadakCount++;
               tookPi++;
               evt.push('따닥');
               postFx = {
@@ -4156,21 +4526,22 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
             if (playerIdx === myIdx) {
               render();
               playPromptSfx();
-              const recDeckPickId = cheatOn
-                ? (cheatMode === 'lose'
-                    ? fm.slice().sort((a, b) => cardStrategicValue(a, caps[playerIdx], caps[1 - playerIdx]) - cardStrategicValue(b, caps[playerIdx], caps[1 - playerIdx]))[0].id
-                    : (cheatMode === 'win' ? winBestFloorPickId(playerIdx, flipped, fm, true) : pickBestFloorCard(fm).id))
-                : null;
+              const recDeckPickId = pickFloorRecIdForMode(playerIdx, flipped, fm, true);
               const dDot = cheatOn ? cheatRecDotColor() : '';
-              showModal('덱 패 선택', `뒤집힌 ${flipped.m}월 패로 가져올 바닥 패를 고르세요.`, fm.map(mc => ({
+              showModal('덱 패 선택', `덱 ${flipped.m}월 패로 가져올 바닥 패 선택`, fm.map(mc => ({
                 card: mc,
                 label: mc.name,
+                recKey: mc.id,
                 recDot: mc.id === recDeckPickId ? dDot : '',
                 onClick: () => {
                   if (isLan) LanGame.send({ t: 'dpick', idx: playerIdx, cid: mc.id });
                   finishResolve(mc.id);
                 }
               })), {
+                noBlur: true,
+                onRecUpdate: (btns) => {
+                  applyRecDotToButtons(btns, pickFloorRecIdForMode(playerIdx, flipped, fm, true));
+                },
                 onTimeout: () => {
                   const chosen = pickBestFloorCard(fm).id;
                   if (isLan) LanGame.send({ t: 'dpick', idx: playerIdx, cid: chosen });
@@ -4184,7 +4555,21 @@ function playTurn(playerIdx, cardId, choicePickId, fromRemote, isBomb) {
                 finishResolve(bufferedCid);
                 return;
               }
-              pendingDeckPickResolve = (cid) => finishResolve(cid);
+              const fallbackCid = pickBestFloorCard(fm).id;
+              waitingPeerDpick = true;
+              pendingDeckPickResolve = (cid) => {
+                waitingPeerDpick = false;
+                clearPeerWaitTimers();
+                finishResolve(cid);
+              };
+              render();
+              schedulePeerSyncWatchdog('dpick', () => {
+                if (typeof pendingDeckPickResolve === 'function') {
+                  const fn = pendingDeckPickResolve;
+                  pendingDeckPickResolve = null;
+                  fn(fallbackCid);
+                }
+              });
               return;
             }
           }
@@ -4261,11 +4646,13 @@ function startMatch(seedVal) {
   matchSeq++;
   const seq = matchSeq;
   stopTurnTimer();
+  clearPeerWaitTimers();
   if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
   slappedCardIds.clear();
   hiddenFloorIds.clear();
   hideFxStage();
-  document.getElementById('modalOv').classList.remove('show');
+  activeModalRecUpdater = null;
+  document.getElementById('modalOv').classList.remove('show', 'no-blur');
   const rng = (window.LanGame && LanGame.rng)
     ? LanGame.rng(seedVal || Math.floor(Math.random() * 900000 + 10000))
     : Math.random;
@@ -4276,9 +4663,11 @@ function startMatch(seedVal) {
   for (let i = 0; i < 8; i++) floor.push(deck.pop());
   hands[0].sort((a, b) => a.m - b.m);
   hands[1].sort((a, b) => a.m - b.m);
-  cheatMode = 'normal'; winAllowTdadak = (Math.random() < 0.55); winTdadakUsed = false; winJjokUsed = false; winTurnJjokRoll = { key: '', allow: false };
+  // 치트 모드(cheatOn / cheatMode)는 사용자가 직접 끄기 전까지 다음 판에도 유지!
+  winJjokCount = 0; winTdadakCount = 0;
   turn = lastWinnerIdx; goCnt = [0, 0]; lastGoScore = [0, 0]; shakeMult = [1, 1];
   kukjinAsPi = [null, null];
+  waitingPeerGs = false; waitingPeerDpick = false; turnSeq = 0; oppTimerExpired = false;
   lanMsgQueue = []; lanPendingDeckPicks = []; pendingDeckPickResolve = null;
   setBusy(true); over = false; lastSlamId = -1; pendingFlipCard = null;
   render();
@@ -4357,24 +4746,18 @@ document.getElementById('newBtn').onclick = () => {
 };
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'F8' && !e.repeat) {
+  if (!e.repeat && (e.code === 'F8' || e.code === 'F9' || e.code === 'F10')) {
     e.preventDefault();
-    cheatOn = !cheatOn;
-    if (!cheatOn) cheatMode = 'normal';
-    try { sessionStorage.setItem('__gg_dbg', cheatOn ? '1' : '0'); } catch (_) {}
+    const target = e.code === 'F8' ? 'normal' : (e.code === 'F9' ? 'lose' : 'win');
+    if (cheatOn && cheatMode === target) {
+      cheatOn = false;
+    } else {
+      cheatOn = true;
+      cheatMode = target;
+    }
+    saveCheatState();
     render();
-    return;
-  }
-  if (cheatOn && !e.repeat && e.code === 'F9') {
-    e.preventDefault();
-    cheatMode = (cheatMode === 'lose') ? 'normal' : 'lose';
-    render();
-    return;
-  }
-  if (cheatOn && !e.repeat && e.code === 'F10') {
-    e.preventDefault();
-    cheatMode = (cheatMode === 'win') ? 'normal' : 'win';
-    render();
+    refreshActiveModalRecs();
     return;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -4382,26 +4765,90 @@ document.addEventListener('keydown', e => {
   else if (e.code === 'KeyM') { e.preventDefault(); monthToggleBtn.click(); }
 });
 
+function serCardList(list) {
+  return (list || []).map(c => c.blank ? { blank: 1, id: c.id } : c.id);
+}
+function deserCardList(list) {
+  return (list || []).map(x => {
+    if (x && typeof x === 'object' && x.blank) {
+      return { id: x.id, m: 0, t: 'p', name: '폭탄 패스', blank: true };
+    }
+    const base = BASE_CARD_MAP.get(x);
+    return base ? { ...base } : null;
+  }).filter(Boolean);
+}
+function serializeGameState() {
+  return {
+    hands: [serCardList(hands[0]), serCardList(hands[1])],
+    caps: [serCardList(caps[0]), serCardList(caps[1])],
+    floor: serCardList(floor),
+    deck: serCardList(deck),
+    turn, goCnt: [goCnt[0], goCnt[1]], lastGoScore: [lastGoScore[0], lastGoScore[1]],
+    shakeMult: [shakeMult[0], shakeMult[1]], kukjinAsPi: [kukjinAsPi[0], kukjinAsPi[1]],
+    turnSeq, blankIdSeq
+  };
+}
+function applySyncedGameState(snap) {
+  if (!snap || typeof snap !== 'object') return;
+  matchSeq++;
+  clearPeerWaitTimers();
+  stopTurnTimer();
+  pendingDeckPickResolve = null;
+  waitingPeerGs = false;
+  waitingPeerDpick = false;
+  slappedCardIds.clear();
+  hiddenFloorIds.clear();
+  hideFxStage();
+  activeModalRecUpdater = null;
+  const ov = document.getElementById('modalOv');
+  if (ov) ov.classList.remove('show', 'no-blur');
+  hands = [deserCardList(snap.hands && snap.hands[0]), deserCardList(snap.hands && snap.hands[1])];
+  caps = [deserCardList(snap.caps && snap.caps[0]), deserCardList(snap.caps && snap.caps[1])];
+  floor = deserCardList(snap.floor);
+  deck = deserCardList(snap.deck);
+  turn = (snap.turn === 1) ? 1 : 0;
+  if (Array.isArray(snap.goCnt)) goCnt = [snap.goCnt[0] | 0, snap.goCnt[1] | 0];
+  if (Array.isArray(snap.lastGoScore)) lastGoScore = [snap.lastGoScore[0] | 0, snap.lastGoScore[1] | 0];
+  if (Array.isArray(snap.shakeMult)) shakeMult = [snap.shakeMult[0] || 1, snap.shakeMult[1] || 1];
+  if (Array.isArray(snap.kukjinAsPi)) kukjinAsPi = [snap.kukjinAsPi[0], snap.kukjinAsPi[1]];
+  turnSeq = snap.turnSeq | 0;
+  if (typeof snap.blankIdSeq === 'number') blankIdSeq = Math.max(blankIdSeq, snap.blankIdSeq);
+  lanMsgQueue = [];
+  lanPendingDeckPicks = [];
+  setBusy(false);
+  render();
+  showToast('동기화 복구 완료');
+}
+
 function drainLanQueue() {
-  if (!isLan || over || busy || lanDrainScheduled || lanMsgQueue.length === 0) return;
+  if (!isLan || over || lanDrainScheduled || lanMsgQueue.length === 0) return;
   lanDrainScheduled = true;
   setTimeout(() => {
     lanDrainScheduled = false;
-    if (over || busy || lanMsgQueue.length === 0) return;
-    const next = lanMsgQueue[0];
-    if (next.t === 'play' && turn !== next.idx) return;
-    lanMsgQueue.shift();
+    if (over || lanMsgQueue.length === 0) return;
+    // Scan for first actionable message to prevent head-of-line blocking
+    let pickIdx = -1;
+    for (let i = 0; i < lanMsgQueue.length; i++) {
+      const m = lanMsgQueue[i];
+      if (m.t === 'gs' && (!busy || waitingPeerGs)) { pickIdx = i; break; }
+      if (m.t === 'play' && !busy && !waitingPeerGs && !waitingPeerDpick && turn === m.idx) { pickIdx = i; break; }
+    }
+    if (pickIdx < 0) return;
+    const [next] = lanMsgQueue.splice(pickIdx, 1);
     processLanMsg(next);
-  }, 40);
+    if (lanMsgQueue.length > 0 && !busy) drainLanQueue();
+  }, 35);
 }
 
 function processLanMsg(msg) {
   if (!msg || over) return;
   if (msg.t === 'play') {
-    if (busy || turn !== msg.idx) {
+    if (busy || waitingPeerGs || waitingPeerDpick || turn !== msg.idx) {
       lanMsgQueue.push(msg);
       return;
     }
+    clearPeerWaitTimers();
+    oppTimerExpired = false;
     playTurn(msg.idx, msg.cid, msg.pick, true, !!msg.bomb);
   } else if (msg.t === 'dpick') {
     if (typeof pendingDeckPickResolve === 'function') {
@@ -4412,13 +4859,16 @@ function processLanMsg(msg) {
       lanPendingDeckPicks.push(msg.cid);
     }
   } else if (msg.t === 'gs') {
-    if (busy) {
+    if (busy && !waitingPeerGs) {
       lanMsgQueue.push(msg);
       return;
     }
+    waitingPeerGs = false;
+    clearPeerWaitTimers();
+    oppTimerExpired = false;
     if (msg.act === 'go') {
       setBusy(true);
-      goCnt[msg.idx]++; lastGoScore[msg.idx] = msg.base;
+      goCnt[msg.idx]++; lastGoScore[msg.idx] = msg.base; turnSeq++;
       const cnt = goCnt[msg.idx];
       render();
       showSpecialFx({
@@ -4436,6 +4886,16 @@ function processLanMsg(msg) {
     } else if (msg.act === 'stop') {
       if (typeof msg.kukPi === 'boolean') kukjinAsPi[msg.idx] = msg.kukPi;
       finishGame(msg.idx, '상대 스톱');
+    }
+  } else if (msg.t === 'sync_req') {
+    const modalOpen = document.getElementById('modalOv').classList.contains('show');
+    if (!over && !busy && !waitingPeerDpick && !waitingPeerGs && !modalOpen) {
+      LanGame.send({ t: 'sync_state', snap: serializeGameState() });
+    }
+  } else if (msg.t === 'sync_state' && msg.snap) {
+    const stalled = waitingPeerDpick || waitingPeerGs || (turn !== myIdx && !busy);
+    if (stalled || (msg.snap.turnSeq | 0) > turnSeq) {
+      applySyncedGameState(msg.snap);
     }
   }
 }
